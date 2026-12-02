@@ -1,0 +1,38 @@
+name: Feature
+description: New behaviour or capability
+labels: ["type/feature"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem
+      description: Who has the problem, and what does it cost them today?
+    validations:
+      required: true
+  - type: textarea
+    id: story
+    attributes:
+      label: User story
+      placeholder: As a <role>, I want <capability> so that <outcome>.
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance criteria
+      placeholder: |
+        AC-1 Given ... When ... Then ...
+        AC-2 Given ... When ... Then ...
+  - type: textarea
+    id: impact
+    attributes:
+      label: Impact
+      description: Who is affected, business impact, UX impact, cost of not doing it, effort, NFR triggers, recommended priority. /sdlc:assess fills this.
+  - type: textarea
+    id: nfr
+    attributes:
+      label: NFRs
+      description: Triggered NFRs with measurable targets. /sdlc:spec fills this.
+  - type: textarea
+    id: links
+    attributes:
+      label: Links
+      description: Discovery notes, spec, mockups.

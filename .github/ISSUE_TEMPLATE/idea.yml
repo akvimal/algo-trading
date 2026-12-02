@@ -1,0 +1,16 @@
+name: Idea
+description: A thought or plan to keep for later
+labels: ["type/idea", "status/parked"]
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: Idea
+      description: Problem, rough approach, who benefits, open questions (5 lines is enough)
+    validations:
+      required: true
+  - type: textarea
+    id: plan
+    attributes:
+      label: Plan (optional)
+      description: Paste any drafted plan here so it is not lost.

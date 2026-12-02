@@ -1,0 +1,41 @@
+[
+  {"name": "type/bug", "color": "d73a4a", "description": "Existing behaviour is wrong"},
+  {"name": "type/feature", "color": "0e8a16", "description": "New behaviour"},
+  {"name": "type/chore", "color": "c5def5", "description": "Refactor, dependency, config, docs"},
+  {"name": "type/spike", "color": "fbca04", "description": "Time-boxed research"},
+  {"name": "type/idea", "color": "d4c5f9", "description": "Captured idea, not yet analysed"},
+
+  {"name": "priority/must", "color": "b60205", "description": "Compliance, security, data integrity, broken core flow"},
+  {"name": "priority/should", "color": "d93f0b", "description": "Clear value, workaround exists"},
+  {"name": "priority/could", "color": "fef2c0", "description": "Nice to have"},
+  {"name": "priority/wont", "color": "eeeeee", "description": "Not now"},
+
+  {"name": "severity/s1", "color": "b60205", "description": "Data loss, security, outage"},
+  {"name": "severity/s2", "color": "d93f0b", "description": "Core flow broken"},
+  {"name": "severity/s3", "color": "fbca04", "description": "Degraded, workaround exists"},
+  {"name": "severity/s4", "color": "eeeeee", "description": "Cosmetic"},
+
+  {"name": "size/S", "color": "c2e0c6", "description": "Under half a day"},
+  {"name": "size/M", "color": "bfdadc", "description": "1-2 days"},
+  {"name": "size/L", "color": "f9d0c4", "description": "More than 2 days - split before build"},
+
+  {"name": "track/fast", "color": "0052cc", "description": "intake, build, ship, review"},
+  {"name": "track/standard", "color": "1d76db", "description": "+ discover lite, mockup if needed, spec"},
+  {"name": "track/full", "color": "5319e7", "description": "+ interview, mockup approval, spec sign-off"},
+
+  {"name": "status/idea", "color": "ededed", "description": "Captured, not analysed"},
+  {"name": "status/parked", "color": "ededed", "description": "Worth keeping, not now"},
+  {"name": "status/analysis", "color": "c5def5", "description": "Discovery or spec in progress"},
+  {"name": "status/design", "color": "c5def5", "description": "Mockup in progress"},
+  {"name": "status/ready", "color": "0e8a16", "description": "Meets Definition of Ready"},
+  {"name": "status/in-progress", "color": "fbca04", "description": "Branch exists"},
+  {"name": "status/in-review", "color": "f9d0c4", "description": "PR open"},
+  {"name": "status/blocked", "color": "b60205", "description": "Waiting on something"},
+
+  {"name": "mockup/required", "color": "d4c5f9", "description": "UI change needs an approved mockup"},
+  {"name": "mockup/light", "color": "e4d9fb", "description": "Annotated before/after is enough"},
+  {"name": "mockup/not-needed", "color": "eeeeee", "description": "No visible UI change"},
+  {"name": "mockup/approved", "color": "0e8a16", "description": "Gate G2 passed"},
+
+  {"name": "nfr/waiver", "color": "e99695", "description": "A triggered NFR is waived - follow-up issue linked"}
+]

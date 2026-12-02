@@ -1,0 +1,52 @@
+name: Bug
+description: Existing behaviour is wrong
+labels: ["type/bug"]
+body:
+  - type: textarea
+    id: summary
+    attributes:
+      label: Summary
+      description: One sentence - what is broken?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Log in as ...
+        2. Open ...
+        3. Click ...
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected vs actual
+      placeholder: "Expected: ...  Actual: ..."
+    validations:
+      required: true
+  - type: dropdown
+    id: severity
+    attributes:
+      label: Severity
+      options:
+        - S1 - data loss, security issue or outage
+        - S2 - core flow broken
+        - S3 - degraded, workaround exists
+        - S4 - cosmetic
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Environment
+      placeholder: "prod / staging / local, browser, version"
+  - type: textarea
+    id: impact
+    attributes:
+      label: Impact
+      description: Who is affected and how many; business and UX impact. /sdlc:assess fills this.
+  - type: markdown
+    attributes:
+      value: "Do not paste real patient, customer or financial data. Use synthetic examples."

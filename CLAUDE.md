@@ -1,5 +1,7 @@
 # CLAUDE.md
 
+@AGENTS.md
+
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
 ## What this is
@@ -49,3 +51,9 @@ npm run build     # tsc -b && vite build (type-checks then builds)
 - **Cross-linking**: every frontend table row that has a `signal_id` links to that same signal's view in the other frontends (`?signal_id=<uuid>` deep link, each frontend filters to it on load). Ports are hardcoded per-frontend in a small `src/links.ts` — now just one real file (`signal-engine/frontend/src/links.ts`, linking out to `execution`) since the 2026-08-28 merge folded the old signal-generation↔signal-processing cross-link into an in-app `?tab=signals` deep link instead — update it if you change a `*_FRONTEND_PORT`. `signal-engine`'s own frontend reads its own `GET /signals?strategy_id=X` directly (no longer a cross-system call) for per-strategy signal activity — see `docs/architecture.md` § "Cross-linking between frontends".
 - **DB schema lives in SQL, not the ORM.** `infra/postgres/init/{01-signal-processing,02-execution,03-signal-generation}.sql` is what actually creates the tables (run once, on first container start against a fresh volume) — file names unchanged by the 2026-08-28 signal-engine merge, both now owned by that one service (`app/adapters/db/models.py` for `03-signal-generation.sql`'s tables, `app/adapters/db/processing_models.py` for `01-signal-processing.sql`'s). Each backend's ORM mirror is hand-maintained — there's no Alembic and no `metadata.create_all()`. Adding a column means updating both files, and existing Postgres volumes need the SQL applied manually (or the volume recreated) since init scripts don't re-run.
 - `docker-compose.yml` wires up `postgres`, `redis`, `signal-engine-{backend,frontend}`, `market-data-{backend,frontend}` (all infra-tier, always up, no profile), and `shell` (static tab nav) unconditionally. `execution-{backend,frontend}` and `accounts-backend` sit behind `profiles: ["execution"]` — bring them up with `docker compose --profile execution up -d`. `manual-trading-frontend` sits behind that same profile (it's non-functional without execution running) despite having no backend of its own.
+
+## Claude Code notes (SDLC)
+
+- Commands: `/sdlc` routes any request; specific steps are `/sdlc:<skill>` (e.g. `/sdlc:groom`).
+- Sessions: after a step, `/clear` and resume with `/sdlc #<n>`. `/compact` if a session must continue.
+- Broad searches: use the Explore subagent.

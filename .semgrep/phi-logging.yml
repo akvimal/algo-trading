@@ -1,0 +1,28 @@
+rules:
+  - id: sensitive-field-in-log-js
+    languages: [javascript, typescript]
+    severity: ERROR
+    message: >-
+      Possible PHI/PII or secret in a log call. Log an id or a masked value instead.
+    patterns:
+      - pattern-either:
+          - pattern: console.$M(..., $X, ...)
+          - pattern: $LOGGER.$M(..., $X, ...)
+      - metavariable-regex:
+          metavariable: $M
+          regex: ^(log|info|warn|error|debug|trace)$
+      - metavariable-regex:
+          metavariable: $X
+          regex: (?i).*(ssn|social|dob|birth|diagnos|patient|medical|mrn|insurance|member_?id|card_?number|cvv|iban|account_?number|password|token|secret).*
+
+  - id: sensitive-field-in-log-java
+    languages: [java]
+    severity: ERROR
+    message: >-
+      Possible PHI/PII or secret in a log call. Log an id or a masked value instead.
+    patterns:
+      - pattern: $LOG.$M(...)
+      - metavariable-regex:
+          metavariable: $M
+          regex: ^(info|warn|error|debug|trace)$
+      - pattern-regex: (?i)\b(log|logger)\.(info|warn|error|debug|trace)\(.*(ssn|dob|birth|diagnos|patient|mrn|insurance|memberId|cardNumber|cvv|iban|accountNumber|password|token|secret).*

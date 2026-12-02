@@ -1,0 +1,20 @@
+name: Chore
+description: Refactor, dependency, config or docs - no behaviour change
+labels: ["type/chore"]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What and why
+    validations:
+      required: true
+  - type: textarea
+    id: done
+    attributes:
+      label: Done when
+      placeholder: "- Dependency X upgraded to vY, all tests pass"
+  - type: textarea
+    id: risk
+    attributes:
+      label: Risk
+      description: What could break? How will we know?

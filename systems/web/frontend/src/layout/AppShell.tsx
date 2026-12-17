@@ -3,6 +3,7 @@ import { NavLink, Outlet, useLocation } from "react-router-dom";
 import { useAuth } from "../auth/AuthContext";
 import { InboxBell } from "../components/InboxBell";
 import { useProfile } from "../auth/ProfileContext";
+import { useBrowserWatcher } from "../watcher/useBrowserWatcher";
 import { loadSidebarChoice, saveSidebarChoice } from "./sidebarPrefs";
 
 const stroke = { fill: "none", stroke: "currentColor", strokeWidth: 1.8, strokeLinecap: "round", strokeLinejoin: "round" } as const;
@@ -108,6 +109,7 @@ function SignOutIcon() {
  * the sidebar, not only inside More, so it is reachable without leaving whatever screen you are on. */
 export function AppShell() {
   const { session, signOut } = useAuth();
+  useBrowserWatcher(Boolean(session?.isAdmin));
   const { guided, status } = useProfile();
   const [collapsed, setCollapsed] = useState<boolean>(() => loadSidebarChoice() ?? false);
   useEffect(() => {

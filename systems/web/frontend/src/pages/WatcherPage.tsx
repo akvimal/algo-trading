@@ -3,6 +3,7 @@ import { api } from "../api/http";
 import { Empty, ErrorNotice, Skeleton } from "../components/bits";
 import { formatDay, formatTime } from "../format";
 import { useResource } from "../hooks/useResource";
+import { BrowserWatcherCard } from "../watcher/BrowserWatcherCard";
 
 type Config = {
   symbols: string[]; entry_interval: string; structure_interval: string; swing_lookback: number; ob_lookback: number;
@@ -67,6 +68,8 @@ export function WatcherPage() {
   return (
     <div className="stack">
       <h1>Setup watcher</h1>
+      <BrowserWatcherCard />
+      <h2 className="section-title">Server watcher</h2>
       <p className="faint" style={{ margin: 0 }}>
         At each entry candle it reads market structure, order blocks and option open interest, and logs any setup. It runs on the server with this page closed. It places no orders.
       </p>

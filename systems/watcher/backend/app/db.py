@@ -1,6 +1,7 @@
 """ORM mirror of infra/postgres/migrations/070-watcher.sql."""
 
-from sqlalchemy import Boolean, Column, DateTime, Float, Integer, SmallInteger, Text, Time, create_engine, func
+from sqlalchemy import JSON, Boolean, Column, DateTime, Float, Integer, SmallInteger, Text, Time, create_engine, func
+from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import declarative_base, sessionmaker
 
 from app.config import settings
@@ -9,6 +10,7 @@ engine = create_engine(settings.database_url, pool_pre_ping=True)
 SessionLocal = sessionmaker(bind=engine, autoflush=False, autocommit=False)
 Base = declarative_base()
 ARGS = {"schema": "watcher"}
+Data = JSON().with_variant(JSONB, "postgresql")
 
 
 class WatcherSettings(Base):
@@ -69,3 +71,34 @@ class ObservationRow(Base):
     oi_score = Column(Float)
     close = Column(Float)
     created_at = Column(DateTime(timezone=True), server_default=func.now())
+
+
+# The browser watcher's tables (071-watcher-browser.sql).
+class BrowserObservation(Base):
+    __tablename__ = "browser_observations"
+    __table_args__ = ARGS
+    symbol = Column(Text, primary_key=True)
+    bar_at = Column(DateTime(timezone=True), primary_key=True)
+    outcome = Column(Text, nullable=False)
+    reason = Column(Text, nullable=False)
+    data = Column(Data, nullable=False)
+
+
+class BrowserSetup(Base):
+    __tablename__ = "browser_setups"
+    __table_args__ = ARGS
+    setup_id = Column(Text, primary_key=True)
+    symbol = Column(Text, nullable=False)
+    bar_at = Column(DateTime(timezone=True), nullable=False)
+    data = Column(Data, nullable=False)
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+
+
+class BrowserBlock(Base):
+    __tablename__ = "browser_blocks"
+    __table_args__ = ARGS
+    symbol = Column(Text, primary_key=True)
+    origin_at = Column(DateTime(timezone=True), primary_key=True)
+    side = Column(Text, primary_key=True)
+    data = Column(Data, nullable=False)
+    updated_at = Column(DateTime(timezone=True), server_default=func.now())

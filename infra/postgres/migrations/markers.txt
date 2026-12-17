@@ -73,3 +73,4 @@
 068-market-holidays.sql|market_data.market_holidays|
 069-favorites.sql|signal_generation.favorites|
 070-watcher.sql|watcher.settings|
+071-watcher-browser.sql|watcher.browser_setups|

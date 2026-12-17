@@ -12,7 +12,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from pydantic import BaseModel, Field, model_validator
 
-from app import db, runner
+from app import browser, db, runner
 from app.config import settings
 
 logging.basicConfig(level=logging.INFO)
@@ -94,6 +94,9 @@ app.add_middleware(
     CORSMiddleware, allow_origins=[o.strip() for o in settings.cors_allow_origins.split(",") if o.strip()],
     allow_methods=["*"], allow_headers=["*"],
 )
+
+
+app.include_router(browser.router, dependencies=[Depends(require_admin)])
 
 
 @app.get("/health")

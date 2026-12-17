@@ -16,6 +16,22 @@ Storage is the `watcher` Postgres schema (migration 070). The API is admin-only:
 (the stop button), `PUT /config`, `GET /setups`, `GET /observations`. The web app shows it under
 More > Setup watcher.
 
+## Browser watcher
+
+A second watcher, with stricter 3m rules, runs inside the web app (`systems/web/frontend/src/watcher`). It is meant
+to replace the server loop above once its alerts have been checked against the chart; until then both exist.
+
+- Runs in a Web Worker while an admin has the app open, signed in and online. One tab only (Web Locks). Start and
+  stop it under More > Setup watcher; the switch is per browser.
+- Woken by Delta's public price stream; candles and option data come from `market-data`.
+- Candles it did not see live are logged as `missed` and never announced.
+- This service only stores what it sends (`/browser/*`, migration 071), sends the Telegram messages and exports
+  `export.xlsx`. No orders yet, and no order code.
+- Replay stored candles from `systems/web/frontend`: `npx vite-node scripts/watcher-replay.ts -- --from YYYY-MM-DD`.
+  Option data has no usable history, so a replay runs without OI and option-chain levels.
+
+Apply 071 with `scripts/migrate.sh apply`, then rebuild `watcher-backend` and `web-frontend`.
+
 ## Run
 
     scripts/migrate.sh apply                              # existing database: applies 070

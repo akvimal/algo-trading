@@ -325,7 +325,9 @@ def is_within_intraday_window(now: datetime, square_off_time: Optional[time], tz
 
 
 def _resolve_signal_conflicts(open_positions: list, order: ResolvedOrder) -> tuple[list, Optional[str]]:
-    """open_positions: already filtered to this symbol/status=OPEN. Returns
+    """open_positions: already filtered to this symbol/status=OPEN AND to the
+    order's own book - one strategy's rows, or manual ones - so no book ever
+    closes or blocks another's. Returns
     (positions_to_close, reject_reason). Opposite-direction positions are
     closed when counter_signal_policy='close_and_flip' - this takes effect
     synchronously in open_position(), before any later SL/square-off check
@@ -1477,7 +1479,9 @@ def open_position(
         return row
 
     open_positions = (
-        db.query(db_models.Position).filter_by(user_id=owner_user_id, symbol=order.symbol, status="OPEN").all()
+        db.query(db_models.Position)
+        .filter_by(user_id=owner_user_id, symbol=order.symbol, status="OPEN", strategy_id=uuid.UUID(order.strategy_id))
+        .all()
     )
     positions_to_close, reject_reason = _resolve_signal_conflicts(open_positions, order)
     if reject_reason is not None:
@@ -1989,7 +1993,7 @@ def open_manual_position(
     # same as everywhere else.
     conflict_check = SimpleNamespace(action=action, duplicate_signal_policy="add_position", counter_signal_policy="close_and_flip")
     # A positional trade and an intraday one on the same symbol are separate books: neither flips or blocks the other.
-    open_positions = db.query(db_models.Position).filter_by(user_id=user_id, symbol=symbol, status="OPEN", horizon=horizon).all()
+    open_positions = db.query(db_models.Position).filter_by(user_id=user_id, symbol=symbol, status="OPEN", horizon=horizon, strategy_id=None).all()
     positions_to_close, reject_reason = _resolve_signal_conflicts(open_positions, conflict_check)
     if reject_reason is not None:
         row = _reject_manual(db, user_id, signal_id, symbol, segment, segment, action, instrument_type, price, reject_reason)

@@ -58,6 +58,7 @@ _INTERVAL_MINUTES = {"1min": 1, "3min": 3, "5min": 5, "15min": 15, "25min": 25, 
 _HISTORY_MULTIPLIER = 4  # fetch this many warm-up periods' worth of bars, not just barely enough
 _MIN_HISTORY_DAYS = 3
 _MAX_HISTORY_DAYS = 30
+_MIN_FLIP_MAX_AGE = timedelta(minutes=3)  # floor for the 1min interval: one 60s tick plus provider lag
 
 
 def history_window(bar_count: int, interval: str) -> tuple[date, date]:
@@ -95,6 +96,16 @@ def history_window(bar_count: int, interval: str) -> tuple[date, date]:
     bars_per_day = max(1, (6.25 * 60) // minutes)  # ~6h15m NSE session as a rough yardstick
     days_needed = max(_MIN_HISTORY_DAYS, min(_MAX_HISTORY_DAYS, int(bar_count / bars_per_day) + 2))
     return today - timedelta(days=days_needed), today
+
+
+def _is_fresh_flip(candle_start: datetime, interval: str) -> bool:
+    """Whether a crossover on the intraday candle starting at candle_start is
+    still recent enough to trade: the candle closed no more than two intervals
+    ago (never less than _MIN_FLIP_MAX_AGE). Judged by the clock, not by the
+    bar's position in the fetched series - before today's first candle closes,
+    the "latest" bar is still yesterday's."""
+    length = timedelta(minutes=_INTERVAL_MINUTES[interval])
+    return datetime.now(timezone.utc) - (candle_start + length) <= max(2 * length, _MIN_FLIP_MAX_AGE)
 
 
 def _is_within_active_window(now_time: time, active_windows: list[dict]) -> bool:
@@ -649,6 +660,7 @@ def _run_one(
         run.pending_signal_id = None
         run.pending_signal_prior_ts = None
 
+    latest_index = len(candles) - 1
     if strategy.seed_on_activation and run.last_signal_candle_ts is None:
         # Arm on the CURRENT trend rather than waiting for the next real
         # flip - matches manual-trading's browser SuperTrend auto-trader's
@@ -669,113 +681,89 @@ def _run_one(
         # after a pause.
         value_series = compute_indicator(indicator.type, indicator_params, candles)
         signal_series = compute_indicator_signal(indicator.type, indicator_params, candles)
-        latest_index = len(candles) - 1
         seeded_bias = current_bias_at(value_series, signal_series, latest_index)
         crossovers = [(latest_index, seeded_bias)] if seeded_bias is not None else []
     else:
-        # Every crossover since the last one actually signaled, not just the
-        # newest bar - a 60s poll tick isn't guaranteed to align with the
-        # candle cadence (processing lag, or plain phase drift against the
-        # exchange's minute boundaries), so 2+ candles can complete between
-        # one tick and the next; comparing only the latest bar-pair would
-        # silently miss a crossover-then-reversal entirely contained in the
-        # skipped bars. Naturally bounded by this tick's own `candles` fetch
-        # (sized off the indicator's warmup, see bar_count above) - a strategy
-        # reactivated after a long pause backfills at most that window, not
-        # its entire history. See find_crossovers_since's own docstring
-        # (reproduced live 2026-08-21).
-        crossovers = find_crossovers_since(rule, indicator.type, indicator_params, candles, run.last_signal_candle_ts)
+        # Scan every bar since the last one actually signaled, not just the
+        # newest - a 60s poll tick isn't guaranteed to align with the candle
+        # cadence, so 2+ candles can complete between ticks (see
+        # find_crossovers_since's own docstring, reproduced live 2026-08-21).
+        # But only the LAST crossover found is acted on, and only while it is
+        # still recent: it alone says which way the trend stands now. Posting
+        # the older ones placed orders at prices long gone whenever ticks had
+        # been skipped (outside active_windows, downtime, failed fetches).
+        crossovers = find_crossovers_since(rule, indicator.type, indicator_params, candles, run.last_signal_candle_ts)[-1:]
+        if crossovers:
+            index = crossovers[0][0]
+            # A daily bar is dated, not timed: it is current only while it is the latest one.
+            fresh = (
+                index == latest_index
+                if rule_row.interval == "daily"
+                else _is_fresh_flip(datetime.fromisoformat(candles[index].timestamp), rule_row.interval)
+            )
+            if not fresh:
+                logger.info(
+                    "strategy %s (%s): not trading the stale crossover on the %s bar", strategy.id, symbol, candles[index].timestamp
+                )
+                return False
     if not crossovers:
         return False
 
-    latest_index = len(candles) - 1
-    signaled_any = False
-    for index, bias in crossovers:
-        # Regime state AS OF that bar, not as of now - a retroactively
-        # discovered crossover is judged by what the regime looked like
-        # when it actually happened, not by today's tick's own regime
-        # snapshot. Doesn't advance last_signal_candle_ts on rejection -
-        # a later tick re-checks this same bar in case a since-added
-        # regime indicator (or its own warmup finishing) confirms it by
-        # then, same as the single-bar design this replaces.
-        if not _regime_confirmed(db, rule_row, bias, candles[: index + 1]):
-            continue
+    index, bias = crossovers[0]
+    # Regime state AS OF that bar, not as of now. Rejection doesn't advance
+    # last_signal_candle_ts, so a later tick re-checks this bar while it is
+    # still fresh.
+    if not _regime_confirmed(db, rule_row, bias, candles[: index + 1]):
+        return False
 
-        if index == latest_index:
-            # The current bar - the completed candle that drove the
-            # signal is on the CHARTED instrument (resolved.chart_symbol -
-            # an index spot, for NSE indices), but the actual trade is
-            # resolved.trade_symbol (e.g. the active-month future), a
-            # different instrument with its own price. A live quote on the
-            # TRADED instrument is the accurate fill price here.
-            price = get_ltp(resolved.trade_exchange, resolved.trade_symbol)
-            if price is None:
-                logger.warning(
-                    "could not fetch LTP for trade symbol %s (%s) - skipping signal", resolved.trade_symbol, resolved.trade_exchange
-                )
-                continue
-        else:
-            # A crossover discovered retroactively (this tick's candle
-            # fetch already contains bars newer than this one) - there's
-            # no live quote for a bar that's already in the past, so its
-            # own candle close on the charted instrument is the best
-            # available fill price, the same approximation
-            # app/domain/backtest.py's replay already uses for every
-            # simulated trade.
-            price = candles[index].close
+    # The completed candle that drove the signal is on the CHARTED instrument
+    # (resolved.chart_symbol - an index spot, for NSE indices), but the actual
+    # trade is resolved.trade_symbol (e.g. the active-month future), a
+    # different instrument with its own price. A live quote on the TRADED
+    # instrument is the only accurate fill price.
+    price = get_ltp(resolved.trade_exchange, resolved.trade_symbol)
+    if price is None:
+        logger.warning("could not fetch LTP for trade symbol %s (%s) - skipping signal", resolved.trade_symbol, resolved.trade_exchange)
+        return False
 
-        prior_ts = run.last_signal_candle_ts
-        result = post_signal(
-            {
-                "strategy_id": str(strategy.id),
-                # For instrument_type='option', signal-processing's
-                # choose_option_strategy re-resolves the underlying itself (it
-                # needs a fresh option chain, not the future/spot
-                # instrument this engine would otherwise trade) - it calls
-                # resolve_underlying again with THIS symbol, so it must be
-                # the bare underlying name (e.g. "GOLDM"), not
-                # resolved.trade_symbol (e.g. "GOLDM-04Sep2026-FUT" - a
-                # real MCX contract symbol, not a valid "underlying"
-                # resolve_underlying can look up) - see signal-processing's
-                # app/domain/processing/resolution/option_strategy.py choose_option_strategy's own
-                # docstring for the chart_symbol vs bare-underlying
-                # distinction this mirrors. Reproduced live: an in-house
-                # option strategy on GOLDM was rejected with "could not
-                # resolve underlying 'GOLDM-04Sep2026-FUT' ...for options"
-                # before this fix. Spot/future are unaffected - they trade
-                # resolved.trade_symbol directly, exactly as before.
-                "symbol": symbol if strategy.instrument_type == "option" else resolved.trade_symbol,
-                "exchange": resolved.trade_exchange,
-                "action": "BUY" if bias == "bullish" else "SELL",
-                "price": price,
-                "source": "in_house",
-                "source_meta": {
-                    "underlying": symbol,
-                    "universe": rule_row.underlying if rule_row.underlying_type == "universe" else None,
-                    "symbol_list": rule_row.underlying if rule_row.underlying_type == "symbol_list" else None,
-                    "indicator": indicator.name,
-                    "chart_symbol": resolved.chart_symbol,
-                },
-            }
-        )
-        # Advances only on an actual post, one bar at a time, in
-        # chronological order - so a failure partway through this loop
-        # (a rejected regime check, a failed LTP fetch) never causes an
-        # earlier, already-posted bar to be silently skipped or re-signaled.
-        run.last_signal_candle_ts = datetime.fromisoformat(candles[index].timestamp)
-        signaled_any = True
-        # Tracked for the retry check at the top of this function's NEXT
-        # call - only the LAST post of this tick is recoverable this way;
-        # an earlier one in the same multi-crossover backfill tick keeps
-        # today's fire-and-forget behavior (overwritten by the next
-        # iteration below), which is fine - a same-tick backfill is
-        # already a rare edge case (see find_crossovers_since's own
-        # docstring), and the most-recent flip is what actually matters
-        # for a live auto-trader.
-        run.pending_signal_id = uuid.UUID(result["signal_id"])
-        run.pending_signal_prior_ts = prior_ts
-
-    return signaled_any
+    prior_ts = run.last_signal_candle_ts
+    result = post_signal(
+        {
+            "strategy_id": str(strategy.id),
+            # For instrument_type='option', signal-processing's
+            # choose_option_strategy re-resolves the underlying itself (it
+            # needs a fresh option chain, not the future/spot instrument this
+            # engine would otherwise trade) - it calls resolve_underlying
+            # again with THIS symbol, so it must be the bare underlying name
+            # (e.g. "GOLDM"), not resolved.trade_symbol (e.g.
+            # "GOLDM-04Sep2026-FUT" - a real MCX contract symbol, not a valid
+            # "underlying" resolve_underlying can look up) - see
+            # app/domain/processing/resolution/option_strategy.py
+            # choose_option_strategy's own docstring for the chart_symbol vs
+            # bare-underlying distinction this mirrors. Reproduced live: an
+            # in-house option strategy on GOLDM was rejected with "could not
+            # resolve underlying 'GOLDM-04Sep2026-FUT' ...for options" before
+            # this fix. Spot/future are unaffected - they trade
+            # resolved.trade_symbol directly, exactly as before.
+            "symbol": symbol if strategy.instrument_type == "option" else resolved.trade_symbol,
+            "exchange": resolved.trade_exchange,
+            "action": "BUY" if bias == "bullish" else "SELL",
+            "price": price,
+            "source": "in_house",
+            "source_meta": {
+                "underlying": symbol,
+                "universe": rule_row.underlying if rule_row.underlying_type == "universe" else None,
+                "symbol_list": rule_row.underlying if rule_row.underlying_type == "symbol_list" else None,
+                "indicator": indicator.name,
+                "chart_symbol": resolved.chart_symbol,
+            },
+        }
+    )
+    run.last_signal_candle_ts = datetime.fromisoformat(candles[index].timestamp)
+    # Tracked for the retry check at the top of this function's NEXT call.
+    run.pending_signal_id = uuid.UUID(result["signal_id"])
+    run.pending_signal_prior_ts = prior_ts
+    return True
 
 
 def run_live_tick(

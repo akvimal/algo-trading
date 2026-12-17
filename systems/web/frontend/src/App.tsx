@@ -17,6 +17,7 @@ import { NotesPage } from "./pages/NotesPage";
 import { SettingsPage } from "./pages/SettingsPage";
 import { SignInPage } from "./pages/SignInPage";
 import { StrategiesPage } from "./pages/StrategiesPage";
+import { WatcherPage } from "./pages/WatcherPage";
 import { SwingShadowPage } from "./pages/SwingShadowPage";
 import { TodayPage } from "./pages/TodayPage";
 import { TradePage } from "./pages/TradePage";
@@ -80,6 +81,7 @@ export function App() {
             <Route path="inbox" element={<InboxPage />} />
             <Route path="strategies" element={<StrategiesPage />} />
             <Route path="swing-shadow" element={<SwingShadowPage />} />
+            <Route path="watcher" element={<RequireAdmin><WatcherPage /></RequireAdmin>} />
             <Route path="jobs" element={<RequireAdmin><JobsPage /></RequireAdmin>} />
             <Route path="holidays" element={<RequireAdmin><HolidaysPage /></RequireAdmin>} />
             <Route path="ai-models" element={<RequireAdmin><AiModelsPage /></RequireAdmin>} />

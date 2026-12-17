@@ -1,0 +1,71 @@
+"""ORM mirror of infra/postgres/migrations/070-watcher.sql."""
+
+from sqlalchemy import Boolean, Column, DateTime, Float, Integer, SmallInteger, Text, Time, create_engine, func
+from sqlalchemy.orm import declarative_base, sessionmaker
+
+from app.config import settings
+
+engine = create_engine(settings.database_url, pool_pre_ping=True)
+SessionLocal = sessionmaker(bind=engine, autoflush=False, autocommit=False)
+Base = declarative_base()
+ARGS = {"schema": "watcher"}
+
+
+class WatcherSettings(Base):
+    __tablename__ = "settings"
+    __table_args__ = ARGS
+    id = Column(SmallInteger, primary_key=True)
+    running = Column(Boolean, nullable=False, default=True)
+    symbols = Column(Text, nullable=False, default="BTCUSD,ETHUSD")
+    entry_interval = Column(Text, nullable=False, default="3min")
+    structure_interval = Column(Text, nullable=False, default="15min")
+    swing_lookback = Column(Integer, nullable=False, default=5)
+    ob_lookback = Column(Integer, nullable=False, default=20)
+    min_risk_reward = Column(Float, nullable=False, default=1.5)
+    oi_rule = Column(Text, nullable=False, default="agree")
+    oi_window = Column(Text, nullable=False, default="15m")
+    window_from = Column(Time)
+    window_to = Column(Time)
+    heartbeat_at = Column(DateTime(timezone=True))
+
+
+class OrderBlockRow(Base):
+    __tablename__ = "order_blocks"
+    __table_args__ = ARGS
+    symbol = Column(Text, primary_key=True)
+    interval = Column(Text, primary_key=True)
+    kind = Column(Text, primary_key=True)
+    origin_at = Column(DateTime(timezone=True), primary_key=True)
+    proximal = Column(Float, nullable=False)
+    distal = Column(Float, nullable=False)
+    first_seen = Column(DateTime(timezone=True), server_default=func.now())
+    last_seen = Column(DateTime(timezone=True), server_default=func.now())
+
+
+class SetupRow(Base):
+    __tablename__ = "setups"
+    __table_args__ = ARGS
+    setup_id = Column(Text, primary_key=True)
+    symbol = Column(Text, nullable=False)
+    direction = Column(Text, nullable=False)
+    bar_at = Column(DateTime(timezone=True), nullable=False)
+    entry = Column(Float, nullable=False)
+    stop_loss = Column(Float, nullable=False)
+    target = Column(Float, nullable=False)
+    risk_reward = Column(Float, nullable=False)
+    oi_score = Column(Float)
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+
+
+class ObservationRow(Base):
+    __tablename__ = "observations"
+    __table_args__ = ARGS
+    symbol = Column(Text, primary_key=True)
+    interval = Column(Text, primary_key=True)
+    bar_at = Column(DateTime(timezone=True), primary_key=True)
+    outcome = Column(Text, nullable=False)
+    reason = Column(Text, nullable=False)
+    trend = Column(Text)
+    oi_score = Column(Float)
+    close = Column(Float)
+    created_at = Column(DateTime(timezone=True), server_default=func.now())

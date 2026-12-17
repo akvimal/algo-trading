@@ -213,3 +213,20 @@ def test_cache_status_and_clear_are_source_scoped(monkeypatch):
 
     candles_route.clear_candle_cache_entry("NSE", "ABB", "daily", from_date, to_date)  # clearing the no-source key...
     assert candles_route.get_candle_cache_status("NSE", "ABB", "daily", from_date, to_date, source="yahoo").cached is True  # ...leaves yahoo's untouched
+
+
+def test_a_fetch_right_after_a_close_is_only_trusted_briefly(monkeypatch):
+    fixed = datetime(2026, 12, 16, 10, 2, 0, tzinfo=timezone.utc)
+
+    class Clock(datetime):
+        @classmethod
+        def now(cls, tz=None):
+            return fixed
+
+    monkeypatch.setattr(candles_route, "datetime", Clock)
+    early = fixed.replace(minute=0, second=3)  # 3s after the 10:00 close of a 3min bar
+    later = fixed.replace(minute=0, second=45)
+    old = time.monotonic() - 60
+    assert candles_route._is_cache_fresh("3min", date(2026, 12, 16), old, early) is False
+    assert candles_route._is_cache_fresh("3min", date(2026, 12, 16), time.monotonic(), early) is True
+    assert candles_route._is_cache_fresh("3min", date(2026, 12, 16), old, later) is True

@@ -444,7 +444,7 @@ def open_option_group(
 
     open_groups = (
         db.query(db_models.OptionPositionGroup)
-        .filter_by(user_id=owner_user_id, underlying_symbol=order.symbol, status="OPEN")
+        .filter_by(user_id=owner_user_id, underlying_symbol=order.symbol, status="OPEN", strategy_id=uuid.UUID(order.strategy_id))
         .all()
     )
     groups_to_close, reject_reason = _resolve_signal_conflicts(open_groups, order)
@@ -906,7 +906,12 @@ def open_manual_option_group(
     # open_manual_position (spot/future) - no Strategy exists here to carry
     # duplicate_signal_policy/counter_signal_policy.
     conflict_check = SimpleNamespace(action=action, duplicate_signal_policy="add_position", counter_signal_policy="close_and_flip")
-    open_groups = db.query(db_models.OptionPositionGroup).filter_by(user_id=user_id, underlying_symbol=symbol, status="OPEN").all()
+    # strategy_id=None keeps strategies' groups out; auto_traded keeps the spread bot's (which opens through here) and the person's own apart.
+    open_groups = (
+        db.query(db_models.OptionPositionGroup)
+        .filter_by(user_id=user_id, underlying_symbol=symbol, status="OPEN", strategy_id=None, auto_traded=auto_traded)
+        .all()
+    )
     groups_to_close, reject_reason = _resolve_signal_conflicts(open_groups, conflict_check)
     if reject_reason is not None:
         row = _reject_manual_group(db, user_id, signal_id, symbol, segment, action, strategy_type, reject_reason)

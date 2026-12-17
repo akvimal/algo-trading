@@ -72,3 +72,4 @@
 067-pending-entry-context.sql|execution.pending_orders|entry_context
 068-market-holidays.sql|market_data.market_holidays|
 069-favorites.sql|signal_generation.favorites|
+070-watcher.sql|watcher.settings|

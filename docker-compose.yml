@@ -395,12 +395,34 @@ services:
         VITE_MARKET_DATA_PORT: ${MARKET_DATA_BACKEND_PORT}
         VITE_EXECUTION_PORT: ${EXECUTION_BACKEND_PORT}
         VITE_ACCOUNTS_PORT: ${ACCOUNTS_BACKEND_PORT}
+        VITE_WATCHER_PORT: ${WATCHER_BACKEND_PORT:-8005}
         VITE_SHELL_PORT: ${SHELL_PORT}
     restart: unless-stopped
     ports:
       - "${BIND_ADDR:-0.0.0.0}:${WEB_FRONTEND_PORT:-8095}:80"
     depends_on:
       - execution-backend
+
+  # Log-only setup watcher (BTCUSD/ETHUSD). Places no orders and holds no broker
+  # or internal-service secret. Opt in: docker compose --profile watcher up -d
+  watcher-backend:
+    profiles: ["watcher"]
+    build:
+      context: ./systems/watcher/backend
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}
+      MARKET_DATA_BASE_URL: http://market-data-backend:8000
+      JWT_SECRET: ${ACCOUNTS_JWT_SECRET}
+      TELEGRAM_BOT_TOKEN: ${TELEGRAM_BOT_TOKEN:-}
+      TELEGRAM_CHAT_ID: ${TELEGRAM_CHAT_ID:-}
+    ports:
+      - "${BIND_ADDR:-0.0.0.0}:${WATCHER_BACKEND_PORT:-8005}:8000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      market-data-backend:
+        condition: service_started
 
   # Static tab shell - not a system of its own, just nav + iframes onto
   # each system's already-independent frontend. See shell/README.md.

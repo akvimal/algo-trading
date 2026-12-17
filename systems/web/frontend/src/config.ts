@@ -10,13 +10,14 @@ function base(portVar: string | undefined, fallback: string): string {
   return `${protocol}//${location.hostname}:${portVar ?? fallback}`;
 }
 
-export type Service = "execution" | "marketData" | "accounts" | "signalEngine";
+export type Service = "execution" | "marketData" | "accounts" | "signalEngine" | "watcher";
 
 export const SERVICE_URLS: Record<Service, string> = {
   execution: base(import.meta.env.VITE_EXECUTION_PORT, "8002"),
   marketData: base(import.meta.env.VITE_MARKET_DATA_PORT, "8001"),
   accounts: base(import.meta.env.VITE_ACCOUNTS_PORT, "8004"),
   signalEngine: base(import.meta.env.VITE_SIGNAL_ENGINE_PORT, "8000"),
+  watcher: base(import.meta.env.VITE_WATCHER_PORT, "8005"),
 };
 
 export const SEGMENTS = ["NSE", "MCX", "CRYPTO"] as const;

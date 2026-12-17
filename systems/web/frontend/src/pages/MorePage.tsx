@@ -163,6 +163,7 @@ export function MorePage() {
       )}
       {session?.isAdmin && (
         <div className="card">
+          <LinkRow to="/more/watcher" title="Setup watcher" hint="Logs BTCUSD and ETHUSD setups from market structure and open interest. It places no orders" />
           <LinkRow to="/more/jobs" title="Background jobs" hint="The nightly snapshots and other scheduled jobs: running now, last run, next run" />
         </div>
       )}

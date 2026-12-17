@@ -45,6 +45,10 @@ _HISTORICAL_RANGE_TTL_SECONDS = 24 * 3600
 _INTERVAL_MINUTES_RE = re.compile(r"^(\d+)")
 
 
+_SETTLE_SECONDS = 20
+_UNSETTLED_TTL_SECONDS = 5
+
+
 def _is_cache_fresh(interval: str, to_date: date, fetched_at_monotonic: float, fetched_at_wall: datetime) -> bool:
     """Whether a cached (interval, to_date) entry is still usable. A
     completed range (to_date before today) is immutable, so a flat,
@@ -65,7 +69,13 @@ def _is_cache_fresh(interval: str, to_date: date, fetched_at_monotonic: float, f
     minutes = int(match.group(1)) if match else 1440  # "daily" (or anything unparsed) - new bars are rare either way
     interval_seconds = minutes * 60
     now = datetime.now(timezone.utc)
-    return int(fetched_at_wall.timestamp() // interval_seconds) == int(now.timestamp() // interval_seconds)
+    if int(fetched_at_wall.timestamp() // interval_seconds) != int(now.timestamp() // interval_seconds):
+        return False
+    # Fetched just after a close, the provider may not have published the last minute yet (a 3min bar is built
+    # from 1min ones and dropped if one is missing) - such a result is only trusted briefly.
+    if fetched_at_wall.timestamp() % interval_seconds < _SETTLE_SECONDS:
+        return (time.monotonic() - fetched_at_monotonic) < _UNSETTLED_TTL_SECONDS
+    return True
 
 
 @router.get("/candles/previous", response_model=Candle)

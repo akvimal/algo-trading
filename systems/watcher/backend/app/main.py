@@ -16,6 +16,17 @@ from app import db, runner
 from app.config import settings
 
 logging.basicConfig(level=logging.INFO)
+
+
+def check_config() -> None:
+    """On the VPS (REQUIRE_SECURE_CONFIG) an admin token must not be forgeable."""
+    secret = settings.jwt_secret.strip()
+    weak = len(secret) < 16 or "change-me" in secret.lower()
+    if settings.require_secure_config and (weak or "*" in settings.cors_allow_origins):
+        raise RuntimeError("refusing to start: set a real JWT secret and CORS_ALLOW_ORIGINS")
+
+
+check_config()
 _bearer = HTTPBearer(auto_error=False)
 ALIVE_WITHIN = timedelta(seconds=60)
 

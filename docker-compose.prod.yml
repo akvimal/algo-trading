@@ -121,6 +121,14 @@ services:
       # Behind Caddy the socket peer is the proxy, so the per-IP login/signup
       # limits must read the real client from X-Forwarded-For (Caddy sets it).
       TRUST_FORWARDED_FOR: "true"
+  # Opt in: add --profile watcher and name watcher-backend in the usage line above.
+  watcher-backend:
+    ports: !reset []
+    networks:
+      default:
+      edge:
+        aliases: [algo-watcher-backend]
+    environment: *secure-backend-env
 
 networks:
   # Created by the shared Caddy stack (edge-caddy repo, docker-compose.yml,

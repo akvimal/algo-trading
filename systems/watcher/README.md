@@ -29,4 +29,10 @@ Set `TELEGRAM_BOT_TOKEN` and `TELEGRAM_CHAT_ID` to be told when data stops arriv
 - OI needs about 15 minutes of readings after `market-data` restarts; until then setups are blocked unless the OI
   rule is off.
 - Setups are not followed to their stop or target.
-- Not in `docker-compose.prod.yml` yet, so not ready for the VPS.
+
+## VPS
+
+Caddy (the `edge-caddy` repo) serves it on port 8005. Reload Caddy after pulling that repo, then:
+
+    DC="docker compose --profile execution --profile watcher -f docker-compose.yml -f docker-compose.prod.yml"
+    $DC up -d --build watcher-backend

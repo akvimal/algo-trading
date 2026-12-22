@@ -40,7 +40,10 @@ Apply 071 with `scripts/migrate.sh apply`, then rebuild `watcher-backend` and `w
 indices and journals the result (`watcher.journal_checks`, `watcher.journal_setups`; migration 072). It runs only when
 `ANALYSIS_KEY` is set.
 
-With `WATCH_ORDERS_ENABLED=true` (default false) it also places one-lot ATM option paper trades through `execution`'s
+The switches are in the web app, More > Setup watcher, and apply from the next candle: **Judge new candles**, **Paper
+orders** (off by default) and **Trigger candle** (migration 074). Open trades are managed whatever they are set to.
+
+With paper orders on it also places one-lot ATM option paper trades through `execution`'s
 `/agent/orders` (migration 073), moves stop and target, and alerts on Telegram. Needs `WATCH_ORDER_SECRET` in both services
 and `WATCH_USER_ID`, a separate account used for nothing else.
 
@@ -51,9 +54,8 @@ Replay a past day (journals only; never orders or alerts):
 
     docker compose --profile watcher exec watcher-backend python -m app.nse_replay 2026-12-22
 
-`WATCH_INTERVAL_MINUTES` (1, 3 or 5; default 1) sets the length of the trigger candle. Zones, swings, ATR, test counting
+The trigger candle is 1, 3 or 5 minutes (default 1). Zones, swings, ATR, test counting
 and trade management stay on 1min. Anything but 1 is journaled as `nse-3m-1m-v1+<n>min-trigger`, so results are not mixed.
-Restart the service to apply it.
 
 A candle already journaled is not judged again. A replay has no expiry date and no recorded live price.
 

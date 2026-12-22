@@ -63,5 +63,7 @@ watcher and execution tests pass and a replayed day produces journal rows on the
 - The snapshot gained `ltp` (live requests only). A closed or holiday market is `phase: null`. An unknown expiry places nothing.
 - The watcher needs the plain `ANALYSIS_KEY` as well as its hash. `/journal/checks` keep the snapshot without its candles.
 - `/agent/orders` also refuses any request carrying `X-Forwarded-For`, since the proxy config lives in another repository.
-- The trigger candle is configurable (`WATCH_INTERVAL_MINUTES`: 1, 3 or 5), added at the user's request. 1 is the profile as
+- The trigger candle is configurable (1, 3 or 5 minutes), added at the user's request. 1 is the profile as
   written; the others journal under their own version name.
+- At the user's request `WATCH_ORDERS_ENABLED` and the interval are not environment variables: they are switches in the web
+  app (More > Setup watcher, admin only, `watcher.settings`), with paper orders off by default.

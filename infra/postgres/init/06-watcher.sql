@@ -147,3 +147,8 @@ CREATE TABLE IF NOT EXISTS watcher.journal_setups (
     pnl            DOUBLE PRECISION
 );
 CREATE INDEX IF NOT EXISTS journal_setups_day ON watcher.journal_setups (day, symbol);
+
+-- The NSE watch job's switches (migration 074).
+ALTER TABLE watcher.settings ADD COLUMN IF NOT EXISTS nse_enabled BOOLEAN NOT NULL DEFAULT true;
+ALTER TABLE watcher.settings ADD COLUMN IF NOT EXISTS nse_orders_enabled BOOLEAN NOT NULL DEFAULT false;
+ALTER TABLE watcher.settings ADD COLUMN IF NOT EXISTS nse_interval_minutes SMALLINT NOT NULL DEFAULT 1 CHECK (nse_interval_minutes IN (1, 3, 5));

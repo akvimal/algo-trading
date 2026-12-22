@@ -1,6 +1,7 @@
 import hashlib
 from datetime import date, datetime, timedelta, timezone
 
+import jwt
 import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import create_engine
@@ -23,9 +24,8 @@ def sent(monkeypatch):
     db.Base.metadata.create_all(engine, tables=[m.__table__ for m in (db.WatcherSettings, db.JournalCheck, db.JournalSetup)])
     monkeypatch.setattr(db, "SessionLocal", sessionmaker(bind=engine, autoflush=False))
     with db.SessionLocal() as s:
-        s.add(db.WatcherSettings(id=1))
+        s.add(db.WatcherSettings(id=1, nse_orders_enabled=True))
         s.commit()
-    monkeypatch.setattr(settings, "watch_orders_enabled", True)
     monkeypatch.setattr(settings, "watch_user_id", "watch-user")
     monkeypatch.setattr(settings, "analysis_key_sha256", hashlib.sha256(KEY.encode()).hexdigest())
     messages = []
@@ -51,6 +51,14 @@ class Api:
 
     def move(self, ref, stop=None, target=None):
         self.moved.append((ref, stop, target))
+
+
+def switch(**kw):
+    with db.SessionLocal() as s:
+        cfg = s.get(db.WatcherSettings, 1)
+        for name, value in kw.items():
+            setattr(cfg, name, value)
+        s.commit()
 
 
 def check(api, symbol="NIFTY", bar=BAR, now=NOW, **kw):
@@ -104,8 +112,8 @@ def test_stopping_between_journaling_and_placing_does_not_place_late():
     (True, {"is_expiry_day": True}, "skipped"),
     (True, {"is_expiry_day": None}, "not_placed"),
 ])
-def test_places_nothing(monkeypatch, enabled, change, status):
-    monkeypatch.setattr(settings, "watch_orders_enabled", enabled)
+def test_places_nothing(enabled, change, status):
+    switch(nse_orders_enabled=enabled)
     api = Api(snapshot(**change))
     check(api)
     assert api.opened == [] and rows()[0].status == status
@@ -224,7 +232,7 @@ def test_the_job_is_off_without_a_key(monkeypatch):
 def test_a_longer_interval_judges_only_on_its_boundary_and_still_manages(monkeypatch, sent):
     api = Api()
     check(api)  # opened on the 1min profile
-    monkeypatch.setattr(settings, "watch_interval_minutes", 3)
+    switch(nse_interval_minutes=3)
     next(iter(api.orders.values())).update(status="CLOSED", exit_reason="manual", pnl=1.0)
     check(with_candle(api, 20), bar=BAR + timedelta(minutes=1), now=NOW + timedelta(minutes=1))  # closes 10:21, a boundary
     assert rows()[0].status == "closed"
@@ -232,3 +240,27 @@ def test_a_longer_interval_judges_only_on_its_boundary_and_still_manages(monkeyp
     check(with_candle(api, 21), bar=BAR + timedelta(minutes=2), now=NOW + timedelta(minutes=2))  # closes 10:22
     assert len(rows(db.JournalCheck)) == before
     assert rows(db.JournalCheck)[-1].rules_version.endswith("+3min-trigger")
+
+
+def test_switched_off_judges_nothing_but_still_manages_an_open_trade(sent):
+    api = Api()
+    check(api)
+    switch(nse_enabled=False, nse_orders_enabled=False)
+    next(iter(api.orders.values())).update(status="CLOSED", exit_reason="manual", pnl=1.0)
+    before = len(rows(db.JournalCheck))
+    check(with_candle(api, 20), bar=BAR + timedelta(minutes=1), now=NOW + timedelta(minutes=1))
+    assert rows()[0].status == "closed" and len(rows(db.JournalCheck)) == before
+
+
+def test_the_switches_are_admin_only_and_need_the_server_settings(monkeypatch):
+    monkeypatch.setattr(settings, "jwt_secret", "a-test-signing-secret-of-some-length")
+    token = jwt.encode({"is_admin": True}, settings.jwt_secret, algorithm="HS256")
+    admin, client = {"Authorization": f"Bearer {token}"}, TestClient(main.app)
+    body = {"enabled": False, "orders_enabled": False, "interval_minutes": 5}
+    assert client.put("/nse", json=body).status_code == 401
+    assert client.put("/nse", json=body, headers={"X-Analysis-Key": KEY}).status_code == 401
+    got = client.put("/nse", json=body, headers=admin).json()["nse"]
+    assert (got["enabled"], got["orders_enabled"], got["interval_minutes"]) == (False, False, 5)
+    monkeypatch.setattr(settings, "watch_order_secret", "")
+    assert client.put("/nse", json=dict(body, orders_enabled=True), headers=admin).status_code == 422
+    assert client.put("/nse", json=dict(body, interval_minutes=2), headers=admin).status_code == 422

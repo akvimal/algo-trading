@@ -1,4 +1,4 @@
-"""ORM mirror of infra/postgres/init/06-watcher.sql (migrations 070-072)."""
+"""ORM mirror of infra/postgres/init/06-watcher.sql (migrations 070-072, 074)."""
 
 from datetime import datetime, timezone
 
@@ -32,6 +32,9 @@ class WatcherSettings(Base):
     window_to = Column(Time)
     heartbeat_at = Column(DateTime(timezone=True))
     nse_heartbeat_at = Column(DateTime(timezone=True))
+    nse_enabled = Column(Boolean, nullable=False, default=True)  # judge new candles; open trades are managed either way
+    nse_orders_enabled = Column(Boolean, nullable=False, default=False)  # place paper orders
+    nse_interval_minutes = Column(SmallInteger, nullable=False, default=1)  # trigger candle: 1, 3 or 5
 
 
 class OrderBlockRow(Base):

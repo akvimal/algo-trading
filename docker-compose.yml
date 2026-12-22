@@ -426,15 +426,13 @@ services:
       JWT_SECRET: ${ACCOUNTS_JWT_SECRET}
       TELEGRAM_BOT_TOKEN: ${TELEGRAM_BOT_TOKEN:-}
       TELEGRAM_CHAT_ID: ${TELEGRAM_CHAT_ID:-}
-      # NSE watch job (docs/specs/analysis-api/phase-2-watch-job.md). Off without ANALYSIS_KEY; places nothing unless
-      # WATCH_ORDERS_ENABLED=true. Never give this service INTERNAL_SERVICE_SECRET.
+      # NSE watch job (docs/specs/analysis-api/phase-2-watch-job.md). Off without ANALYSIS_KEY; places nothing until paper
+      # orders are switched on in the web app (More > Setup watcher). Never give this service INTERNAL_SERVICE_SECRET.
       ANALYSIS_KEY: ${ANALYSIS_KEY:-}
       ANALYSIS_KEY_SHA256: ${ANALYSIS_KEY_SHA256:-}
       EXECUTION_BASE_URL: http://execution-backend:8000
-      WATCH_ORDERS_ENABLED: ${WATCH_ORDERS_ENABLED:-false}
       WATCH_ORDER_SECRET: ${WATCH_ORDER_SECRET:-}
       WATCH_USER_ID: ${WATCH_USER_ID:-}
-      WATCH_INTERVAL_MINUTES: ${WATCH_INTERVAL_MINUTES:-1}
     ports:
       - "${BIND_ADDR:-0.0.0.0}:${WATCHER_BACKEND_PORT:-8005}:8000"
     depends_on:

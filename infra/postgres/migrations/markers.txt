@@ -76,3 +76,4 @@
 071-watcher-browser.sql|watcher.browser_setups|
 072-watch-journal.sql|watcher.journal_setups|
 073-agent-orders.sql|execution.option_position_groups|client_ref
+074-watch-job-settings.sql|watcher.settings|nse_orders_enabled

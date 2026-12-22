@@ -72,6 +72,26 @@ class Config(BaseModel):
         return self
 
 
+class NseSwitches(BaseModel):
+    enabled: bool
+    orders_enabled: bool
+    interval_minutes: Literal[1, 3, 5]
+
+
+def _nse_status(cfg) -> dict:
+    beat = cfg.nse_heartbeat_at
+    return {
+        "enabled": cfg.nse_enabled,
+        "orders_enabled": cfg.nse_orders_enabled,
+        "interval_minutes": cfg.nse_interval_minutes,
+        # What the server's .env provides; the switches above do nothing without it.
+        "configured": bool(settings.analysis_key),
+        "orders_configured": bool(settings.watch_order_secret and settings.watch_user_id),
+        "alive": beat is not None and datetime.now(timezone.utc) - db.aware(beat) <= ALIVE_WITHIN,
+        "heartbeat_at": beat,
+    }
+
+
 class Running(BaseModel):
     running: bool
 
@@ -84,7 +104,7 @@ def _status(cfg) -> dict:
         "running": cfg.running,
         "alive": beat is not None and datetime.now(timezone.utc) - beat <= ALIVE_WITHIN,
         "heartbeat_at": beat,
-        "nse_heartbeat_at": cfg.nse_heartbeat_at,
+        "nse": _nse_status(cfg),
         "config": config,
     }
 
@@ -127,6 +147,18 @@ def set_running(body: Running):
     with db.SessionLocal() as session:
         cfg = session.get(db.WatcherSettings, 1)
         cfg.running = body.running
+        session.commit()
+        return _status(cfg)
+
+
+@app.put("/nse", dependencies=[Depends(require_admin)])
+def set_nse(body: NseSwitches):
+    with db.SessionLocal() as session:
+        cfg = session.get(db.WatcherSettings, 1)
+        if body.orders_enabled and not cfg.nse_orders_enabled and not _nse_status(cfg)["orders_configured"]:
+            raise HTTPException(422, "paper orders need WATCH_ORDER_SECRET and WATCH_USER_ID on the server")
+        cfg.nse_enabled, cfg.nse_orders_enabled = body.enabled, body.orders_enabled
+        cfg.nse_interval_minutes = body.interval_minutes
         session.commit()
         return _status(cfg)
 

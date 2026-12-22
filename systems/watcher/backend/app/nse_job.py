@@ -1,7 +1,8 @@
 """The NSE watch job: on each closed 1min candle of a trading day, reads market-data's analysis snapshot for NIFTY and
-BANKNIFTY, judges it (nse_rules), journals the result and, only with WATCH_ORDERS_ENABLED, places and manages one-lot paper
+BANKNIFTY, judges it (nse_rules), journals the result and, only with paper orders switched on, places and manages one-lot paper
 option trades through execution's /agent/orders. Runs beside the BTC/ETH loop (runner.py) with its own thread and watchdog.
 
+The switches (judging on/off, paper orders, trigger interval) are read from watcher.settings on every candle.
 This service places no order anywhere else and holds no broker credential. Off unless ANALYSIS_KEY is set."""
 
 import logging
@@ -67,13 +68,9 @@ def bar_closed_in_session(bar_at: datetime) -> bool:
     return closed.weekday() < 5 and FIRST_CLOSE <= closed.time() <= LAST_CLOSE
 
 
-def rules_version() -> str:
-    return nse_rules.version(settings.watch_interval_minutes)
-
-
-def client_ref(symbol: str, zone: nse_rules.ZoneKey, test_number: int) -> str:
+def client_ref(version: str, symbol: str, zone: nse_rules.ZoneKey, test_number: int) -> str:
     origin = int(datetime.fromisoformat(zone.origin_at).timestamp())
-    return f"{rules_version()}.{symbol}.{zone.tf}.{zone.kind}.{origin}.{test_number}"
+    return f"{version}.{symbol}.{zone.tf}.{zone.kind}.{origin}.{test_number}"
 
 
 def _mine(session, model, symbol: str):
@@ -81,11 +78,11 @@ def _mine(session, model, symbol: str):
     return session.query(model).filter(model.user_id == settings.watch_user_id, model.exchange == EXCHANGE, model.symbol == symbol)
 
 
-def history(session, symbol: str, day) -> nse_rules.History:
+def history(session, symbol: str, day, version: str) -> nse_rules.History:
     used, open_zones, open_count, entries = {}, set(), 0, 0
     for row in _mine(session, db.JournalSetup, symbol):
         key = nse_rules.ZoneKey(row.zone_tf, row.zone_kind, row.zone_origin_at)
-        if row.rules_version == rules_version():
+        if row.rules_version == version:
             used.setdefault(key, set()).add(row.test_number)
         if row.status in LIVE_STATUSES:
             open_zones.add(key)
@@ -163,12 +160,15 @@ def check_symbol(
     """Judges the candle starting at bar_at and journals it. False means the candle is not there yet, so try again.
     `as_of` replays a past moment: orders are never placed or managed then."""
     replay = as_of is not None
-    minutes = settings.watch_interval_minutes
-    judge = nse_rules.ends_interval((bar_at + timedelta(minutes=1)).astimezone(IST), minutes)
+    cfg = session.get(db.WatcherSettings, 1)
+    minutes, orders_on = cfg.nse_interval_minutes, cfg.nse_orders_enabled
+    version = nse_rules.version(minutes)
+    # A replay is asked for explicitly, so it judges whether or not the job is switched on.
+    judge = (replay or cfg.nse_enabled) and nse_rules.ends_interval((bar_at + timedelta(minutes=1)).astimezone(IST), minutes)
     managed = {} if managed is None else managed  # symbol -> last candle managed, for the minutes that are not judged
     if judge:
         seen = _mine(session, db.JournalCheck, symbol).filter(
-            db.JournalCheck.bar_at == bar_at, db.JournalCheck.rules_version == rules_version())
+            db.JournalCheck.bar_at == bar_at, db.JournalCheck.rules_version == version)
         if seen.first() is not None:
             return True
     elif replay or managed.get(symbol) == bar_at or _mine(session, db.JournalSetup, symbol).filter(
@@ -187,9 +187,9 @@ def check_symbol(
         return True
 
     day = bar_at.astimezone(IST).date()
-    verdict = nse_rules.evaluate(snapshot, history(session, symbol, day), minutes)
+    verdict = nse_rules.evaluate(snapshot, history(session, symbol, day, version), minutes)
     common = dict(
-        user_id=settings.watch_user_id, exchange=EXCHANGE, symbol=symbol, rules_version=rules_version(), day=day, bar_at=bar_at,
+        user_id=settings.watch_user_id, exchange=EXCHANGE, symbol=symbol, rules_version=version, day=day, bar_at=bar_at,
         verdict=verdict.verdict, reason=verdict.reason, test_number=verdict.test_number, entry=verdict.entry,
         stop=verdict.stop, target=verdict.target, zone_tf=verdict.zone.tf if verdict.zone else None,
     )
@@ -197,14 +197,14 @@ def check_symbol(
     if verdict.zone is not None:
         status, why = "skipped", None
         if verdict.verdict == "setup":
-            if replay or not settings.watch_orders_enabled:
+            if replay or not orders_on:
                 status, why = "not_placed", "replay" if replay else "orders are off"
             elif snapshot.get("is_expiry_day") is None:
                 status, why = "not_placed", "the nearest expiry is unknown"
             else:
                 status = "placing"
         row = db.JournalSetup(
-            **common, client_ref=client_ref(symbol, verdict.zone, verdict.test_number), zone_kind=verdict.zone.kind,
+            **common, client_ref=client_ref(version, symbol, verdict.zone, verdict.test_number), zone_kind=verdict.zone.kind,
             zone_origin_at=verdict.zone.origin_at, direction=verdict.direction, initial_stop=verdict.stop, status=status,
             status_reason=why, snapshot=snapshot, moves=[],
         )

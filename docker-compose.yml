@@ -192,6 +192,10 @@ services:
       # services via INTERNAL_SERVICE_SECRET. Off by default; flip it when onboarding
       # can collect keys.
       REQUIRE_OWN_DHAN_KEYS: ${REQUIRE_OWN_DHAN_KEYS:-false}
+      # Read-only analysis key (app/auth.py's require_analysis_key): only GET /analysis/snapshot accepts it. Blank = off.
+      ANALYSIS_KEY_SHA256: ${ANALYSIS_KEY_SHA256:-}
+      ANALYSIS_KEY_USER_ID: ${ANALYSIS_KEY_USER_ID:-}
+      ANALYSIS_ZONE_LOOKBACK_DAYS: ${ANALYSIS_ZONE_LOOKBACK_DAYS:-5}
       # Live-broker-adapter P0 (see docs/architecture.md) - DHAN_POSTBACK_SECRET
       # is the shared-secret PATH segment for Dhan's own order-update
       # postback (register https://<this-host>/dhan/order-update/<secret>

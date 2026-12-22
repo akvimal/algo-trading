@@ -7,6 +7,7 @@ serving unauthenticated callers exactly as before this phase (the
 expired token simply means "no BYO credentials for this request", not a
 401."""
 
+import hashlib
 import hmac
 from dataclasses import dataclass
 from typing import Optional
@@ -141,3 +142,19 @@ def require_operator(
     if secret and x_internal_secret and hmac.compare_digest(x_internal_secret.encode(), secret.encode()):
         return None
     return require_admin(credentials)
+
+
+def require_analysis_key(x_analysis_key: Optional[str] = Header(default=None)) -> Caller:
+    """The read-only key for the outside data API: an opaque string whose SHA-256 is configured. Use it on GET routes only - no
+    other dependency in this service accepts it. Returns a Caller for ANALYSIS_KEY_USER_ID, so data is fetched under the same
+    own-keys policy as that person's own requests. 401 when missing, wrong, or not configured."""
+    expected = settings.analysis_key_sha256.strip().lower()
+    try:
+        user_id = UUID(settings.analysis_key_user_id.strip())
+    except ValueError:
+        user_id = None
+    if expected and user_id and x_analysis_key:
+        given = hashlib.sha256(x_analysis_key.encode()).hexdigest()
+        if hmac.compare_digest(given.encode(), expected.encode()):
+            return Caller(user_id=user_id)
+    raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="invalid analysis key")

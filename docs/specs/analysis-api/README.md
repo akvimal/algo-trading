@@ -9,7 +9,7 @@ Run the phases in order, one Claude Code session and one branch each:
 3. `phase-3-review.md` - outcomes
 
 ## Decisions already made
-- Order block: the candle before a large imbalance candle that broke the previous counter swing, as in `systems/web/frontend/src/watcher/blocks.ts`. Not the rule in market-data `order_blocks.py`.
+- Order block (changed 2026-12-22, checked against the chart): the last opposite-colour candle before a move that closes beyond the latest counter swing and leaves a fair value gap. Not the rule in `systems/web/frontend/src/watcher/blocks.ts` (the watcher keeps its own), and not the rule in market-data `order_blocks.py`.
 - OI readings stay at 5 minutes.
 - NIFTY and BANKNIFTY first. Name fields so MCX and crypto can be added later.
 - The job places paper orders only.

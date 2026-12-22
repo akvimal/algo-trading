@@ -149,6 +149,13 @@ class Settings(BaseSettings):
     internal_service_secret: str = "change-me-in-production"
     accounts_base_url: str = "http://accounts-backend:8000"
 
+    # The read-only analysis key (header X-Analysis-Key, GET /analysis/snapshot only; app/auth.py). Only the key's SHA-256 (hex) is
+    # configured here, and the user whose Dhan keys its data is fetched with. Either one empty = off.
+    analysis_key_sha256: str = ""
+    analysis_key_user_id: str = ""
+    # How many trading days of 1min candles the snapshot searches for order-block zones.
+    analysis_zone_lookback_days: int = 5
+
     # Live-broker-adapter P0 (see docs/architecture.md) - order-placement
     # routes require a real logged-in user (app/auth.py's require_user_id,
     # unlike the optional-auth quote/candle/option-chain routes above) and

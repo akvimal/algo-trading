@@ -102,7 +102,10 @@ services:
       default:
       edge:
         aliases: [algo-market-data-backend]
-    environment: *secure-backend-env
+    environment:
+      <<: *secure-backend-env
+      ANALYSIS_KEY_SHA256: ${ANALYSIS_KEY_SHA256:-}
+      ANALYSIS_KEY_USER_ID: ${ANALYSIS_KEY_USER_ID:-}
   execution-backend:
     ports: !reset []
     networks:

@@ -112,7 +112,12 @@ services:
       default:
       edge:
         aliases: [algo-execution-backend]
-    environment: *secure-backend-env
+    environment:
+      <<: *secure-backend-env
+      ANALYSIS_KEY_SHA256: ${ANALYSIS_KEY_SHA256:-}
+      ANALYSIS_KEY_USER_ID: ${ANALYSIS_KEY_USER_ID:-}
+      WATCH_ORDER_SECRET: ${WATCH_ORDER_SECRET:-}
+      WATCH_USER_ID: ${WATCH_USER_ID:-}
   accounts-backend:
     ports: !reset []
     networks:
@@ -131,7 +136,14 @@ services:
       default:
       edge:
         aliases: [algo-watcher-backend]
-    environment: *secure-backend-env
+    environment:
+      <<: *secure-backend-env
+      ANALYSIS_KEY: ${ANALYSIS_KEY:-}
+      ANALYSIS_KEY_SHA256: ${ANALYSIS_KEY_SHA256:-}
+      WATCH_ORDERS_ENABLED: ${WATCH_ORDERS_ENABLED:-false}
+      WATCH_INTERVAL_MINUTES: ${WATCH_INTERVAL_MINUTES:-1}
+      WATCH_ORDER_SECRET: ${WATCH_ORDER_SECRET:-}
+      WATCH_USER_ID: ${WATCH_USER_ID:-}
 
 networks:
   # Created by the shared Caddy stack (edge-caddy repo, docker-compose.yml,

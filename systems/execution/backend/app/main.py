@@ -4,7 +4,7 @@ from fastapi import Depends, FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.secure_config import cors_origins, enforce_secure_config
-from app.api.routes import accounts, checklist, discipline, equity_history, health, inbox, internal, live_eligibility, option_groups, pending_orders, performance, positions, spread_bot, study_notes, trade_images, trade_review
+from app.api.routes import accounts, agent_orders, checklist, discipline, equity_history, health, inbox, internal, live_eligibility, option_groups, pending_orders, performance, positions, spread_bot, study_notes, trade_images, trade_review
 from app.api.routes import settings as settings_routes
 from app.auth import get_current_user
 from app.consumers.orders_consumer import start_background as start_consumer
@@ -37,6 +37,8 @@ app.include_router(health.router)
 # NOT the app-wide user-JWT dependency below - market-data (relaying Dhan's
 # order-update postback) has no user bearer token to forward here.
 app.include_router(internal.router)
+# Its own shared secret too (WATCH_ORDER_SECRET): the watch job has no user token, and must not hold the internal secret.
+app.include_router(agent_orders.router)
 app.include_router(positions.router, dependencies=_auth_dep)
 app.include_router(option_groups.router, dependencies=_auth_dep)
 app.include_router(settings_routes.router, dependencies=_auth_dep)

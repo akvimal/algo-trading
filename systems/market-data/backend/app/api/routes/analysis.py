@@ -98,11 +98,16 @@ def get_snapshot(
 
     snapshots = _oi_snapshots(db, symbol, moment)
     expiry = snapshots[max(snapshots)][0]["expiry"] if snapshots else None
+    ltp = None
     if live:
+        try:
+            ltp = interactive_retry(provider.get_ltp, chart, credentials)
+        except (RuntimeError, ValueError):
+            logger.warning("analysis snapshot: no live price for %s", symbol, exc_info=True)
         try:
             listed = interactive_retry(provider.get_expiry_list, chart, credentials) or []
             expiry = min((e for e in listed if e >= day.isoformat()), default=expiry)
         except RuntimeError:
             logger.warning("analysis snapshot: could not list expiries for %s", symbol, exc_info=True)
 
-    return build_snapshot(symbol, moment, one_min, daily, snapshots, expiry, is_nse_closed(day), lookback)
+    return build_snapshot(symbol, moment, one_min, daily, snapshots, expiry, is_nse_closed(day), lookback, ltp)

@@ -355,6 +355,10 @@ class OptionPositionGroup(Base):
     entry_setup_tag = Column(Text)
     entry_confidence = Column(SmallInteger)
     auto_traded = Column(Boolean, nullable=False, default=False)
+    # 'agent' = opened by the NSE watch job (api/routes/agent_orders.py); NULL = everything else. client_ref makes a repeat
+    # request return the first order (migration 073).
+    source = Column(Text)
+    client_ref = Column(Text)
     # The chart interval this trade was actually placed on (e.g. "5min") -
     # a pure journal label, same "just a caller-resolved value" pattern
     # order_type already uses. NULL for Strategy-driven rows and every
@@ -499,6 +503,10 @@ class Position(Base):
     entry_setup_tag = Column(Text)
     entry_confidence = Column(SmallInteger)
     auto_traded = Column(Boolean, nullable=False, default=False)
+    # 'agent' = opened by the NSE watch job (api/routes/agent_orders.py); NULL = everything else. client_ref makes a repeat
+    # request return the first order (migration 073).
+    source = Column(Text)
+    client_ref = Column(Text)
     # See the OptionPositionGroup mirror above.
     entry_interval = Column(Text)
     created_at = Column(TIMESTAMP(timezone=True), server_default=func.now())

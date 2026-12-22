@@ -1,7 +1,8 @@
 # watcher
 
-A log-only setup watcher for BTCUSD and ETHUSD. It places no orders: it has no order code, and holds no broker
-or internal-service secret.
+A log-only setup watcher for BTCUSD and ETHUSD, and the NSE watch job for NIFTY and BANKNIFTY (below). The service
+never calls a broker and holds no broker or internal-service secret. The only orders it can cause are the NSE job's paper
+trades in `execution`, off by default.
 
 At each entry candle close (3m by default) it reads from `market-data` over HTTP:
 
@@ -32,6 +33,30 @@ to replace the server loop above once its alerts have been checked against the c
 
 Apply 071 with `scripts/migrate.sh apply`, then rebuild `watcher-backend` and `web-frontend`.
 
+## NSE watch job
+
+`app/nse_job.py`, rules profile `nse-3m-1m-v1` (`app/nse_rules.py`, pure functions; spec
+`docs/specs/analysis-api/phase-2-watch-job.md`). On each closed 1min candle it reads `GET /analysis/snapshot`, judges both
+indices and journals the result (`watcher.journal_checks`, `watcher.journal_setups`; migration 072). It runs only when
+`ANALYSIS_KEY` is set.
+
+With `WATCH_ORDERS_ENABLED=true` (default false) it also places one-lot ATM option paper trades through `execution`'s
+`/agent/orders` (migration 073), moves stop and target, and alerts on Telegram. Needs `WATCH_ORDER_SECRET` in both services
+and `WATCH_USER_ID`, a separate account used for nothing else.
+
+Read it (admin login or `X-Analysis-Key`): `GET /journal/checks?date&symbol`, `GET /journal/setups?date`,
+`GET /journal/export.xlsx`.
+
+Replay a past day (journals only; never orders or alerts):
+
+    docker compose --profile watcher exec watcher-backend python -m app.nse_replay 2026-12-22
+
+`WATCH_INTERVAL_MINUTES` (1, 3 or 5; default 1) sets the length of the trigger candle. Zones, swings, ATR, test counting
+and trade management stay on 1min. Anything but 1 is journaled as `nse-3m-1m-v1+<n>min-trigger`, so results are not mixed.
+Restart the service to apply it.
+
+A candle already journaled is not judged again. A replay has no expiry date and no recorded live price.
+
 ## Run
 
     scripts/migrate.sh apply                              # existing database: applies 070
@@ -44,7 +69,7 @@ Set `TELEGRAM_BOT_TOKEN` and `TELEGRAM_CHAT_ID` to be told when data stops arriv
 - Nothing alerts if the whole watcher process is down; Docker restarts it, and the screen shows "Not responding".
 - OI needs about 15 minutes of readings after `market-data` restarts; until then setups are blocked unless the OI
   rule is off.
-- Setups are not followed to their stop or target.
+- BTC/ETH setups are not followed to their stop or target.
 
 ## VPS
 

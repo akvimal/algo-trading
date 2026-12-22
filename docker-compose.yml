@@ -285,6 +285,12 @@ services:
       # which itself still defaults to false (paper-only) until someone
       # deliberately opts an account in.
       INTERNAL_SERVICE_SECRET: ${INTERNAL_SERVICE_SECRET}
+      # Read-only analysis key (GET /positions, /positions/{id}/events, /option-groups, /study-notes) and the NSE watch job's
+      # paper orders (/agent/orders). Blank = off.
+      ANALYSIS_KEY_SHA256: ${ANALYSIS_KEY_SHA256:-}
+      ANALYSIS_KEY_USER_ID: ${ANALYSIS_KEY_USER_ID:-}
+      WATCH_ORDER_SECRET: ${WATCH_ORDER_SECRET:-}
+      WATCH_USER_ID: ${WATCH_USER_ID:-}
       LIVE_TRADING_KILL_SWITCH: ${LIVE_TRADING_KILL_SWITCH:-false}
       # Paper track-record gate on turning live trading ON for a user's own
       # segment account (see app/domain/track_record.py). Off by default; the
@@ -420,6 +426,15 @@ services:
       JWT_SECRET: ${ACCOUNTS_JWT_SECRET}
       TELEGRAM_BOT_TOKEN: ${TELEGRAM_BOT_TOKEN:-}
       TELEGRAM_CHAT_ID: ${TELEGRAM_CHAT_ID:-}
+      # NSE watch job (docs/specs/analysis-api/phase-2-watch-job.md). Off without ANALYSIS_KEY; places nothing unless
+      # WATCH_ORDERS_ENABLED=true. Never give this service INTERNAL_SERVICE_SECRET.
+      ANALYSIS_KEY: ${ANALYSIS_KEY:-}
+      ANALYSIS_KEY_SHA256: ${ANALYSIS_KEY_SHA256:-}
+      EXECUTION_BASE_URL: http://execution-backend:8000
+      WATCH_ORDERS_ENABLED: ${WATCH_ORDERS_ENABLED:-false}
+      WATCH_ORDER_SECRET: ${WATCH_ORDER_SECRET:-}
+      WATCH_USER_ID: ${WATCH_USER_ID:-}
+      WATCH_INTERVAL_MINUTES: ${WATCH_INTERVAL_MINUTES:-1}
     ports:
       - "${BIND_ADDR:-0.0.0.0}:${WATCHER_BACKEND_PORT:-8005}:8000"
     depends_on:

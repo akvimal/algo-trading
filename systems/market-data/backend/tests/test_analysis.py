@@ -254,6 +254,7 @@ def test_a_past_request_uses_the_key_users_credentials_and_the_recorded_expiry(m
     provider = SimpleNamespace(
         resolve_underlying=lambda s: SimpleNamespace(chart_symbol=s),
         get_expiry_list=lambda *a: pytest.fail("a past request must not ask for today's expiries"),
+        get_ltp=lambda *a: pytest.fail("a past request has no live price"),
     )
     monkeypatch.setattr(route, "get_provider", lambda exchange: provider)
     monkeypatch.setattr(route, "data_credentials", lambda caller, exchange: seen.append(caller.user_id) or "creds")
@@ -271,4 +272,4 @@ def test_a_past_request_uses_the_key_users_credentials_and_the_recorded_expiry(m
     assert seen == [USER, "creds", "creds"]
     assert got["symbol"] == "BANKNIFTY" and got["as_of"] == "2026-12-21T11:00:00+05:30"
     assert got["nearest_expiry"] == "2026-12-29" and got["is_expiry_day"] is False
-    assert got["oi"]["age_seconds"] == 300 and got["price"] is not None
+    assert got["oi"]["age_seconds"] == 300 and got["price"] is not None and got["ltp"] is None

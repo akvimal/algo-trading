@@ -196,6 +196,7 @@ def build_snapshot(
     nearest_expiry: Optional[str],
     market_closed_today: bool,
     lookback_days: int,
+    ltp: Optional[float] = None,
 ) -> dict:
     """Assembles the response. Trims every input to `as_of` itself, so anything later the caller passes in cannot change it."""
     closed = closed_by(one_min, 1, as_of)
@@ -276,6 +277,7 @@ def build_snapshot(
         "as_of": as_of.isoformat(),
         "phase": phase,
         "price": window[-1].close if window else None,
+        "ltp": ltp,  # the underlying's live price; only a request without as_of has one
         "zones": zones,
         "swings": swings,
         "previous_day": previous_day,

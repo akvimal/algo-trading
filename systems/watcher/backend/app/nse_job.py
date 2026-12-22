@@ -1,0 +1,286 @@
+"""The NSE watch job: on each closed 1min candle of a trading day, reads market-data's analysis snapshot for NIFTY and
+BANKNIFTY, judges it (nse_rules), journals the result and, only with WATCH_ORDERS_ENABLED, places and manages one-lot paper
+option trades through execution's /agent/orders. Runs beside the BTC/ETH loop (runner.py) with its own thread and watchdog.
+
+This service places no order anywhere else and holds no broker credential. Off unless ANALYSIS_KEY is set."""
+
+import logging
+import os
+import threading
+import time
+from datetime import datetime, time as clock, timedelta, timezone
+from zoneinfo import ZoneInfo
+
+import requests
+
+from app import db, nse_rules, runner
+from app.config import settings
+
+logger = logging.getLogger("watcher.nse")
+
+IST = ZoneInfo("Asia/Kolkata")
+EXCHANGE = "NSE"
+SYMBOLS = ["NIFTY", "BANKNIFTY"]
+FIRST_CLOSE, LAST_CLOSE = clock(9, 16), clock(15, 30)
+LIVE_STATUSES = ("placing", "open")
+ENTRY_STATUSES = ("placing", "open", "closed")
+
+
+class Api:
+    """The two services this job talks to."""
+
+    def snapshot(self, symbol: str, as_of: datetime = None) -> dict:
+        params = {"exchange": EXCHANGE, "symbol": symbol}
+        if as_of is not None:
+            params["as_of"] = as_of.astimezone(IST).isoformat()
+        r = requests.get(
+            f"{settings.market_data_base_url}/analysis/snapshot", params=params,
+            headers={"X-Analysis-Key": settings.analysis_key}, timeout=30,
+        )
+        r.raise_for_status()
+        return r.json()
+
+    def _orders(self, method: str, path: str = "", **kw):
+        return requests.request(
+            method, f"{settings.execution_base_url}/agent/orders{path}",
+            headers={"X-Watch-Order-Secret": settings.watch_order_secret}, timeout=30, **kw,
+        )
+
+    def open(self, body: dict) -> dict:
+        r = self._orders("post", json=body)
+        if r.status_code == 409 or r.status_code == 422:
+            return {"status": "REJECTED", "rejection_reason": r.json().get("detail"), "order_id": None}
+        r.raise_for_status()
+        return r.json()
+
+    def get(self, client_ref: str):
+        r = self._orders("get", params={"client_ref": client_ref})
+        r.raise_for_status()
+        return next(iter(r.json()), None)
+
+    def move(self, client_ref: str, stop: float = None, target: float = None) -> None:
+        self._orders("put", f"/{client_ref}", json={"stop": stop, "target": target}).raise_for_status()
+
+
+def bar_closed_in_session(bar_at: datetime) -> bool:
+    closed = (bar_at + timedelta(minutes=1)).astimezone(IST)
+    return closed.weekday() < 5 and FIRST_CLOSE <= closed.time() <= LAST_CLOSE
+
+
+def rules_version() -> str:
+    return nse_rules.version(settings.watch_interval_minutes)
+
+
+def client_ref(symbol: str, zone: nse_rules.ZoneKey, test_number: int) -> str:
+    origin = int(datetime.fromisoformat(zone.origin_at).timestamp())
+    return f"{rules_version()}.{symbol}.{zone.tf}.{zone.kind}.{origin}.{test_number}"
+
+
+def _mine(session, model, symbol: str):
+    """Every version's rows: a trade opened before an interval change is still managed and still counts as open."""
+    return session.query(model).filter(model.user_id == settings.watch_user_id, model.exchange == EXCHANGE, model.symbol == symbol)
+
+
+def history(session, symbol: str, day) -> nse_rules.History:
+    used, open_zones, open_count, entries = {}, set(), 0, 0
+    for row in _mine(session, db.JournalSetup, symbol):
+        key = nse_rules.ZoneKey(row.zone_tf, row.zone_kind, row.zone_origin_at)
+        if row.rules_version == rules_version():
+            used.setdefault(key, set()).add(row.test_number)
+        if row.status in LIVE_STATUSES:
+            open_zones.add(key)
+            open_count += 1
+        if row.day == day and row.status in ENTRY_STATUSES:  # the day's cap holds across versions
+            entries += 1
+    return nse_rules.History(used, frozenset(open_zones), open_count, entries)
+
+
+def _move_record(at: datetime, field: str, old: float, new: float) -> dict:
+    return {"at": at.astimezone(IST).isoformat(), "field": field, "from": old, "to": new}
+
+
+def _place(session, row, api, notify) -> None:
+    order = api.open({"client_ref": row.client_ref, "symbol": row.symbol, "direction": row.direction,
+                      "stop": row.stop, "target": row.target})
+    _adopt(row, order)
+    session.commit()
+    if row.status == "open":
+        notify(f"NSE watch: {row.direction} {row.symbol} opened (paper). Entry {row.entry}, stop {row.stop}, target {row.target}.")
+    else:
+        notify(f"NSE watch: {row.direction} {row.symbol} setup was not placed: {row.status_reason}")
+
+
+def _adopt(row, order: dict) -> None:
+    row.order_id = order.get("order_id")
+    if order["status"] == "REJECTED":
+        row.status, row.status_reason = "rejected", order.get("rejection_reason")
+        return
+    row.status = "open" if order["status"] == "OPEN" else "closed"
+    row.entry = order.get("entry_spot") or row.entry
+
+
+def manage_open(session, symbol: str, snapshot: dict, api, notify, now: datetime) -> None:
+    """Every live trade of this symbol: settle what execution already closed, move stop and target, warn on the time stop."""
+    for row in _mine(session, db.JournalSetup, symbol).filter(db.JournalSetup.status.in_(LIVE_STATUSES)).all():
+        order = api.get(row.client_ref)
+        if order is None:
+            # The process stopped between writing the row and placing: the price has moved on, so it is not placed late.
+            row.status, row.status_reason = "failed", "the order was never placed"
+            session.commit()
+            continue
+        if order["status"] != "OPEN":
+            _adopt(row, order)
+            row.exit_reason, row.pnl = order.get("exit_reason"), order.get("pnl")
+            session.commit()
+            notify(f"NSE watch: {row.symbol} {row.direction} closed ({row.exit_reason or row.status}), P&L {row.pnl}.")
+            continue
+        if row.status == "placing":
+            _adopt(row, order)
+        since = db.aware(row.bar_at) + timedelta(minutes=1)
+        trade = nse_rules.Trade(row.direction, row.entry, row.initial_stop, row.stop, row.target, since)
+        stop, target, one_r = nse_rules.manage(snapshot, trade)
+        if stop is not None or target is not None:
+            api.move(row.client_ref, stop=stop, target=target)
+            moves = list(row.moves or [])
+            if stop is not None:
+                moves.append(_move_record(now, "stop", row.stop, stop))
+                notify(f"NSE watch: {row.symbol} stop moved {row.stop} -> {stop}.")
+                row.stop = stop
+            if target is not None:
+                moves.append(_move_record(now, "target", row.target, target))
+                row.target = target
+            row.moves = moves
+        if not one_r and not row.time_stop_alerted and now - since >= nse_rules.TIME_STOP:
+            row.time_stop_alerted = True
+            minutes = int(nse_rules.TIME_STOP.total_seconds() // 60)
+            notify(f"NSE watch: {row.symbol} {row.direction} has not reached 1R in {minutes} minutes. Nothing was changed.")
+        session.commit()
+
+
+def check_symbol(
+    session, symbol: str, bar_at: datetime, api, notify, now: datetime, as_of: datetime = None, managed: dict = None
+) -> bool:
+    """Judges the candle starting at bar_at and journals it. False means the candle is not there yet, so try again.
+    `as_of` replays a past moment: orders are never placed or managed then."""
+    replay = as_of is not None
+    minutes = settings.watch_interval_minutes
+    judge = nse_rules.ends_interval((bar_at + timedelta(minutes=1)).astimezone(IST), minutes)
+    managed = {} if managed is None else managed  # symbol -> last candle managed, for the minutes that are not judged
+    if judge:
+        seen = _mine(session, db.JournalCheck, symbol).filter(
+            db.JournalCheck.bar_at == bar_at, db.JournalCheck.rules_version == rules_version())
+        if seen.first() is not None:
+            return True
+    elif replay or managed.get(symbol) == bar_at or _mine(session, db.JournalSetup, symbol).filter(
+            db.JournalSetup.status.in_(LIVE_STATUSES)).first() is None:
+        return True  # nothing to judge or manage on this candle
+    snapshot = api.snapshot(symbol, as_of)
+    if snapshot["phase"] is None:
+        return True  # holiday or out of hours
+    candles = snapshot["candles"]
+    if not candles or nse_rules.at(candles[-1]) < bar_at:
+        return False
+    if not replay:
+        manage_open(session, symbol, snapshot, api, notify, now)
+        managed[symbol] = bar_at
+    if not judge:
+        return True
+
+    day = bar_at.astimezone(IST).date()
+    verdict = nse_rules.evaluate(snapshot, history(session, symbol, day), minutes)
+    common = dict(
+        user_id=settings.watch_user_id, exchange=EXCHANGE, symbol=symbol, rules_version=rules_version(), day=day, bar_at=bar_at,
+        verdict=verdict.verdict, reason=verdict.reason, test_number=verdict.test_number, entry=verdict.entry,
+        stop=verdict.stop, target=verdict.target, zone_tf=verdict.zone.tf if verdict.zone else None,
+    )
+    row = None
+    if verdict.zone is not None:
+        status, why = "skipped", None
+        if verdict.verdict == "setup":
+            if replay or not settings.watch_orders_enabled:
+                status, why = "not_placed", "replay" if replay else "orders are off"
+            elif snapshot.get("is_expiry_day") is None:
+                status, why = "not_placed", "the nearest expiry is unknown"
+            else:
+                status = "placing"
+        row = db.JournalSetup(
+            **common, client_ref=client_ref(symbol, verdict.zone, verdict.test_number), zone_kind=verdict.zone.kind,
+            zone_origin_at=verdict.zone.origin_at, direction=verdict.direction, initial_stop=verdict.stop, status=status,
+            status_reason=why, snapshot=snapshot, moves=[],
+        )
+        session.add(row)
+    # The check keeps the snapshot without its candles (market-data can give those again); a setup keeps all of it.
+    session.add(db.JournalCheck(**common, snapshot={k: v for k, v in snapshot.items() if k != "candles"}))
+    session.commit()
+    if row is not None and row.status == "placing":
+        _place(session, row, api, notify)
+    return True
+
+
+class Failure:
+    """One alert when the job starts failing, one when it works again."""
+
+    def __init__(self):
+        self.failing: set[str] = set()
+
+    def bad(self, symbol: str, exc: Exception) -> None:
+        if symbol not in self.failing:
+            self.failing.add(symbol)
+            runner.send_telegram(f"NSE watch: the job is failing for {symbol} ({type(exc).__name__}).")
+
+    def good(self, symbol: str) -> None:
+        if symbol in self.failing:
+            self.failing.discard(symbol)
+            runner.send_telegram(f"NSE watch: {symbol} is being checked again.")
+
+
+def cycle(stall: runner.Stall, failure: Failure, now: datetime, api=None, managed: dict = None) -> None:
+    api = api or Api()
+    with db.SessionLocal() as session:
+        cfg = session.get(db.WatcherSettings, 1)
+        cfg.nse_heartbeat_at = now
+        session.commit()
+        bar_at = runner.last_closed_bar(now, "1min")
+        if not bar_closed_in_session(bar_at):
+            stall.since.clear()
+            stall.alerted.clear()
+            return
+        for symbol in SYMBOLS:
+            try:
+                if check_symbol(session, symbol, bar_at, api, runner.send_telegram, now, managed=managed):
+                    stall.good(symbol)
+                else:
+                    stall.bad(symbol, now)
+                failure.good(symbol)
+            except Exception as exc:  # noqa: BLE001 - one symbol's failure must not stop the other
+                session.rollback()
+                logger.error("nse watch failed for %s: %s", symbol, exc)
+                failure.bad(symbol, exc)
+                stall.bad(symbol, now)
+
+
+def start() -> None:
+    if not settings.analysis_key:
+        logger.info("nse watch is off: ANALYSIS_KEY is not set")
+        return
+    beat = [time.monotonic()]
+
+    def loop():
+        stall, failure, managed = runner.Stall(), Failure(), {}
+        while True:
+            try:
+                cycle(stall, failure, datetime.now(timezone.utc), managed=managed)
+            except Exception:  # noqa: BLE001
+                logger.exception("nse watch cycle failed")
+            beat[0] = time.monotonic()
+            time.sleep(runner.POLL_SECONDS)
+
+    def watchdog():
+        while True:
+            time.sleep(30)
+            if time.monotonic() - beat[0] > runner.HUNG_AFTER_SECONDS:
+                logger.critical("nse watch loop is stuck - exiting so it gets restarted")
+                os._exit(1)
+
+    threading.Thread(target=loop, daemon=True, name="nse-watch").start()
+    threading.Thread(target=watchdog, daemon=True, name="nse-watchdog").start()

@@ -52,3 +52,16 @@ Each rule, both directions; second and third test trigger, fourth does not; rest
 
 ## Done when
 watcher and execution tests pass and a replayed day produces journal rows on the local stack with orders off.
+
+## As built
+- A trade needs test 1 or later; the stay still going on when a zone is confirmed does not count.
+- "The swing of the current test" is the extreme of the unbroken run of 1min candles touching the zone up to the trigger.
+- Target levels: 3min and 15min swings, 15min zone edges, previous day high, low and close. Time stop: 30 minutes.
+- Several zones on one candle: 3min before 1min, then the nearer stop.
+- `open_manual_option_group` closes opposite trades of the same account, so agent and manual trades now conflict only with
+  their own kind, and `WATCH_USER_ID` should still be a separate paper-only account.
+- The snapshot gained `ltp` (live requests only). A closed or holiday market is `phase: null`. An unknown expiry places nothing.
+- The watcher needs the plain `ANALYSIS_KEY` as well as its hash. `/journal/checks` keep the snapshot without its candles.
+- `/agent/orders` also refuses any request carrying `X-Forwarded-For`, since the proxy config lives in another repository.
+- The trigger candle is configurable (`WATCH_INTERVAL_MINUTES`: 1, 3 or 5), added at the user's request. 1 is the profile as
+  written; the others journal under their own version name.

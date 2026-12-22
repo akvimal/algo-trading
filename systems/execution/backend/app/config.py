@@ -104,6 +104,15 @@ class Settings(BaseSettings):
     jwt_secret: str = "change-me-in-production"
     jwt_algorithm: str = "HS256"
 
+    # Read-only key (header X-Analysis-Key) for GET /positions, /positions/{id}/events, /option-groups and /study-notes only
+    # (app/auth.py). The SHA-256 of the key, and whose data it reads. Either empty = off.
+    analysis_key_sha256: str = ""
+    analysis_key_user_id: str = ""
+    # The NSE watch job's paper orders (app/api/routes/agent_orders.py): the secret it presents, and the paper-only account
+    # that owns its orders. Empty (or a secret under 16 characters) = the routes refuse everything.
+    watch_order_secret: str = ""
+    watch_user_id: str = ""
+
     # Live-broker-adapter P0 (see docs/architecture.md) - protects
     # POST /internal/dhan/order-update, the route market-data relays Dhan's
     # own order-status postback to (market-data holds no order state of its

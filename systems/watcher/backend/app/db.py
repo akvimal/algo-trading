@@ -1,6 +1,8 @@
-"""ORM mirror of infra/postgres/migrations/070-watcher.sql."""
+"""ORM mirror of infra/postgres/init/06-watcher.sql (migrations 070-072)."""
 
-from sqlalchemy import JSON, Boolean, Column, DateTime, Float, Integer, SmallInteger, Text, Time, create_engine, func
+from datetime import datetime, timezone
+
+from sqlalchemy import JSON, BigInteger, Boolean, Column, Date, DateTime, Float, Integer, SmallInteger, Text, Time, create_engine, func
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import declarative_base, sessionmaker
 
@@ -29,6 +31,7 @@ class WatcherSettings(Base):
     window_from = Column(Time)
     window_to = Column(Time)
     heartbeat_at = Column(DateTime(timezone=True))
+    nse_heartbeat_at = Column(DateTime(timezone=True))
 
 
 class OrderBlockRow(Base):
@@ -102,3 +105,53 @@ class BrowserBlock(Base):
     side = Column(Text, primary_key=True)
     data = Column(Data, nullable=False)
     updated_at = Column(DateTime(timezone=True), server_default=func.now())
+
+
+def aware(value: datetime) -> datetime:
+    """SQLite (tests) drops the time zone; everything here is stored in UTC."""
+    return value if value.tzinfo else value.replace(tzinfo=timezone.utc)
+
+
+# The NSE watch journal (072-watch-journal.sql).
+Id = BigInteger().with_variant(Integer, "sqlite")
+
+
+class JournalRow:
+    id = Column(Id, primary_key=True, autoincrement=True)
+    user_id = Column(Text, nullable=False, default="")
+    exchange = Column(Text, nullable=False)
+    symbol = Column(Text, nullable=False)
+    rules_version = Column(Text, nullable=False)
+    day = Column(Date, nullable=False)  # India date of the candle
+    bar_at = Column(DateTime(timezone=True), nullable=False)
+    verdict = Column(Text, nullable=False)
+    reason = Column(Text, nullable=False)
+    zone_tf = Column(Text)
+    test_number = Column(Integer)
+    entry = Column(Float)
+    stop = Column(Float)
+    target = Column(Float)
+    snapshot = Column(Data, nullable=False)
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+
+
+class JournalCheck(JournalRow, Base):
+    __tablename__ = "journal_checks"
+    __table_args__ = ARGS
+
+
+class JournalSetup(JournalRow, Base):
+    __tablename__ = "journal_setups"
+    __table_args__ = ARGS
+    client_ref = Column(Text, nullable=False, unique=True)
+    zone_kind = Column(Text, nullable=False)
+    zone_origin_at = Column(Text, nullable=False)
+    direction = Column(Text, nullable=False)
+    initial_stop = Column(Float, nullable=False)
+    status = Column(Text, nullable=False)  # skipped | not_placed | placing | open | closed | rejected | failed
+    status_reason = Column(Text)
+    order_id = Column(Text)
+    moves = Column(Data, nullable=False, default=list)  # [{at, field: stop|target, from, to}]
+    time_stop_alerted = Column(Boolean, nullable=False, default=False)
+    exit_reason = Column(Text)
+    pnl = Column(Float)

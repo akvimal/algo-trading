@@ -14,6 +14,7 @@ from types import SimpleNamespace
 from typing import Callable, Optional
 from zoneinfo import ZoneInfo
 
+from sqlalchemy import or_
 from sqlalchemy.orm import Session
 
 from app.adapters.quotes.client import Quotes
@@ -887,6 +888,7 @@ def _today_realized_pnl(db: Session, user_id: uuid.UUID, segment: str, timezone:
         .filter(db_models.Position.status == "CLOSED")
         .filter(db_models.Position.exit_time >= start_of_day)
         .filter(db_models.Position.horizon != "positional")  # the daily loss cap is about the account that can go live; the positional book is paper only
+        .filter(or_(db_models.Position.source.is_(None), db_models.Position.source != "agent"))  # the watch job's paper trades are not the person's
         .all()
     )
     return sum(float(p.pnl) for p in rows if p.pnl is not None)
@@ -1841,6 +1843,7 @@ def open_manual_position(
     auto_traded: bool = False,
     entry_interval: Optional[str] = None,
     horizon: str = "intraday",
+    paper_only: bool = False,
 ) -> db_models.Position:
     """Manual tab (spot/future only - option orders go through the sibling
     open_manual_option_group in option_position_manager.py instead, which
@@ -1904,7 +1907,10 @@ def open_manual_position(
     every other call behaves exactly as before this parameter existed. A
     live order is placed as a real MARKET/INTRADAY Dhan order and this
     function waits for its postback to confirm TRADED before creating any
-    Position row at all - see submit_live_order's own docstring."""
+    Position row at all - see submit_live_order's own docstring.
+
+    `paper_only=True` never enters the live branch, whatever the account says. An opposite position this order closes is
+    closed on paper too."""
     signal_id = uuid.uuid4()
     # `horizon='positional'` (spot only, paper only) is a multi-day hold on the user's own positional book: its own balance, never
     # force-squared-off at the end of the day, not subject to the intraday window or the intraday margin, and never sent to the broker.
@@ -1994,7 +2000,7 @@ def open_manual_position(
     # same as everywhere else.
     conflict_check = SimpleNamespace(action=action, duplicate_signal_policy="add_position", counter_signal_policy="close_and_flip")
     # A positional trade and an intraday one on the same symbol are separate books: neither flips or blocks the other.
-    open_positions = db.query(db_models.Position).filter_by(user_id=user_id, symbol=symbol, status="OPEN", horizon=horizon, strategy_id=None).all()
+    open_positions = db.query(db_models.Position).filter_by(user_id=user_id, symbol=symbol, status="OPEN", horizon=horizon, strategy_id=None, source=None).all()
     positions_to_close, reject_reason = _resolve_signal_conflicts(open_positions, conflict_check)
     if reject_reason is not None:
         row = _reject_manual(db, user_id, signal_id, symbol, segment, segment, action, instrument_type, price, reject_reason)
@@ -2100,7 +2106,7 @@ def open_manual_position(
     # by this function entirely). is_supported() at the top of this
     # function already guarantees instrument_type is spot/future here.
     broker_order = None
-    if not positional and is_live_enabled(account) and segment in ("NSE", "MCX"):
+    if not paper_only and not positional and is_live_enabled(account) and segment in ("NSE", "MCX"):
         # Live-broker-adapter P2 (see docs/architecture.md) - trips the
         # kill-switch-equivalent for THIS account for the rest of today
         # once its realized loss reaches the configured cap. Only gates

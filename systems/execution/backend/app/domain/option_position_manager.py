@@ -765,6 +765,10 @@ def open_manual_option_group(
     entry_interval: Optional[str] = None,
     auto_traded: bool = False,
     positional: bool = False,
+    source: Optional[str] = None,
+    client_ref: Optional[str] = None,
+    spot_stop_loss_price: Optional[float] = None,
+    spot_target_price: Optional[float] = None,
 ) -> db_models.OptionPositionGroup:
     """Manual tab (signal-generation's frontend) - option orders, bypassing
     signal-generation/signal-processing entirely (no auto-provisioned
@@ -793,6 +797,10 @@ def open_manual_option_group(
     label" reasoning as open_manual_position's own copy of this
     docstring note - it never changes leg selection/pricing here, which
     is always resolved fresh from a live quote regardless.
+
+    `source` keeps one caller's book apart: only open groups with the same source can be closed or flipped by this order.
+    `spot_stop_loss_price` / `spot_target_price`, when given, are written in the same commit as the group, so it can never exist
+    without them; the order is rejected if the price is already beyond either.
 
     `positional=True` is a multi-day hold (e.g. a weekly-expiry spread held
     for days): no intraday-window check, and the group opens with
@@ -910,7 +918,7 @@ def open_manual_option_group(
     # strategy_id=None keeps strategies' groups out; auto_traded keeps the spread bot's (which opens through here) and the person's own apart.
     open_groups = (
         db.query(db_models.OptionPositionGroup)
-        .filter_by(user_id=user_id, underlying_symbol=symbol, status="OPEN", strategy_id=None, auto_traded=auto_traded)
+        .filter_by(user_id=user_id, underlying_symbol=symbol, status="OPEN", strategy_id=None, auto_traded=auto_traded, source=source)
         .all()
     )
     groups_to_close, reject_reason = _resolve_signal_conflicts(open_groups, conflict_check)
@@ -967,6 +975,18 @@ def open_manual_option_group(
         )
         db.commit()
         return row
+
+    spot_levels = [("stop-loss", spot_stop_loss_price, action == "BUY"), ("target", spot_target_price, action != "BUY")]
+    for label, level, must_be_below in spot_levels:
+        if level is None:
+            continue
+        if entry_spot_price is None or (level >= entry_spot_price if must_be_below else level <= entry_spot_price):
+            row = _reject_manual_group(
+                db, user_id, signal_id, symbol, segment, action, strategy_type,
+                f"{label} {num(level)} is not on the right side of the underlying price ({'unknown' if entry_spot_price is None else num(entry_spot_price)})",
+            )
+            db.commit()
+            return row
 
     # Don't actually close groups_to_close yet - see open_option_group's
     # identical comment for why (a rejection further below must never
@@ -1058,6 +1078,10 @@ def open_manual_option_group(
         entry_confidence=confidence,
         auto_traded=auto_traded,
         entry_interval=entry_interval,
+        source=source,
+        client_ref=client_ref,
+        spot_stop_loss_price=spot_stop_loss_price,
+        spot_target_price=spot_target_price,
     )
     # The real close, deferred from right after conflict resolution above -
     # see open_option_group's identical comment for why.
@@ -1075,6 +1099,9 @@ def open_manual_option_group(
             db.commit()
             return row
     db.add(group)
+    for field, level in (("spot_stop_loss", spot_stop_loss_price), ("spot_target", spot_target_price)):
+        if level is not None:
+            stop_rules.record_event(db, user_id=user_id, option_group_id=group_id, field=field, move="set", old_price=None, new_price=level, source="system")
 
     legs_to_write = [(long_leg_dict, long_symbol, long_premium)]
     if short_leg_dict:
@@ -1082,6 +1109,7 @@ def open_manual_option_group(
     for leg_dict, leg_symbol, premium in legs_to_write:
         db.add(
             db_models.Position(
+                source=source,
                 user_id=user_id,
                 signal_id=signal_id,
                 strategy_id=None,

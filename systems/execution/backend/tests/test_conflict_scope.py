@@ -48,10 +48,10 @@ class Db:
         return None
 
 
-def _row(name, strategy_id, auto_traded=False):
+def _row(name, strategy_id, auto_traded=False, source=None):
     return SimpleNamespace(
         name=name, user_id=ME, symbol="NIFTY", underlying_symbol="NIFTY", status="OPEN", horizon="intraday",
-        strategy_id=strategy_id, auto_traded=auto_traded, signal_id=None,
+        strategy_id=strategy_id, auto_traded=auto_traded, signal_id=None, source=source,
     )
 
 

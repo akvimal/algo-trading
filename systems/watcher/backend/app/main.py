@@ -7,12 +7,12 @@ from datetime import datetime, time, timedelta, timezone
 from typing import Literal, Optional
 
 import jwt
-from fastapi import Depends, FastAPI, HTTPException
+from fastapi import Depends, FastAPI, Header, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from pydantic import BaseModel, Field, model_validator
 
-from app import browser, db, runner
+from app import browser, db, journal, nse_job, runner
 from app.config import settings
 
 logging.basicConfig(level=logging.INFO)
@@ -40,6 +40,15 @@ def require_admin(credentials: Optional[HTTPAuthorizationCredentials] = Depends(
         raise HTTPException(401, "invalid or expired token")
     if payload.get("is_admin") is not True:
         raise HTTPException(403, "admin access required")
+
+
+def require_journal_reader(
+    credentials: Optional[HTTPAuthorizationCredentials] = Depends(_bearer), x_analysis_key: Optional[str] = Header(default=None)
+) -> None:
+    """An admin login, or the read-only analysis key. Only the GET /journal routes use this."""
+    if credentials is None and journal.key_matches(x_analysis_key, settings.analysis_key_sha256):
+        return
+    require_admin(credentials)
 
 
 class Config(BaseModel):
@@ -75,6 +84,7 @@ def _status(cfg) -> dict:
         "running": cfg.running,
         "alive": beat is not None and datetime.now(timezone.utc) - beat <= ALIVE_WITHIN,
         "heartbeat_at": beat,
+        "nse_heartbeat_at": cfg.nse_heartbeat_at,
         "config": config,
     }
 
@@ -86,6 +96,7 @@ def _rows(query) -> list[dict]:
 @asynccontextmanager
 async def lifespan(_app):
     runner.start()
+    nse_job.start()
     yield
 
 
@@ -97,6 +108,7 @@ app.add_middleware(
 
 
 app.include_router(browser.router, dependencies=[Depends(require_admin)])
+app.include_router(journal.router, dependencies=[Depends(require_journal_reader)])
 
 
 @app.get("/health")

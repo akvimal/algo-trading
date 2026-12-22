@@ -4,7 +4,7 @@ rule, the order block rule, zone life, no look-ahead, and the read-only key."""
 import hashlib
 import json
 import uuid
-from datetime import datetime, timedelta, timezone
+from datetime import date, datetime, time, timedelta, timezone
 from pathlib import Path
 from types import SimpleNamespace
 from zoneinfo import ZoneInfo
@@ -18,6 +18,8 @@ from app.api.routes import analysis as route
 from app.auth import Caller, require_analysis_key
 from app.config import settings
 from app.domain import analysis
+from app.domain.analysis import build_snapshot, mcx_phase
+from app.domain.market_calendar import mcx_session
 from app.domain.models import Candle
 from app.main import app
 
@@ -244,7 +246,7 @@ def test_the_key_is_refused_on_protected_write_routes(key, client, method, path)
     assert response.status_code in (401, 403)
 
 
-@pytest.mark.parametrize("query", ["exchange=NSE&symbol=RELIANCE", "exchange=MCX&symbol=NIFTY", "exchange=NSE&symbol=NIFTY&as_of=2999-01-01T10:00:00"])
+@pytest.mark.parametrize("query", ["exchange=NSE&symbol=RELIANCE", "exchange=MCX&symbol=NIFTY", "exchange=NSE&symbol=GOLDM", "exchange=NSE&symbol=NIFTY&as_of=2999-01-01T10:00:00"])
 def test_unsupported_requests_are_422(key, client, query):
     assert client.get(f"/analysis/snapshot?{query}", headers={"X-Analysis-Key": KEY}).status_code == 422
 
@@ -266,10 +268,47 @@ def test_a_past_request_uses_the_key_users_credentials_and_the_recorded_expiry(m
 
     monkeypatch.setattr(route, "fetch_candle_history_cached", fetch)
     recorded = SimpleNamespace(recorded_at=datetime(2026, 12, 21, 5, 25, tzinfo=timezone.utc), expiry="2026-12-29", strike=100.0, ce_oi=1, pe_oi=2)
-    monkeypatch.setattr(route, "_oi_snapshots", lambda db, symbol, as_of: {recorded.recorded_at.astimezone(IST): rows(1, 2)})
+    monkeypatch.setattr(route, "_oi_snapshots", lambda db, exchange, symbol, as_of: {recorded.recorded_at.astimezone(IST): rows(1, 2)})
 
     got = route.get_snapshot("nse", "banknifty", datetime(2026, 12, 21, 11, 0), Caller(user_id=USER), db=None)
     assert seen == [USER, "creds", "creds"]
     assert got["symbol"] == "BANKNIFTY" and got["as_of"] == "2026-12-21T11:00:00+05:30"
     assert got["nearest_expiry"] == "2026-12-29" and got["is_expiry_day"] is False
     assert got["oi"]["age_seconds"] == 300 and got["price"] is not None and got["ltp"] is None
+
+
+@pytest.mark.parametrize("day, expected", [
+    ("2026-12-22", (time(9, 0), time(23, 55))),
+    ("2026-10-09", (time(9, 0), time(23, 30))),  # US summer time
+    ("2026-10-20", (time(17, 0), time(23, 30))),  # Dussehra: morning closed
+    ("2026-12-25", None),
+    ("2026-12-19", None),  # Saturday
+])
+def test_mcx_session(day, expected):
+    assert mcx_session(date.fromisoformat(day)) == expected
+
+
+@pytest.mark.parametrize("clock, phase", [("08:59", None), ("09:00", "morning"), ("17:00", "evening"), ("23:54", "evening"), ("23:55", None)])
+def test_mcx_phase(clock, phase):
+    assert mcx_phase(datetime.fromisoformat(f"2026-12-22T{clock}:00+05:30"), (time(9, 0), time(23, 55))) == phase
+    assert mcx_phase(datetime.fromisoformat(f"2026-12-22T{clock}:00+05:30"), None) is None
+
+
+def test_the_bucket_the_mcx_close_cuts_short_is_not_reported_missing():
+    start = datetime.fromisoformat("2026-12-21T23:30:00+05:30")
+    one_min = [candle(start + timedelta(minutes=i), 100, 101, 99, 100) for i in range(25)]  # 23:30 to 23:54
+    as_of = datetime.fromisoformat("2026-12-22T09:00:00+05:30")
+    hours = lambda _: (time(9, 0), time(23, 55))
+    got = build_snapshot("GOLDM", as_of, one_min, [], {}, None, False, 3, hours=hours)
+    assert not any("left out" in w for w in got["warnings"]) and got["phase"] == "morning"
+    nse = build_snapshot("GOLDM", as_of, one_min, [], {}, None, False, 3)
+    assert any("left out" in w for w in nse["warnings"])
+
+
+def test_only_an_mcx_snapshot_carries_5min_data():
+    start = datetime.fromisoformat("2026-12-22T09:00:00+05:30")
+    one_min = [candle(start + timedelta(minutes=i), 100, 101, 99, 100) for i in range(12)]
+    as_of = start + timedelta(minutes=12)
+    got = build_snapshot("GOLDM", as_of, one_min, [], {}, None, False, 3, hours=lambda _: (time(9, 0), time(23, 55)))
+    assert [c["at"][11:16] for c in got["candles_5min"]] == ["09:00", "09:05"]
+    assert "candles_5min" not in build_snapshot("NIFTY", as_of, one_min, [], {}, None, False, 3)

@@ -14,8 +14,8 @@ No look-ahead: every function only sees what it is given, so the caller passes c
 from __future__ import annotations
 
 from dataclasses import dataclass
-from datetime import datetime, time, timedelta
-from typing import NamedTuple, Optional
+from datetime import date, datetime, time, timedelta
+from typing import Callable, NamedTuple, Optional
 
 from app.domain.candle_aggregation import aggregate_candles
 from app.domain.models import Candle
@@ -25,6 +25,7 @@ SWING_SIZE = 2  # swingSize in watcher/types.ts
 TIMEFRAMES = {"1min": 1, "3min": 3, "15min": 15}
 SWINGS_PER_TIMEFRAME = 10
 RECENT_CANDLES = 60
+MCX_TIMEFRAMES = {**TIMEFRAMES, "5min": 5}  # MCX rules trade 5min zones; NSE responses are unchanged
 STALE_CANDLE_SECONDS = 3 * 60
 STALE_OI_SECONDS = 10 * 60
 # How far from exactly 5 / 15 minutes earlier a snapshot may be: the recorder runs every 5 minutes, give or take its own run time.
@@ -141,6 +142,24 @@ def zone_life(block: Block, one_min: list[Candle], tf_minutes: int) -> ZoneLife:
     return ZoneLife(None, tests)
 
 
+# A day's (open, close), or None when the exchange does not trade: market_calendar.mcx_session for MCX.
+Hours = Callable[[date], Optional[tuple[time, time]]]
+MCX_EVENING = time(17, 0)
+
+
+def mcx_phase(as_of: datetime, session: Optional[tuple[time, time]]) -> Optional[str]:
+    """A label only, None outside the day's session."""
+    t = as_of.time()
+    if session is None or not session[0] <= t < session[1]:
+        return None
+    return "morning" if t < MCX_EVENING else "evening"
+
+
+def _past_close(bucket: int, minutes: int, session: Optional[tuple[time, time]]) -> bool:
+    """A bucket the session ends inside can never be complete (MCX's 23:55 is not on a 15min boundary)."""
+    return session is not None and (bucket + 1) * minutes > session[1].hour * 60 + session[1].minute
+
+
 def phase_of(as_of: datetime, market_closed_today: bool) -> Optional[str]:
     """A label only. None outside 09:15-15:30 and on days the exchange does not trade."""
     t = as_of.time()
@@ -197,12 +216,13 @@ def build_snapshot(
     market_closed_today: bool,
     lookback_days: int,
     ltp: Optional[float] = None,
+    hours: Optional[Hours] = None,
 ) -> dict:
-    """Assembles the response. Trims every input to `as_of` itself, so anything later the caller passes in cannot change it."""
+    """Assembles the response. Trims every input to `as_of` itself, so anything later the caller passes in cannot change it. `hours` is for MCX; without it the day is NSE's."""
     closed = closed_by(one_min, 1, as_of)
     days = sorted({start_of(c).date() for c in closed})[-lookback_days:]
     window = [c for c in closed if start_of(c).date() in days]
-    phase = phase_of(as_of, market_closed_today)
+    phase = phase_of(as_of, market_closed_today) if hours is None else mcx_phase(as_of, hours(as_of.date()))
     warnings: list[str] = []
 
     if phase is None:
@@ -216,16 +236,21 @@ def build_snapshot(
 
     zones: list[dict] = []
     swings: list[dict] = []
-    for tf, minutes in TIMEFRAMES.items():
+    recent_5min: list[Candle] = []
+    for tf, minutes in (TIMEFRAMES if hours is None else MCX_TIMEFRAMES).items():
         series = window if minutes == 1 else closed_by(aggregate_candles(window, tf, minutes), minutes, as_of)
         width = timedelta(minutes=minutes)
         if minutes > 1:
             # A bucket missing any 1min candle is dropped by the aggregation; only buckets whose time has fully passed count.
             expected = {(start_of(c).date(), (start_of(c).hour * 60 + start_of(c).minute) // minutes) for c in window}
             unfinished = (as_of.date(), (as_of.hour * 60 + as_of.minute) // minutes)
+            if hours is not None:
+                expected = {(d, n) for d, n in expected if not _past_close(n, minutes, hours(d))}
             missing = len(expected - {unfinished}) - len(series)
             if missing > 0:
                 warnings.append(f"{missing} {tf} candle(s) left out because 1min candles are missing")
+        if tf == "5min":
+            recent_5min = series[-RECENT_CANDLES:]
         for block in find_blocks(series):
             life = zone_life(block, window, minutes)
             if life.broken_at is not None and life.broken_at.date() != as_of.date():
@@ -272,7 +297,7 @@ def build_snapshot(
     if nearest_expiry is None:
         warnings.append("nearest expiry unknown")
 
-    return {
+    out = {
         "symbol": symbol,
         "as_of": as_of.isoformat(),
         "phase": phase,
@@ -290,3 +315,8 @@ def build_snapshot(
         "is_expiry_day": None if nearest_expiry is None else nearest_expiry == as_of.date().isoformat(),
         "warnings": warnings,
     }
+    if hours is not None:
+        out["candles_5min"] = [
+            {"at": c.timestamp, "open": c.open, "high": c.high, "low": c.low, "close": c.close, "volume": c.volume} for c in recent_5min
+        ]
+    return out

@@ -13,7 +13,8 @@ type Nse = {
   enabled: boolean; orders_enabled: boolean; interval_minutes: number; configured: boolean; orders_configured: boolean;
   alive: boolean; heartbeat_at: string | null;
 };
-type Status = { running: boolean; alive: boolean; heartbeat_at: string | null; config: Config; nse: Nse };
+type Mcx = { enabled: boolean; configured: boolean; alive: boolean; heartbeat_at: string | null };
+type Status = { running: boolean; alive: boolean; heartbeat_at: string | null; config: Config; nse: Nse; mcx: Mcx };
 type Setup = { setup_id: string; symbol: string; direction: "long" | "short"; bar_at: string; entry: number; stop_loss: number; target: number; risk_reward: number };
 type Observation = { symbol: string; interval: string; bar_at: string; outcome: string; reason: string; trend: string | null; oi_score: number | null; close: number | null };
 
@@ -49,6 +50,28 @@ function NseWatch({ nse, busy, save }: { nse: Nse; busy: boolean; save: (next: P
             </label>
           </div>
           {!nse.orders_configured && <p className="faint">Paper orders need <code>WATCH_ORDER_SECRET</code> and <code>WATCH_USER_ID</code> on the server.</p>}
+        </>
+      )}
+    </div>
+  );
+}
+
+function McxWatch({ mcx, busy, save }: { mcx: Mcx; busy: boolean; save: (next: Pick<Mcx, "enabled">) => void }) {
+  return (
+    <div className="card" data-testid="mcx-watch">
+      <h2 className="section-title">GOLDM and CRUDEOILM watch</h2>
+      <p className="faint" style={{ marginTop: 0 }}>Runs on the server with this page closed. It judges 5m candles at 5m and 15m zones, with the 15m trend. It only journals setups: no orders and no setup messages.</p>
+      {!mcx.configured ? (
+        <p>Not set up: the server needs <code>ANALYSIS_KEY</code>.</p>
+      ) : (
+        <>
+          <span className={`pill ${mcx.alive ? "up" : "dn"}`}>{mcx.alive ? "Running" : "Not responding"}</span>
+          <div className="field-row">
+            <label className="check">
+              <input type="checkbox" checked={mcx.enabled} disabled={busy} onChange={(e) => save({ enabled: e.target.checked })} />
+              <span>Judge MCX candles</span>
+            </label>
+          </div>
         </>
       )}
     </div>
@@ -111,6 +134,7 @@ export function WatcherPage() {
       <BrowserWatcherCard />
       {message && <div className="notice" role="status">{message}</div>}
       {s && <NseWatch nse={s.nse} busy={busy} save={(next) => void send("/nse", next, "Saved. It applies from the next candle.")} />}
+      {s?.mcx && <McxWatch mcx={s.mcx} busy={busy} save={(next) => void send("/mcx", next, "Saved. It applies from the next candle.")} />}
       <h2 className="section-title">Server watcher</h2>
       <p className="faint" style={{ margin: 0 }}>
         At each entry candle it reads market structure, order blocks and option open interest, and logs any setup. It runs on the server with this page closed. It places no orders.

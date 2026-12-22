@@ -214,7 +214,7 @@ def _record_sentiment_history() -> None:
 
 @tracked("oi-strike-record", "OI by strike recorder", keep=288, keep_skips=False)
 def _record_oi_strikes() -> None:
-    """Saves the open interest of the strikes around the money for NIFTY and BANKNIFTY, every five minutes while the market is in session, on the
+    """Saves the open interest of the strikes around the money for RECORDED_UNDERLYINGS, every five minutes while their market is in session, on the
     platform credential. Dhan has no history of intraday OI, so this is the history an OI-based intraday strategy is tested against. Rows older than
     RETENTION_DAYS are removed."""
     run = job_tracker.current()

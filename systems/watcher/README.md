@@ -79,3 +79,15 @@ Caddy (the `edge-caddy` repo) serves it on port 8005. Reload Caddy after pulling
 
     DC="docker compose --profile execution --profile watcher -f docker-compose.yml -f docker-compose.prod.yml"
     $DC up -d --build watcher-backend
+
+## MCX watch (journal only)
+
+The same job also judges GOLDM and CRUDEOILM, under rules profile `mcx-15m-5m-v2` (`app/mcx_rules.py`): a 5min candle rejecting
+a 5min or 15min order block, only with the 15min trend, with stops from the 5min ATR, entries from 09:15 to 23:00 and no
+expiry-day skip. It writes to the same journal (`exchange = 'MCX'`) and
+places no orders; a good setup is `not_placed`, "journal only". It is off until "Judge MCX candles" is switched on in the web
+app (More > Setup watcher). The rules are untested on commodities.
+
+    docker compose --profile watcher exec watcher-backend python -m app.nse_replay 2026-12-22 --exchange MCX
+
+A replay reads today's front contract, so only the days since it became the front month are reliable.

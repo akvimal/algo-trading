@@ -10,7 +10,7 @@ from sqlalchemy.pool import StaticPool
 
 from app import db, journal, main, nse_job, nse_replay, runner
 from app.config import settings
-from tests.test_nse_rules import snapshot
+from tests.test_nse_rules import snapshot, zone
 
 NOW = datetime(2026, 12, 22, 4, 50, 20, tzinfo=timezone.utc)  # 10:20:20 India time, the candle of 10:19 just closed
 BAR = datetime(2026, 12, 22, 4, 49, tzinfo=timezone.utc)
@@ -264,3 +264,68 @@ def test_the_switches_are_admin_only_and_need_the_server_settings(monkeypatch):
     monkeypatch.setattr(settings, "watch_order_secret", "")
     assert client.put("/nse", json=dict(body, orders_enabled=True), headers=admin).status_code == 422
     assert client.put("/nse", json=dict(body, interval_minutes=2), headers=admin).status_code == 422
+
+
+def mcx_snapshot(hours=0, **change):
+    """The NSE fixture's long, as MCX sees it: a 15min zone, rising 15min swings and 5min candles."""
+    base = snapshot(**{"is_expiry_day": True, "phase": "morning", **change})
+    moved = [dict(c, at=(datetime.fromisoformat(c["at"]) + timedelta(hours=hours)).isoformat()) for c in base["candles"]]
+    swing = [("low", 470), ("high", 520), ("low", 480), ("high", 530)]
+    return dict(base, candles=moved, candles_5min=moved, zones=[zone("15min")],
+                swings=[{"tf": "15min", "kind": k, "price": p} for k, p in swing])
+
+
+def test_mcx_is_off_until_switched_on():
+    class Never(Api):
+        def snapshot(self, symbol, as_of=None):
+            raise AssertionError("must not be called")
+
+    assert check(Never(), symbol="GOLDM") is True and rows(db.JournalCheck) == []
+
+
+def test_mcx_journals_a_setup_and_never_orders_even_with_nse_orders_on(sent):
+    switch(mcx_enabled=True)
+    api = Api(mcx_snapshot())
+    assert check(api, symbol="GOLDM") is True
+    (row,), (seen,) = rows(), rows(db.JournalCheck)
+    assert (row.exchange, row.status, row.status_reason) == ("MCX", "not_placed", "journal only")
+    assert seen.rules_version == "mcx-15m-5m-v2" and api.opened == [] and sent == []
+    assert not any(k.startswith("candles") for k in seen.snapshot) and row.snapshot["candles_5min"]
+
+
+def test_mcx_enters_in_the_evening():
+    snap = mcx_snapshot(hours=10, phase="evening")
+    switch(mcx_enabled=True)
+    check(Api(snap), symbol="CRUDEOILM", bar=BAR + timedelta(hours=10), now=NOW + timedelta(hours=10))
+    assert rows(db.JournalCheck)[0].verdict == "setup"
+
+
+def test_after_the_nse_close_only_mcx_is_read_and_a_closed_market_is_asked_once_a_candle():
+    asked = []
+
+    class Record(Api):
+        def snapshot(self, symbol, as_of=None):
+            asked.append(symbol)
+            return mcx_snapshot(phase=None)
+
+    switch(mcx_enabled=True)
+    managed, evening = {}, datetime(2026, 12, 22, 14, 30, 30, tzinfo=timezone.utc)  # 20:00 India, a 5min close
+    for _ in range(2):
+        nse_job.cycle(runner.Stall(), nse_job.Failure(), evening, Record(), managed)
+    assert asked == ["GOLDM", "CRUDEOILM"]
+
+
+def test_replaying_mcx_journals_only_mcx(sent):
+    nse_replay.replay(date(2026, 12, 22), Api(mcx_snapshot()), out=lambda _: None, market=nse_job.MCX)
+    assert {r.exchange for r in rows(db.JournalCheck)} == {"MCX"} and sent == []
+
+
+def test_the_mcx_switches(monkeypatch):
+    monkeypatch.setattr(settings, "jwt_secret", "a-test-signing-secret-of-some-length")
+    token = jwt.encode({"is_admin": True}, settings.jwt_secret, algorithm="HS256")
+    admin, client = {"Authorization": f"Bearer {token}"}, TestClient(main.app)
+    body = {"enabled": True}
+    assert client.put("/mcx", json=body).status_code == 401
+    assert client.put("/mcx", json=body, headers={"X-Analysis-Key": KEY}).status_code == 401
+    got = client.put("/mcx", json=body, headers=admin).json()
+    assert got["mcx"]["enabled"] is True and "interval_minutes" not in got["mcx"] and got["nse"]["interval_minutes"] == 1

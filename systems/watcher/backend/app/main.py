@@ -78,6 +78,17 @@ class NseSwitches(BaseModel):
     interval_minutes: Literal[1, 3, 5]
 
 
+class McxSwitches(BaseModel):
+    enabled: bool
+
+
+def _mcx_status(cfg) -> dict:
+    """MCX runs in the NSE job's loop, so it shares its heartbeat. It has no orders."""
+    nse = _nse_status(cfg)
+    return {"enabled": cfg.mcx_enabled,
+            **{k: nse[k] for k in ("configured", "alive", "heartbeat_at")}}
+
+
 def _nse_status(cfg) -> dict:
     beat = cfg.nse_heartbeat_at
     return {
@@ -105,6 +116,7 @@ def _status(cfg) -> dict:
         "alive": beat is not None and datetime.now(timezone.utc) - beat <= ALIVE_WITHIN,
         "heartbeat_at": beat,
         "nse": _nse_status(cfg),
+        "mcx": _mcx_status(cfg),
         "config": config,
     }
 
@@ -159,6 +171,15 @@ def set_nse(body: NseSwitches):
             raise HTTPException(422, "paper orders need WATCH_ORDER_SECRET and WATCH_USER_ID on the server")
         cfg.nse_enabled, cfg.nse_orders_enabled = body.enabled, body.orders_enabled
         cfg.nse_interval_minutes = body.interval_minutes
+        session.commit()
+        return _status(cfg)
+
+
+@app.put("/mcx", dependencies=[Depends(require_admin)])
+def set_mcx(body: McxSwitches):
+    with db.SessionLocal() as session:
+        cfg = session.get(db.WatcherSettings, 1)
+        cfg.mcx_enabled = body.enabled
         session.commit()
         return _status(cfg)
 

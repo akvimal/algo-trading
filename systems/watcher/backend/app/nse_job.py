@@ -1,28 +1,44 @@
-"""The NSE watch job: on each closed 1min candle of a trading day, reads market-data's analysis snapshot for NIFTY and
-BANKNIFTY, judges it (nse_rules), journals the result and, only with paper orders switched on, places and manages one-lot paper
-option trades through execution's /agent/orders. Runs beside the BTC/ETH loop (runner.py) with its own thread and watchdog.
+"""The NSE and MCX watch job: on each closed 1min candle of a trading day, reads market-data's analysis snapshot for NIFTY and
+BANKNIFTY (GOLDM and CRUDEOILM on MCX), judges it (nse_rules, with the market's profile), journals the result and, for NSE only
+and with paper orders switched on, places and manages one-lot paper option trades through execution's /agent/orders. MCX is
+journal only. Runs beside the BTC/ETH loop (runner.py) with its own thread and watchdog.
 
-The switches (judging on/off, paper orders, trigger interval) are read from watcher.settings on every candle.
+The switches (judging on/off, NSE paper orders, trigger interval) are read from watcher.settings on every candle.
 This service places no order anywhere else and holds no broker credential. Off unless ANALYSIS_KEY is set."""
 
 import logging
 import os
 import threading
 import time
+from dataclasses import dataclass
 from datetime import datetime, time as clock, timedelta, timezone
 from zoneinfo import ZoneInfo
 
 import requests
 
-from app import db, nse_rules, runner
+from app import db, mcx_rules, nse_rules, runner
 from app.config import settings
 
 logger = logging.getLogger("watcher.nse")
 
 IST = ZoneInfo("Asia/Kolkata")
-EXCHANGE = "NSE"
-SYMBOLS = ["NIFTY", "BANKNIFTY"]
-FIRST_CLOSE, LAST_CLOSE = clock(9, 16), clock(15, 30)
+
+
+@dataclass(frozen=True)
+class Market:
+    exchange: str
+    symbols: tuple
+    profile: nse_rules.Profile
+    first_close: clock  # India time of the first and last 1min closes that are looked at
+    last_close: clock
+    orders: bool  # whether paper orders exist for this market at all
+
+
+NSE = Market("NSE", ("NIFTY", "BANKNIFTY"), nse_rules.NSE, clock(9, 16), clock(15, 30), orders=True)
+# The snapshot knows the day's real MCX hours (US summer time, morning-closed holidays); these are the outer bounds.
+MCX = Market("MCX", ("GOLDM", "CRUDEOILM"), mcx_rules.MCX, clock(9, 1), clock(23, 55), orders=False)
+MARKETS = (NSE, MCX)
+MARKET_OF = {symbol: m for m in MARKETS for symbol in m.symbols}
 LIVE_STATUSES = ("placing", "open")
 ENTRY_STATUSES = ("placing", "open", "closed")
 
@@ -31,7 +47,7 @@ class Api:
     """The two services this job talks to."""
 
     def snapshot(self, symbol: str, as_of: datetime = None) -> dict:
-        params = {"exchange": EXCHANGE, "symbol": symbol}
+        params = {"exchange": MARKET_OF[symbol].exchange, "symbol": symbol}
         if as_of is not None:
             params["as_of"] = as_of.astimezone(IST).isoformat()
         r = requests.get(
@@ -63,9 +79,9 @@ class Api:
         self._orders("put", f"/{client_ref}", json={"stop": stop, "target": target}).raise_for_status()
 
 
-def bar_closed_in_session(bar_at: datetime) -> bool:
+def bar_closed_in_session(bar_at: datetime, market: Market = NSE) -> bool:
     closed = (bar_at + timedelta(minutes=1)).astimezone(IST)
-    return closed.weekday() < 5 and FIRST_CLOSE <= closed.time() <= LAST_CLOSE
+    return closed.weekday() < 5 and market.first_close <= closed.time() <= market.last_close
 
 
 def client_ref(version: str, symbol: str, zone: nse_rules.ZoneKey, test_number: int) -> str:
@@ -75,7 +91,8 @@ def client_ref(version: str, symbol: str, zone: nse_rules.ZoneKey, test_number: 
 
 def _mine(session, model, symbol: str):
     """Every version's rows: a trade opened before an interval change is still managed and still counts as open."""
-    return session.query(model).filter(model.user_id == settings.watch_user_id, model.exchange == EXCHANGE, model.symbol == symbol)
+    return session.query(model).filter(
+        model.user_id == settings.watch_user_id, model.exchange == MARKET_OF[symbol].exchange, model.symbol == symbol)
 
 
 def history(session, symbol: str, day, version: str) -> nse_rules.History:
@@ -161,10 +178,15 @@ def check_symbol(
     `as_of` replays a past moment: orders are never placed or managed then."""
     replay = as_of is not None
     cfg = session.get(db.WatcherSettings, 1)
-    minutes, orders_on = cfg.nse_interval_minutes, cfg.nse_orders_enabled
-    version = nse_rules.version(minutes)
+    market = MARKET_OF[symbol]
+    if market is NSE:
+        enabled, minutes, orders_on = cfg.nse_enabled, cfg.nse_interval_minutes, cfg.nse_orders_enabled
+    else:
+        enabled, minutes, orders_on = cfg.mcx_enabled, market.profile.trigger_minutes, False
+    version = nse_rules.version(minutes, market.profile)
+    closed_at = (bar_at + timedelta(minutes=1)).astimezone(IST)
     # A replay is asked for explicitly, so it judges whether or not the job is switched on.
-    judge = (replay or cfg.nse_enabled) and nse_rules.ends_interval((bar_at + timedelta(minutes=1)).astimezone(IST), minutes)
+    judge = (replay or enabled) and nse_rules.ends_interval(closed_at, minutes, market.profile)
     managed = {} if managed is None else managed  # symbol -> last candle managed, for the minutes that are not judged
     if judge:
         seen = _mine(session, db.JournalCheck, symbol).filter(
@@ -174,9 +196,12 @@ def check_symbol(
     elif replay or managed.get(symbol) == bar_at or _mine(session, db.JournalSetup, symbol).filter(
             db.JournalSetup.status.in_(LIVE_STATUSES)).first() is None:
         return True  # nothing to judge or manage on this candle
+    if managed.get(("closed", symbol)) == bar_at:
+        return True
     snapshot = api.snapshot(symbol, as_of)
     if snapshot["phase"] is None:
-        return True  # holiday or out of hours
+        managed[("closed", symbol)] = bar_at  # holiday or out of hours: do not ask again for this candle
+        return True
     candles = snapshot["candles"]
     if not candles or nse_rules.at(candles[-1]) < bar_at:
         return False
@@ -187,9 +212,9 @@ def check_symbol(
         return True
 
     day = bar_at.astimezone(IST).date()
-    verdict = nse_rules.evaluate(snapshot, history(session, symbol, day, version), minutes)
+    verdict = nse_rules.evaluate(snapshot, history(session, symbol, day, version), minutes, market.profile)
     common = dict(
-        user_id=settings.watch_user_id, exchange=EXCHANGE, symbol=symbol, rules_version=version, day=day, bar_at=bar_at,
+        user_id=settings.watch_user_id, exchange=market.exchange, symbol=symbol, rules_version=version, day=day, bar_at=bar_at,
         verdict=verdict.verdict, reason=verdict.reason, test_number=verdict.test_number, entry=verdict.entry,
         stop=verdict.stop, target=verdict.target, zone_tf=verdict.zone.tf if verdict.zone else None,
     )
@@ -198,7 +223,7 @@ def check_symbol(
         status, why = "skipped", None
         if verdict.verdict == "setup":
             if replay or not orders_on:
-                status, why = "not_placed", "replay" if replay else "orders are off"
+                status, why = "not_placed", "replay" if replay else ("orders are off" if market.orders else "journal only")
             elif snapshot.get("is_expiry_day") is None:
                 status, why = "not_placed", "the nearest expiry is unknown"
             else:
@@ -210,7 +235,7 @@ def check_symbol(
         )
         session.add(row)
     # The check keeps the snapshot without its candles (market-data can give those again); a setup keeps all of it.
-    session.add(db.JournalCheck(**common, snapshot={k: v for k, v in snapshot.items() if k != "candles"}))
+    session.add(db.JournalCheck(**common, snapshot={k: v for k, v in snapshot.items() if not k.startswith("candles")}))
     session.commit()
     if row is not None and row.status == "placing":
         _place(session, row, api, notify)
@@ -226,12 +251,12 @@ class Failure:
     def bad(self, symbol: str, exc: Exception) -> None:
         if symbol not in self.failing:
             self.failing.add(symbol)
-            runner.send_telegram(f"NSE watch: the job is failing for {symbol} ({type(exc).__name__}).")
+            runner.send_telegram(f"{MARKET_OF[symbol].exchange} watch: the job is failing for {symbol} ({type(exc).__name__}).")
 
     def good(self, symbol: str) -> None:
         if symbol in self.failing:
             self.failing.discard(symbol)
-            runner.send_telegram(f"NSE watch: {symbol} is being checked again.")
+            runner.send_telegram(f"{MARKET_OF[symbol].exchange} watch: {symbol} is being checked again.")
 
 
 def cycle(stall: runner.Stall, failure: Failure, now: datetime, api=None, managed: dict = None) -> None:
@@ -241,11 +266,11 @@ def cycle(stall: runner.Stall, failure: Failure, now: datetime, api=None, manage
         cfg.nse_heartbeat_at = now
         session.commit()
         bar_at = runner.last_closed_bar(now, "1min")
-        if not bar_closed_in_session(bar_at):
-            stall.since.clear()
-            stall.alerted.clear()
-            return
-        for symbol in SYMBOLS:
+        for symbol, market in MARKET_OF.items():
+            if not bar_closed_in_session(bar_at, market):
+                stall.since.pop(symbol, None)
+                stall.alerted.discard(symbol)
+                continue
             try:
                 if check_symbol(session, symbol, bar_at, api, runner.send_telegram, now, managed=managed):
                     stall.good(symbol)

@@ -5,6 +5,7 @@ from datetime import datetime, timedelta
 import pytest
 
 from app import nse_rules as r
+from app.mcx_rules import MCX
 
 START = datetime.fromisoformat("2026-12-22T10:00:00+05:30")
 
@@ -190,3 +191,31 @@ def test_a_trigger_candle_with_a_missing_minute_is_not_judged():
 def test_interval_boundaries_are_counted_from_the_open():
     assert [m for m in range(16, 25) if r.ends_interval(START.replace(hour=9, minute=m), 3)] == [18, 21, 24]
     assert r.version(1) == r.PROFILE and r.version(3) != r.PROFILE
+
+
+@pytest.mark.parametrize("prices, expected", [
+    ((470, 520, 480, 530), "long"),
+    ((480, 530, 470, 520), "short"),
+    ((470, 530, 480, 520), None),  # higher low, lower high
+])
+def test_trend_is_the_last_two_swings_of_each_kind(prices, expected):
+    swings = [{"tf": "15min", "kind": k, "price": p} for k, p in zip(("low", "high", "low", "high"), prices)]
+    assert r.trend({"swings": swings}, "15min") == expected
+
+
+def test_mcx_only_takes_a_setup_with_the_15min_trend():
+    def judged(prices):
+        swings = [{"tf": "15min", "kind": k, "price": p} for k, p in zip(("low", "high", "low", "high"), prices)]
+        s = snapshot(zones=[zone("15min")], swings=swings)
+        return r.evaluate(dict(s, candles_5min=s["candles"]), NONE, 5, MCX)
+
+    up, down = judged((470, 520, 480, 530)), judged((480, 530, 470, 520))
+    assert (up.verdict, up.direction) == ("setup", "long")
+    assert down.verdict == "skipped" and down.reason == "not with the 15min trend (down)"
+
+
+def test_mcx_ignores_1min_and_3min_zones():
+    for tf in ("1min", "3min"):
+        s = snapshot(zones=[zone(tf)])
+        got = r.evaluate(dict(s, candles_5min=s["candles"]), NONE, 5, MCX)
+        assert got.verdict == "watching" and got.reason == "no rejection at a 5min or 15min zone"

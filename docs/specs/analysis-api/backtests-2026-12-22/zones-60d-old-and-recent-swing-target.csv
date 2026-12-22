@@ -1,0 +1,1635 @@
+symbol,day,time,target_rule,stop_rule,direction,zone_tf,entry,stop,target,r,closed
+NIFTY,2026-09-24,09:41,current,fixed,long,1min,23244.45,23232.05,23272.0,-1.0,09:43
+NIFTY,2026-09-24,09:41,current,trailing,long,1min,23244.45,23232.05,23272.0,-1.0,09:43
+NIFTY,2026-09-24,09:41,recent swing,fixed,long,1min,23244.45,23232.05,23272.0,-1.0,09:43
+NIFTY,2026-09-24,09:41,recent swing,trailing,long,1min,23244.45,23232.05,23272.0,-1.0,09:43
+NIFTY,2026-09-24,09:53,current,fixed,long,1min,23225.6,23217.97,23272.0,-1.0,09:55
+NIFTY,2026-09-24,09:53,current,trailing,long,1min,23225.6,23217.97,23272.0,-1.0,09:55
+NIFTY,2026-09-24,09:53,recent swing,fixed,long,1min,23225.6,23217.97,23272.0,-1.0,09:55
+NIFTY,2026-09-24,09:53,recent swing,trailing,long,1min,23225.6,23217.97,23272.0,-1.0,09:55
+NIFTY,2026-09-24,10:12,current,fixed,long,1min,23234.25,23221.78,23272.0,-1.0,10:15
+NIFTY,2026-09-24,10:12,current,trailing,long,1min,23234.25,23221.78,23272.0,-1.0,10:15
+NIFTY,2026-09-24,10:12,recent swing,fixed,long,1min,23234.25,23221.78,23272.0,-1.0,10:15
+NIFTY,2026-09-24,10:12,recent swing,trailing,long,1min,23234.25,23221.78,23272.0,-1.0,10:15
+NIFTY,2026-09-24,10:44,current,fixed,long,1min,23212.95,23207.46,23245.1,-1.0,11:33
+NIFTY,2026-09-24,10:44,current,trailing,long,1min,23212.95,23207.46,23245.1,3.244,11:05
+NIFTY,2026-09-24,10:44,recent swing,fixed,long,1min,23212.95,23207.46,23245.1,-1.0,11:33
+NIFTY,2026-09-24,10:44,recent swing,trailing,long,1min,23212.95,23207.46,23245.1,3.244,11:05
+NIFTY,2026-09-25,09:42,current,fixed,long,1min,23069.2,23057.89,23096.65,-1.0,09:44
+NIFTY,2026-09-25,09:42,current,trailing,long,1min,23069.2,23057.89,23096.65,-1.0,09:44
+NIFTY,2026-09-25,09:42,recent swing,fixed,long,1min,23069.2,23057.89,23165.4,-1.0,09:44
+NIFTY,2026-09-25,09:42,recent swing,trailing,long,1min,23069.2,23057.89,23165.4,-1.0,09:44
+NIFTY,2026-09-25,10:04,recent swing,fixed,short,1min,23067.3,23080.15,23030.0,-1.0,10:05
+NIFTY,2026-09-25,10:04,recent swing,trailing,short,1min,23067.3,23080.15,23030.0,-1.0,10:05
+NIFTY,2026-09-25,10:23,current,fixed,short,1min,23097.2,23109.8,23070.25,2.139,10:35
+NIFTY,2026-09-25,10:23,current,trailing,short,1min,23097.2,23109.8,23070.25,2.706,10:35
+NIFTY,2026-09-25,10:23,recent swing,fixed,short,1min,23097.2,23109.8,23070.25,2.139,10:35
+NIFTY,2026-09-25,10:23,recent swing,trailing,short,1min,23097.2,23109.8,23070.25,2.706,10:35
+NIFTY,2026-09-25,10:37,current,fixed,long,1min,23064.4,23055.46,23104.4,-1.0,10:48
+NIFTY,2026-09-25,10:37,current,trailing,long,1min,23064.4,23055.46,23104.4,0.0,10:42
+NIFTY,2026-09-25,10:37,recent swing,fixed,long,1min,23064.4,23055.46,23104.4,-1.0,10:48
+NIFTY,2026-09-25,10:37,recent swing,trailing,long,1min,23064.4,23055.46,23104.4,0.0,10:42
+NIFTY,2026-09-25,11:07,current,fixed,short,1min,23085.9,23090.67,23070.25,-1.0,11:08
+NIFTY,2026-09-25,11:07,current,trailing,short,1min,23085.9,23090.67,23070.25,-1.0,11:08
+NIFTY,2026-09-28,10:04,current,fixed,short,1min,22875.1,22884.49,22855.45,2.093,10:10
+NIFTY,2026-09-28,10:04,current,trailing,short,1min,22875.1,22884.49,22855.45,2.093,10:10
+NIFTY,2026-09-28,10:04,recent swing,fixed,short,1min,22875.1,22884.49,22855.45,2.093,10:10
+NIFTY,2026-09-28,10:04,recent swing,trailing,short,1min,22875.1,22884.49,22855.45,2.093,10:10
+NIFTY,2026-09-28,11:07,recent swing,fixed,long,1min,22827.05,22817.71,22852.7,-1.0,11:13
+NIFTY,2026-09-28,11:07,recent swing,trailing,long,1min,22827.05,22817.71,22852.7,-1.0,11:13
+NIFTY,2026-09-28,11:30,recent swing,fixed,short,1min,22829.95,22836.72,22807.55,-1.0,11:33
+NIFTY,2026-09-28,11:30,recent swing,trailing,short,1min,22829.95,22836.72,22807.55,-1.0,11:33
+NIFTY,2026-09-28,11:45,current,fixed,short,3min,22842.05,22852.13,22819.65,2.222,11:57
+NIFTY,2026-09-28,11:45,current,trailing,short,3min,22842.05,22852.13,22819.65,2.222,11:57
+NIFTY,2026-09-28,11:45,recent swing,fixed,short,3min,22842.05,22852.13,22819.65,2.222,11:57
+NIFTY,2026-09-28,11:45,recent swing,trailing,short,3min,22842.05,22852.13,22819.65,2.222,11:57
+NIFTY,2026-09-30,09:18,recent swing,fixed,long,3min,22683.05,22655.28,22753.25,2.528,10:15
+NIFTY,2026-09-30,09:18,recent swing,trailing,long,3min,22683.05,22655.28,22753.25,0.828,09:31
+NIFTY,2026-09-30,09:27,current,fixed,short,1min,22733.05,22745.14,22696.0,3.065,09:32
+NIFTY,2026-09-30,09:27,current,trailing,short,1min,22733.05,22745.14,22696.0,3.354,09:32
+NIFTY,2026-09-30,09:32,recent swing,trailing,long,1min,22696.15,22682.51,22753.25,-1.0,09:34
+NIFTY,2026-09-30,09:44,recent swing,trailing,short,1min,22709.7,22720.97,22684.4,-1.0,09:46
+NIFTY,2026-09-30,10:00,recent swing,trailing,short,1min,22722.3,22740.85,22681.15,-1.0,10:06
+NIFTY,2026-09-30,10:31,recent swing,fixed,long,3min,22747.5,22743.07,22771.8,-1.0,10:32
+NIFTY,2026-09-30,10:33,current,fixed,long,3min,22735.6,22730.69,22753.25,-1.0,10:34
+NIFTY,2026-09-30,10:33,current,trailing,long,3min,22735.6,22730.69,22753.25,-1.0,10:34
+NIFTY,2026-09-30,10:33,recent swing,fixed,long,3min,22735.6,22730.69,22771.8,-1.0,10:34
+NIFTY,2026-09-30,10:36,current,fixed,long,1min,22706.25,22697.38,22736.65,-1.0,10:48
+NIFTY,2026-09-30,10:36,current,trailing,long,1min,22706.25,22697.38,22736.65,0.0,10:38
+NIFTY,2026-09-30,10:36,recent swing,fixed,long,1min,22706.25,22697.38,22771.8,-1.0,10:48
+NIFTY,2026-09-30,10:48,current,trailing,long,1min,22704.3,22692.67,22729.15,0.0,10:57
+NIFTY,2026-09-30,10:59,current,fixed,long,1min,22694.7,22690.46,22720.4,-1.0,11:00
+NIFTY,2026-10-01,09:41,current,fixed,short,1min,22565.15,22574.89,22508.05,-1.0,10:01
+NIFTY,2026-10-01,09:41,current,trailing,short,1min,22565.15,22574.89,22508.05,-0.0,09:43
+NIFTY,2026-10-01,09:41,recent swing,fixed,short,1min,22565.15,22574.89,22508.05,-1.0,10:01
+NIFTY,2026-10-01,09:41,recent swing,trailing,short,1min,22565.15,22574.89,22508.05,-0.0,09:43
+NIFTY,2026-10-01,09:50,current,trailing,short,1min,22558.65,22576.71,22508.05,-0.0,09:59
+NIFTY,2026-10-01,09:50,recent swing,trailing,short,1min,22558.65,22576.71,22508.05,-0.0,09:59
+NIFTY,2026-10-01,10:24,recent swing,fixed,long,3min,22566.6,22555.49,22595.2,-1.0,10:27
+NIFTY,2026-10-01,10:24,recent swing,trailing,long,3min,22566.6,22555.49,22595.2,-1.0,10:27
+NIFTY,2026-10-01,10:46,recent swing,fixed,long,1min,22562.95,22547.52,22595.2,-1.0,11:04
+NIFTY,2026-10-01,10:46,recent swing,trailing,long,1min,22562.95,22547.52,22595.2,0.0,10:54
+NIFTY,2026-10-01,10:48,current,fixed,long,1min,22557.55,22550.39,22594.4,-1.0,10:49
+NIFTY,2026-10-01,10:48,current,trailing,long,1min,22557.55,22550.39,22594.4,-1.0,10:49
+NIFTY,2026-10-01,10:55,current,fixed,long,1min,22556.95,22549.4,22594.4,-1.0,11:04
+NIFTY,2026-10-01,10:55,current,trailing,long,1min,22556.95,22549.4,22594.4,0.0,10:57
+NIFTY,2026-10-01,11:47,recent swing,fixed,long,1min,22560.9,22551.56,22581.45,-1.0,11:50
+NIFTY,2026-10-01,11:55,current,fixed,long,1min,22548.3,22540.9,22565.65,2.345,12:00
+NIFTY,2026-10-05,09:21,current,fixed,short,3min,22541.25,22573.79,22388.3,-1.0,09:31
+NIFTY,2026-10-05,09:21,current,trailing,short,3min,22541.25,22573.79,22388.3,-1.0,09:31
+NIFTY,2026-10-05,09:21,recent swing,fixed,short,3min,22541.25,22573.79,22388.3,-1.0,09:31
+NIFTY,2026-10-05,09:21,recent swing,trailing,short,3min,22541.25,22573.79,22388.3,-1.0,09:31
+NIFTY,2026-10-05,10:05,current,fixed,long,1min,22550.9,22541.88,22574.25,-1.0,10:06
+NIFTY,2026-10-05,10:05,current,trailing,long,1min,22550.9,22541.88,22574.25,-1.0,10:06
+NIFTY,2026-10-05,10:05,recent swing,fixed,long,1min,22550.9,22541.88,22616.6,-1.0,10:06
+NIFTY,2026-10-05,10:05,recent swing,trailing,long,1min,22550.9,22541.88,22616.6,-1.0,10:06
+NIFTY,2026-10-05,10:07,recent swing,fixed,long,3min,22551.65,22524.88,22616.6,-1.0,10:23
+NIFTY,2026-10-05,10:07,recent swing,trailing,long,3min,22551.65,22524.88,22616.6,-1.0,10:23
+NIFTY,2026-10-05,10:30,current,fixed,short,1min,22512.95,22530.98,22448.5,-1.0,10:33
+NIFTY,2026-10-05,10:30,current,trailing,short,1min,22512.95,22530.98,22448.5,-1.0,10:33
+NIFTY,2026-10-05,10:30,recent swing,fixed,short,1min,22512.95,22530.98,22448.5,-1.0,10:33
+NIFTY,2026-10-05,10:30,recent swing,trailing,short,1min,22512.95,22530.98,22448.5,-1.0,10:33
+NIFTY,2026-10-05,11:18,current,fixed,long,1min,22474.25,22466.89,22508.05,-1.0,11:24
+NIFTY,2026-10-05,11:18,current,trailing,long,1min,22474.25,22466.89,22508.05,0.0,11:24
+NIFTY,2026-10-07,09:17,current,fixed,long,1min,22608.05,22594.59,22715.25,-1.0,09:40
+NIFTY,2026-10-07,09:17,current,trailing,long,1min,22608.05,22594.59,22715.25,0.0,09:27
+NIFTY,2026-10-07,09:22,recent swing,fixed,long,1min,22615.65,22598.17,22666.75,-1.0,09:40
+NIFTY,2026-10-07,09:22,recent swing,trailing,long,1min,22615.65,22598.17,22666.75,0.0,09:35
+NIFTY,2026-10-07,09:40,current,trailing,long,1min,22588.0,22582.24,22634.3,2.458,10:02
+NIFTY,2026-10-07,09:40,recent swing,trailing,long,1min,22588.0,22582.24,22666.75,2.458,10:02
+NIFTY,2026-10-07,09:42,recent swing,fixed,long,3min,22601.45,22580.53,22666.75,-1.0,10:04
+NIFTY,2026-10-07,10:07,recent swing,fixed,short,1min,22619.45,22634.44,22561.6,-1.0,10:17
+NIFTY,2026-10-07,10:07,recent swing,trailing,short,1min,22619.45,22634.44,22561.6,-0.0,10:10
+NIFTY,2026-10-07,10:08,current,fixed,long,1min,22606.55,22597.1,22625.9,2.048,10:17
+NIFTY,2026-10-07,10:08,current,trailing,long,1min,22606.55,22597.1,22625.9,2.937,10:17
+NIFTY,2026-10-07,10:38,current,fixed,long,3min,22638.0,22616.68,22691.25,2.498,10:57
+NIFTY,2026-10-07,10:38,current,trailing,long,3min,22638.0,22616.68,22691.25,2.577,10:57
+NIFTY,2026-10-07,10:38,recent swing,fixed,long,3min,22638.0,22616.68,22717.7,-1.0,13:01
+NIFTY,2026-10-07,10:38,recent swing,trailing,long,3min,22638.0,22616.68,22717.7,2.323,11:19
+NIFTY,2026-10-07,11:33,current,fixed,long,3min,22667.5,22654.81,22700.7,2.616,12:03
+NIFTY,2026-10-08,09:21,current,fixed,long,3min,22544.1,22520.35,22603.05,-1.0,09:25
+NIFTY,2026-10-08,09:21,current,trailing,long,3min,22544.1,22520.35,22603.05,-1.0,09:25
+NIFTY,2026-10-08,09:21,recent swing,fixed,long,3min,22544.1,22520.35,22603.05,-1.0,09:25
+NIFTY,2026-10-08,09:21,recent swing,trailing,long,3min,22544.1,22520.35,22603.05,-1.0,09:25
+NIFTY,2026-10-08,09:28,current,fixed,long,3min,22479.7,22464.02,22552.6,-1.0,09:45
+NIFTY,2026-10-08,09:28,current,trailing,long,3min,22479.7,22464.02,22552.6,0.474,09:41
+NIFTY,2026-10-08,09:28,recent swing,fixed,long,3min,22479.7,22464.02,22552.6,-1.0,09:45
+NIFTY,2026-10-08,09:28,recent swing,trailing,long,3min,22479.7,22464.02,22552.6,0.474,09:41
+NIFTY,2026-10-08,09:43,current,trailing,short,1min,22494.15,22505.38,22452.7,3.691,09:46
+NIFTY,2026-10-08,09:45,recent swing,trailing,long,1min,22472.45,22452.53,22521.1,-1.0,09:46
+NIFTY,2026-10-08,09:47,current,fixed,long,1min,22452.95,22439.64,22521.1,-1.0,10:22
+NIFTY,2026-10-08,09:47,current,trailing,long,1min,22452.95,22439.64,22521.1,0.619,10:10
+NIFTY,2026-10-08,09:47,recent swing,fixed,long,1min,22452.95,22439.64,22521.1,-1.0,10:22
+NIFTY,2026-10-08,09:47,recent swing,trailing,long,1min,22452.95,22439.64,22521.1,0.619,10:10
+NIFTY,2026-10-08,10:25,recent swing,fixed,long,1min,22456.9,22434.14,22521.1,-1.0,10:34
+NIFTY,2026-10-08,10:32,current,fixed,long,1min,22454.35,22444.76,22475.75,-1.0,10:33
+NIFTY,2026-10-09,09:19,current,fixed,short,1min,22352.35,22390.98,22204.5,-1.0,09:35
+NIFTY,2026-10-09,09:19,current,trailing,short,1min,22352.35,22390.98,22204.5,-0.0,09:28
+NIFTY,2026-10-09,09:29,current,trailing,short,1min,22361.85,22383.29,22291.1,-1.0,09:31
+NIFTY,2026-10-09,09:29,recent swing,fixed,short,1min,22361.85,22383.29,22291.1,-1.0,09:31
+NIFTY,2026-10-09,09:29,recent swing,trailing,short,1min,22361.85,22383.29,22291.1,-1.0,09:31
+NIFTY,2026-10-09,09:36,current,fixed,short,1min,22388.5,22410.87,22328.45,-1.0,09:39
+NIFTY,2026-10-09,09:36,current,trailing,short,1min,22388.5,22410.87,22328.45,-1.0,09:39
+NIFTY,2026-10-09,09:36,recent swing,fixed,short,1min,22388.5,22410.87,22328.45,-1.0,09:39
+NIFTY,2026-10-09,09:36,recent swing,trailing,short,1min,22388.5,22410.87,22328.45,-1.0,09:39
+NIFTY,2026-10-09,09:48,current,fixed,short,3min,22434.75,22453.84,22328.45,-1.0,09:52
+NIFTY,2026-10-09,09:48,current,trailing,short,3min,22434.75,22453.84,22328.45,-1.0,09:52
+NIFTY,2026-10-09,09:48,recent swing,fixed,short,3min,22434.75,22453.84,22328.45,-1.0,09:52
+NIFTY,2026-10-09,09:48,recent swing,trailing,short,3min,22434.75,22453.84,22328.45,-1.0,09:52
+NIFTY,2026-10-09,09:55,current,fixed,long,1min,22460.75,22428.43,22546.3,2.647,14:00
+NIFTY,2026-10-09,09:55,recent swing,fixed,long,1min,22460.75,22428.43,22546.3,2.647,14:00
+NIFTY,2026-10-09,09:55,recent swing,trailing,long,1min,22460.75,22428.43,22546.3,0.687,10:39
+NIFTY,2026-10-12,09:18,current,fixed,short,3min,22635.95,22657.8,22551.3,3.874,09:24
+NIFTY,2026-10-12,09:18,current,trailing,short,3min,22635.95,22657.8,22551.3,4.087,09:24
+NIFTY,2026-10-12,09:18,recent swing,fixed,short,3min,22635.95,22657.8,22518.75,5.364,09:25
+NIFTY,2026-10-12,09:18,recent swing,trailing,short,3min,22635.95,22657.8,22518.75,5.492,09:25
+NIFTY,2026-10-12,09:27,recent swing,fixed,long,3min,22546.05,22497.13,22675.0,-1.0,09:53
+NIFTY,2026-10-12,09:27,recent swing,trailing,long,3min,22546.05,22497.13,22675.0,-1.0,09:53
+NIFTY,2026-10-12,09:45,current,fixed,long,1min,22512.15,22502.77,22534.4,2.372,09:47
+NIFTY,2026-10-12,09:45,current,trailing,long,1min,22512.15,22502.77,22534.4,0.0,09:50
+NIFTY,2026-10-12,09:52,current,fixed,long,1min,22503.0,22493.26,22534.4,-1.0,09:53
+NIFTY,2026-10-12,09:52,current,trailing,long,1min,22503.0,22493.26,22534.4,-1.0,09:53
+NIFTY,2026-10-12,09:54,current,fixed,long,3min,22490.65,22472.96,22534.4,-1.0,09:55
+NIFTY,2026-10-12,09:54,current,trailing,long,3min,22490.65,22472.96,22534.4,-1.0,09:55
+NIFTY,2026-10-12,09:54,recent swing,fixed,long,3min,22490.65,22472.96,22546.65,-1.0,09:55
+NIFTY,2026-10-12,09:54,recent swing,trailing,long,3min,22490.65,22472.96,22546.65,-1.0,09:55
+NIFTY,2026-10-12,09:59,recent swing,fixed,short,1min,22509.0,22535.89,22446.1,2.339,10:51
+NIFTY,2026-10-12,09:59,recent swing,trailing,short,1min,22509.0,22535.89,22446.1,3.981,11:36
+NIFTY,2026-10-14,09:19,recent swing,fixed,long,3min,22686.05,22671.77,22721.95,-1.0,09:21
+NIFTY,2026-10-14,09:19,recent swing,trailing,long,3min,22686.05,22671.77,22721.95,-1.0,09:21
+NIFTY,2026-10-14,09:31,recent swing,fixed,long,3min,22688.3,22671.3,22752.3,-1.0,09:33
+NIFTY,2026-10-14,09:31,recent swing,trailing,long,3min,22688.3,22671.3,22752.3,-1.0,09:33
+NIFTY,2026-10-14,10:19,current,fixed,short,1min,22697.5,22706.19,22674.8,-1.0,10:30
+NIFTY,2026-10-14,10:19,current,trailing,short,1min,22697.5,22706.19,22674.8,-0.0,10:26
+NIFTY,2026-10-14,10:19,recent swing,fixed,short,1min,22697.5,22706.19,22668.85,-1.0,10:30
+NIFTY,2026-10-14,10:19,recent swing,trailing,short,1min,22697.5,22706.19,22668.85,-0.0,10:26
+NIFTY,2026-10-14,10:34,recent swing,fixed,long,1min,22704.45,22693.43,22752.3,-1.0,11:24
+NIFTY,2026-10-14,10:34,recent swing,trailing,long,1min,22704.45,22693.43,22752.3,0.0,10:37
+NIFTY,2026-10-14,11:37,current,fixed,long,1min,22671.2,22649.82,22721.95,2.374,11:49
+NIFTY,2026-10-14,11:37,current,trailing,long,1min,22671.2,22649.82,22721.95,2.16,12:15
+NIFTY,2026-10-14,12:20,current,fixed,short,1min,22735.75,22741.87,22698.55,6.078,12:52
+NIFTY,2026-10-14,12:20,current,trailing,short,1min,22735.75,22741.87,22698.55,-0.0,12:23
+NIFTY,2026-10-14,12:29,current,trailing,short,1min,22736.7,22742.79,22722.8,2.282,12:31
+NIFTY,2026-10-14,12:55,current,fixed,long,1min,22697.0,22687.23,22721.95,-1.0,12:58
+NIFTY,2026-10-15,09:17,current,fixed,short,1min,22724.65,22742.94,22615.3,-1.0,09:27
+NIFTY,2026-10-15,09:17,current,trailing,short,1min,22724.65,22742.94,22615.3,-0.0,09:20
+NIFTY,2026-10-15,09:17,recent swing,fixed,short,1min,22724.65,22742.94,22615.3,-1.0,09:27
+NIFTY,2026-10-15,09:17,recent swing,trailing,short,1min,22724.65,22742.94,22615.3,-0.0,09:20
+NIFTY,2026-10-15,09:25,current,trailing,short,1min,22718.25,22739.19,22615.3,-1.0,09:26
+NIFTY,2026-10-15,09:25,recent swing,trailing,short,1min,22718.25,22739.19,22615.3,-1.0,09:26
+NIFTY,2026-10-15,10:57,current,fixed,long,1min,22927.85,22922.38,22950.0,-1.0,11:09
+NIFTY,2026-10-15,10:57,current,trailing,long,1min,22927.85,22922.38,22950.0,0.0,11:08
+NIFTY,2026-10-15,10:57,recent swing,fixed,long,1min,22927.85,22922.38,22950.0,-1.0,11:09
+NIFTY,2026-10-15,10:57,recent swing,trailing,long,1min,22927.85,22922.38,22950.0,0.0,11:08
+NIFTY,2026-10-15,11:22,recent swing,fixed,short,3min,22921.0,22930.27,22780.85,-1.0,11:27
+NIFTY,2026-10-15,11:22,recent swing,trailing,short,3min,22921.0,22930.27,22780.85,-0.0,11:25
+NIFTY,2026-10-15,12:05,current,fixed,long,3min,22952.5,22946.42,22983.35,-1.0,12:08
+NIFTY,2026-10-15,12:05,current,trailing,long,3min,22952.5,22946.42,22983.35,0.0,12:08
+NIFTY,2026-10-15,12:05,recent swing,fixed,long,3min,22952.5,22946.42,22983.35,-1.0,12:08
+NIFTY,2026-10-15,13:23,current,fixed,short,1min,23008.5,23015.23,22987.3,-1.0,13:26
+NIFTY,2026-10-16,09:36,current,fixed,long,3min,22927.2,22916.77,22974.35,-1.0,09:37
+NIFTY,2026-10-16,09:36,current,trailing,long,3min,22927.2,22916.77,22974.35,-1.0,09:37
+NIFTY,2026-10-16,09:36,recent swing,fixed,long,3min,22927.2,22916.77,22997.35,-1.0,09:37
+NIFTY,2026-10-16,09:36,recent swing,trailing,long,3min,22927.2,22916.77,22997.35,-1.0,09:37
+NIFTY,2026-10-16,09:45,current,fixed,short,1min,22974.7,22990.36,22926.05,-1.0,09:56
+NIFTY,2026-10-16,09:45,current,trailing,short,1min,22974.7,22990.36,22926.05,-0.0,09:54
+NIFTY,2026-10-16,09:45,recent swing,fixed,short,1min,22974.7,22990.36,22894.15,-1.0,09:56
+NIFTY,2026-10-16,09:45,recent swing,trailing,short,1min,22974.7,22990.36,22894.15,-0.0,09:54
+NIFTY,2026-10-16,11:09,current,fixed,long,3min,23076.35,23065.17,23123.45,-1.0,11:11
+NIFTY,2026-10-16,11:09,current,trailing,long,3min,23076.35,23065.17,23123.45,-1.0,11:11
+NIFTY,2026-10-16,11:09,recent swing,fixed,long,3min,23076.35,23065.17,23143.8,-1.0,11:11
+NIFTY,2026-10-16,11:09,recent swing,trailing,long,3min,23076.35,23065.17,23143.8,-1.0,11:11
+NIFTY,2026-10-16,11:12,current,fixed,long,1min,23076.4,23053.73,23123.45,2.075,11:31
+NIFTY,2026-10-16,11:12,current,trailing,long,1min,23076.4,23053.73,23123.45,1.735,11:48
+NIFTY,2026-10-16,11:12,recent swing,fixed,long,1min,23076.4,23053.73,23143.8,0.161,15:00
+NIFTY,2026-10-16,11:12,recent swing,trailing,long,1min,23076.4,23053.73,23143.8,1.735,11:48
+NIFTY,2026-10-21,09:17,current,fixed,short,1min,23025.2,23067.58,22856.3,-1.0,09:21
+NIFTY,2026-10-21,09:17,current,trailing,short,1min,23025.2,23067.58,22856.3,-1.0,09:21
+NIFTY,2026-10-21,09:17,recent swing,fixed,short,1min,23025.2,23067.58,22845.25,-1.0,09:21
+NIFTY,2026-10-21,09:17,recent swing,trailing,short,1min,23025.2,23067.58,22845.25,-1.0,09:21
+NIFTY,2026-10-21,09:22,current,fixed,short,3min,23071.95,23096.9,22856.3,-1.0,09:32
+NIFTY,2026-10-21,09:22,current,trailing,short,3min,23071.95,23096.9,22856.3,-1.0,09:32
+NIFTY,2026-10-21,09:22,recent swing,fixed,short,3min,23071.95,23096.9,22845.25,-1.0,09:32
+NIFTY,2026-10-21,09:22,recent swing,trailing,short,3min,23071.95,23096.9,22845.25,-1.0,09:32
+NIFTY,2026-10-21,09:38,current,fixed,short,1min,23106.15,23126.65,23021.35,4.137,09:54
+NIFTY,2026-10-21,09:38,current,trailing,short,1min,23106.15,23126.65,23021.35,6.59,10:34
+NIFTY,2026-10-21,09:38,recent swing,fixed,short,1min,23106.15,23126.65,23021.35,4.137,09:54
+NIFTY,2026-10-21,09:38,recent swing,trailing,short,1min,23106.15,23126.65,23021.35,6.59,10:34
+NIFTY,2026-10-21,10:15,current,fixed,short,1min,22949.15,22960.59,22900.65,-1.0,10:17
+NIFTY,2026-10-21,10:15,recent swing,fixed,short,1min,22949.15,22960.59,22900.65,-1.0,10:17
+NIFTY,2026-10-21,10:44,current,trailing,short,1min,22977.95,23004.19,22922.45,-0.0,11:05
+NIFTY,2026-10-21,10:44,recent swing,trailing,short,1min,22977.95,23004.19,22922.45,-0.0,11:05
+NIFTY,2026-10-22,10:06,recent swing,fixed,long,3min,22605.4,22578.91,22670.0,2.439,10:13
+NIFTY,2026-10-22,10:06,recent swing,trailing,long,3min,22605.4,22578.91,22670.0,2.439,10:13
+NIFTY,2026-10-22,10:10,current,fixed,short,1min,22617.4,22642.94,22564.9,-1.0,10:12
+NIFTY,2026-10-22,10:10,current,trailing,short,1min,22617.4,22642.94,22564.9,-1.0,10:12
+NIFTY,2026-10-22,10:24,current,fixed,short,3min,22738.2,22748.79,22649.9,-1.0,10:33
+NIFTY,2026-10-22,10:24,current,trailing,short,3min,22738.2,22748.79,22649.9,-0.0,10:33
+NIFTY,2026-10-22,10:24,recent swing,fixed,short,3min,22738.2,22748.79,22649.9,-1.0,10:33
+NIFTY,2026-10-22,10:24,recent swing,trailing,short,3min,22738.2,22748.79,22649.9,-0.0,10:33
+NIFTY,2026-10-22,10:50,recent swing,fixed,long,3min,22681.0,22668.34,22738.45,4.538,11:00
+NIFTY,2026-10-22,10:50,recent swing,trailing,long,3min,22681.0,22668.34,22738.45,5.663,11:21
+NIFTY,2026-10-22,11:03,current,fixed,short,1min,22737.9,22749.36,22711.0,-1.0,11:05
+NIFTY,2026-10-22,11:03,current,trailing,short,1min,22737.9,22749.36,22711.0,-1.0,11:05
+NIFTY,2026-10-22,11:03,recent swing,fixed,short,1min,22737.9,22749.36,22711.0,-1.0,11:05
+NIFTY,2026-10-22,11:29,recent swing,trailing,short,1min,22747.6,22762.95,22711.0,-1.0,11:31
+NIFTY,2026-10-22,11:30,current,fixed,short,1min,22758.8,22766.82,22738.45,2.537,11:33
+NIFTY,2026-10-22,11:30,current,trailing,short,1min,22758.8,22766.82,22738.45,2.537,11:33
+NIFTY,2026-10-23,09:38,recent swing,fixed,long,3min,22675.95,22652.51,22785.0,-1.0,09:51
+NIFTY,2026-10-23,09:38,recent swing,trailing,long,3min,22675.95,22652.51,22785.0,0.0,09:46
+NIFTY,2026-10-23,09:54,current,fixed,long,3min,22638.95,22620.61,22677.45,-1.0,09:59
+NIFTY,2026-10-23,09:54,current,trailing,long,3min,22638.95,22620.61,22677.45,-1.0,09:59
+NIFTY,2026-10-23,09:54,recent swing,fixed,long,3min,22638.95,22620.61,22706.8,-1.0,09:59
+NIFTY,2026-10-23,09:54,recent swing,trailing,long,3min,22638.95,22620.61,22706.8,-1.0,09:59
+NIFTY,2026-10-23,10:01,current,fixed,long,3min,22600.65,22583.93,22663.75,-1.0,10:03
+NIFTY,2026-10-23,10:01,current,trailing,long,3min,22600.65,22583.93,22663.75,-1.0,10:03
+NIFTY,2026-10-23,10:01,recent swing,fixed,long,3min,22600.65,22583.93,22663.75,-1.0,10:03
+NIFTY,2026-10-23,10:01,recent swing,trailing,long,3min,22600.65,22583.93,22663.75,-1.0,10:03
+NIFTY,2026-10-23,10:46,current,fixed,long,1min,22498.9,22482.5,22534.45,-1.0,10:50
+NIFTY,2026-10-23,10:46,current,trailing,long,1min,22498.9,22482.5,22534.45,-1.0,10:50
+NIFTY,2026-10-23,10:46,recent swing,fixed,long,1min,22498.9,22482.5,22534.45,-1.0,10:50
+NIFTY,2026-10-23,10:46,recent swing,trailing,long,1min,22498.9,22482.5,22534.45,-1.0,10:50
+NIFTY,2026-10-23,11:03,current,fixed,short,1min,22458.85,22479.29,22407.05,-1.0,11:12
+NIFTY,2026-10-23,11:03,current,trailing,short,1min,22458.85,22479.29,22407.05,-0.0,11:10
+NIFTY,2026-10-26,09:21,current,fixed,long,1min,22438.15,22413.07,22520.5,-1.0,09:22
+NIFTY,2026-10-26,09:21,current,trailing,long,1min,22438.15,22413.07,22520.5,-1.0,09:22
+NIFTY,2026-10-26,09:21,recent swing,fixed,long,1min,22438.15,22413.07,22568.3,-1.0,09:22
+NIFTY,2026-10-26,09:21,recent swing,trailing,long,1min,22438.15,22413.07,22568.3,-1.0,09:22
+NIFTY,2026-10-26,09:23,current,fixed,long,3min,22408.25,22382.95,22520.5,4.437,09:54
+NIFTY,2026-10-26,09:23,current,trailing,long,3min,22408.25,22382.95,22520.5,0.0,09:25
+NIFTY,2026-10-26,09:23,recent swing,fixed,long,3min,22408.25,22382.95,22568.3,6.326,09:56
+NIFTY,2026-10-26,09:23,recent swing,trailing,long,3min,22408.25,22382.95,22568.3,0.0,09:25
+NIFTY,2026-10-26,09:31,current,trailing,short,1min,22467.55,22500.64,22372.0,0.145,09:44
+NIFTY,2026-10-26,09:31,recent swing,trailing,short,1min,22467.55,22500.64,22372.0,0.145,09:44
+NIFTY,2026-10-26,10:00,current,fixed,short,1min,22636.45,22672.37,22413.25,-1.0,10:07
+NIFTY,2026-10-26,10:00,current,trailing,short,1min,22636.45,22672.37,22413.25,-1.0,10:07
+NIFTY,2026-10-26,10:00,recent swing,fixed,short,1min,22636.45,22672.37,22413.25,-1.0,10:07
+NIFTY,2026-10-26,10:00,recent swing,trailing,short,1min,22636.45,22672.37,22413.25,-1.0,10:07
+NIFTY,2026-10-26,10:27,recent swing,fixed,long,3min,22649.05,22631.28,22701.75,-1.0,10:39
+NIFTY,2026-10-26,11:46,current,fixed,long,1min,22561.2,22548.52,22588.15,-1.0,11:50
+NIFTY,2026-10-28,09:17,current,fixed,long,3min,22605.1,22550.73,22740.3,-1.0,09:31
+NIFTY,2026-10-28,09:17,current,trailing,long,3min,22605.1,22550.73,22740.3,-1.0,09:31
+NIFTY,2026-10-28,09:17,recent swing,fixed,long,3min,22605.1,22550.73,22784.15,-1.0,09:31
+NIFTY,2026-10-28,09:17,recent swing,trailing,long,3min,22605.1,22550.73,22784.15,-1.0,09:31
+NIFTY,2026-10-28,09:59,recent swing,fixed,long,1min,22611.4,22592.76,22667.25,-1.0,10:00
+NIFTY,2026-10-28,09:59,recent swing,trailing,long,1min,22611.4,22592.76,22667.25,-1.0,10:00
+NIFTY,2026-10-28,10:03,current,fixed,long,1min,22573.95,22555.81,22636.85,-1.0,10:06
+NIFTY,2026-10-28,10:03,current,trailing,long,1min,22573.95,22555.81,22636.85,-1.0,10:06
+NIFTY,2026-10-28,10:03,recent swing,fixed,long,1min,22573.95,22555.81,22667.25,-1.0,10:06
+NIFTY,2026-10-28,10:03,recent swing,trailing,long,1min,22573.95,22555.81,22667.25,-1.0,10:06
+NIFTY,2026-10-28,10:27,current,fixed,short,3min,22529.75,22546.19,22486.9,-1.0,10:40
+NIFTY,2026-10-28,10:27,current,trailing,short,3min,22529.75,22546.19,22486.9,-0.0,10:35
+NIFTY,2026-10-28,10:27,recent swing,fixed,short,3min,22529.75,22546.19,22486.9,-1.0,10:40
+NIFTY,2026-10-28,10:27,recent swing,trailing,short,3min,22529.75,22546.19,22486.9,-0.0,10:35
+NIFTY,2026-10-28,10:52,current,fixed,short,1min,22559.55,22566.5,22528.0,-1.0,10:56
+NIFTY,2026-10-28,10:52,current,trailing,short,1min,22559.55,22566.5,22528.0,-1.0,10:56
+NIFTY,2026-10-29,09:20,recent swing,fixed,short,1min,22717.05,22740.7,22636.85,-1.0,09:27
+NIFTY,2026-10-29,09:20,recent swing,trailing,short,1min,22717.05,22740.7,22636.85,-0.0,09:25
+NIFTY,2026-10-29,09:33,current,fixed,short,1min,22726.2,22738.71,22698.85,-1.0,09:34
+NIFTY,2026-10-29,09:33,current,trailing,short,1min,22726.2,22738.71,22698.85,-1.0,09:34
+NIFTY,2026-10-29,09:33,recent swing,fixed,short,1min,22726.2,22738.71,22676.15,-1.0,09:34
+NIFTY,2026-10-29,09:33,recent swing,trailing,short,1min,22726.2,22738.71,22676.15,-1.0,09:34
+NIFTY,2026-10-29,10:09,current,fixed,short,3min,22790.75,22804.49,22742.05,-1.0,10:18
+NIFTY,2026-10-29,10:09,current,trailing,short,3min,22790.75,22804.49,22742.05,-0.0,10:13
+NIFTY,2026-10-29,10:09,recent swing,fixed,short,3min,22790.75,22804.49,22742.05,-1.0,10:18
+NIFTY,2026-10-29,10:09,recent swing,trailing,short,3min,22790.75,22804.49,22742.05,-0.0,10:13
+NIFTY,2026-10-29,10:59,current,fixed,long,1min,22822.4,22815.78,22863.0,-1.0,11:10
+NIFTY,2026-10-29,10:59,current,trailing,long,1min,22822.4,22815.78,22863.0,0.0,11:03
+NIFTY,2026-10-29,10:59,recent swing,fixed,long,1min,22822.4,22815.78,22863.0,-1.0,11:10
+NIFTY,2026-10-29,10:59,recent swing,trailing,long,1min,22822.4,22815.78,22863.0,0.0,11:03
+NIFTY,2026-10-29,11:06,current,trailing,short,1min,22834.0,22841.74,22818.25,-0.0,11:15
+NIFTY,2026-10-29,11:28,current,fixed,short,1min,22842.8,22853.25,22818.25,-1.0,11:34
+NIFTY,2026-10-30,10:17,current,fixed,long,1min,22906.5,22898.94,22955.1,6.429,10:44
+NIFTY,2026-10-30,10:17,current,trailing,long,1min,22906.5,22898.94,22955.1,0.0,10:20
+NIFTY,2026-10-30,10:17,recent swing,fixed,long,1min,22906.5,22898.94,22955.1,6.429,10:44
+NIFTY,2026-10-30,10:17,recent swing,trailing,long,1min,22906.5,22898.94,22955.1,0.0,10:20
+NIFTY,2026-10-30,10:23,recent swing,trailing,short,1min,22931.4,22956.11,22880.15,-1.0,10:44
+NIFTY,2026-10-30,10:45,recent swing,fixed,short,1min,22955.7,22966.2,22919.85,-1.0,10:57
+NIFTY,2026-10-30,10:45,recent swing,trailing,short,1min,22955.7,22966.2,22919.85,-0.0,10:55
+NIFTY,2026-10-30,11:01,recent swing,fixed,short,3min,22964.5,22985.66,22919.85,-1.0,11:03
+NIFTY,2026-10-30,11:01,recent swing,trailing,short,3min,22964.5,22985.66,22919.85,-1.0,11:03
+NIFTY,2026-10-30,12:29,current,fixed,short,1min,23092.75,23101.76,23072.3,-1.0,12:45
+NIFTY,2026-10-30,12:29,current,trailing,short,1min,23092.75,23101.76,23072.3,-0.0,12:35
+NIFTY,2026-10-30,12:29,recent swing,fixed,short,1min,23092.75,23101.76,23072.3,-1.0,12:45
+NIFTY,2026-10-30,12:38,current,trailing,short,1min,23094.15,23104.45,23072.3,-1.0,12:46
+NIFTY,2026-10-30,13:06,current,fixed,long,1min,23085.3,23079.43,23103.7,-1.0,13:07
+NIFTY,2026-10-30,13:06,current,trailing,long,1min,23085.3,23079.43,23103.7,-1.0,13:07
+NIFTY,2026-10-30,13:38,current,fixed,long,1min,23048.35,23041.66,23072.3,-1.0,13:41
+NIFTY,2026-11-02,10:16,recent swing,fixed,short,1min,23313.7,23327.63,23118.1,-1.0,10:27
+NIFTY,2026-11-02,10:16,recent swing,trailing,short,1min,23313.7,23327.63,23118.1,-0.0,10:25
+NIFTY,2026-11-02,10:22,current,fixed,long,1min,23295.15,23282.62,23330.7,2.837,10:27
+NIFTY,2026-11-02,10:22,current,trailing,long,1min,23295.15,23282.62,23330.7,2.837,10:27
+NIFTY,2026-11-02,11:24,recent swing,fixed,short,1min,23331.15,23339.41,23290.6,-1.0,11:32
+NIFTY,2026-11-02,11:24,recent swing,trailing,short,1min,23331.15,23339.41,23290.6,-1.0,11:32
+NIFTY,2026-11-02,11:40,current,fixed,short,1min,23314.4,23320.3,23287.3,4.593,11:52
+NIFTY,2026-11-02,11:40,current,trailing,short,1min,23314.4,23320.3,23287.3,-0.0,12:01
+NIFTY,2026-11-02,11:40,recent swing,fixed,short,1min,23314.4,23320.3,23287.3,4.593,11:52
+NIFTY,2026-11-02,11:40,recent swing,trailing,short,1min,23314.4,23320.3,23287.3,-0.0,12:01
+NIFTY,2026-11-02,11:53,current,fixed,long,1min,23291.6,23278.0,23340.5,3.596,12:13
+NIFTY,2026-11-02,11:53,recent swing,fixed,long,1min,23291.6,23278.0,23344.05,3.857,12:17
+NIFTY,2026-11-02,12:03,recent swing,trailing,short,1min,23309.4,23325.54,23118.1,-1.0,12:12
+NIFTY,2026-11-02,12:10,current,trailing,short,3min,23322.55,23330.45,23287.3,-1.0,12:12
+NIFTY,2026-11-02,12:59,current,fixed,short,3min,23284.4,23300.95,23118.1,-1.0,14:37
+NIFTY,2026-11-02,12:59,current,trailing,short,3min,23284.4,23300.95,23118.1,2.572,13:45
+NIFTY,2026-11-04,09:39,current,fixed,long,1min,23906.65,23889.41,23946.35,-1.0,10:18
+NIFTY,2026-11-04,09:39,current,trailing,long,1min,23906.65,23889.41,23946.35,0.0,09:43
+NIFTY,2026-11-04,09:39,recent swing,fixed,long,1min,23906.65,23889.41,23946.35,-1.0,10:18
+NIFTY,2026-11-04,09:39,recent swing,trailing,long,1min,23906.65,23889.41,23946.35,0.0,09:43
+NIFTY,2026-11-04,09:44,current,trailing,short,1min,23924.7,23933.46,23810.85,-0.0,09:48
+NIFTY,2026-11-04,09:44,recent swing,trailing,short,1min,23924.7,23933.46,23810.85,-0.0,09:48
+NIFTY,2026-11-04,09:59,current,trailing,long,3min,23908.1,23894.52,23946.35,0.0,10:02
+NIFTY,2026-11-04,09:59,recent swing,trailing,long,3min,23908.1,23894.52,23946.35,0.0,10:02
+NIFTY,2026-11-04,10:07,current,trailing,short,1min,23929.95,23941.36,23897.6,2.835,10:17
+NIFTY,2026-11-04,10:07,recent swing,trailing,short,1min,23929.95,23941.36,23897.6,2.835,10:17
+NIFTY,2026-11-04,10:35,current,fixed,short,1min,23848.9,23867.05,23746.25,-1.0,10:51
+NIFTY,2026-11-04,10:35,recent swing,fixed,short,1min,23848.9,23867.05,23746.25,-1.0,10:51
+NIFTY,2026-11-04,11:22,current,fixed,short,3min,23838.55,23851.2,23812.65,2.047,11:32
+NIFTY,2026-11-04,11:22,recent swing,fixed,short,3min,23838.55,23851.2,23777.45,4.83,11:51
+NIFTY,2026-11-04,12:24,recent swing,fixed,short,3min,23771.2,23780.68,23746.25,-1.0,12:26
+NIFTY,2026-11-04,12:26,current,fixed,short,3min,23793.2,23800.41,23777.45,-1.0,12:27
+NIFTY,2026-11-05,09:37,current,fixed,short,1min,24342.4,24352.47,23960.6,-1.0,09:38
+NIFTY,2026-11-05,09:37,current,trailing,short,1min,24342.4,24352.47,23960.6,-1.0,09:38
+NIFTY,2026-11-05,09:37,recent swing,fixed,short,1min,24342.4,24352.47,23960.6,-1.0,09:38
+NIFTY,2026-11-05,09:37,recent swing,trailing,short,1min,24342.4,24352.47,23960.6,-1.0,09:38
+NIFTY,2026-11-05,10:04,current,fixed,long,1min,24390.25,24378.5,24442.2,-1.0,10:07
+NIFTY,2026-11-05,10:04,current,trailing,long,1min,24390.25,24378.5,24442.2,0.0,10:07
+NIFTY,2026-11-05,10:08,current,fixed,long,1min,24378.5,24358.22,24442.2,-1.0,10:44
+NIFTY,2026-11-05,10:08,current,trailing,long,1min,24378.5,24358.22,24442.2,0.0,10:34
+NIFTY,2026-11-05,10:08,recent swing,fixed,long,1min,24378.5,24358.22,24442.2,-1.0,10:44
+NIFTY,2026-11-05,10:08,recent swing,trailing,long,1min,24378.5,24358.22,24442.2,0.0,10:34
+NIFTY,2026-11-05,10:51,recent swing,fixed,short,3min,24363.5,24379.76,24305.35,-1.0,11:08
+NIFTY,2026-11-05,10:51,recent swing,trailing,short,3min,24363.5,24379.76,24305.35,-1.0,11:08
+NIFTY,2026-11-05,11:10,current,fixed,long,1min,24369.3,24359.54,24391.95,2.321,11:28
+NIFTY,2026-11-05,11:10,current,trailing,long,1min,24369.3,24359.54,24391.95,3.576,11:31
+NIFTY,2026-11-05,11:10,recent swing,fixed,long,1min,24369.3,24359.54,24391.95,2.321,11:28
+NIFTY,2026-11-05,11:10,recent swing,trailing,long,1min,24369.3,24359.54,24391.95,3.576,11:31
+NIFTY,2026-11-06,09:21,current,fixed,short,1min,24522.25,24551.33,24344.9,-1.0,09:36
+NIFTY,2026-11-06,09:21,current,trailing,short,1min,24522.25,24551.33,24344.9,-0.0,09:29
+NIFTY,2026-11-06,09:21,recent swing,fixed,short,1min,24522.25,24551.33,24344.9,-1.0,09:36
+NIFTY,2026-11-06,09:21,recent swing,trailing,short,1min,24522.25,24551.33,24344.9,-0.0,09:29
+NIFTY,2026-11-06,10:48,current,fixed,short,3min,24633.35,24647.22,24603.4,2.159,10:54
+NIFTY,2026-11-06,10:48,current,trailing,short,3min,24633.35,24647.22,24603.4,0.864,11:05
+NIFTY,2026-11-06,10:48,recent swing,fixed,short,3min,24633.35,24647.22,24603.4,2.159,10:54
+NIFTY,2026-11-06,10:48,recent swing,trailing,short,3min,24633.35,24647.22,24603.4,0.864,11:05
+NIFTY,2026-11-06,11:23,current,fixed,long,1min,24591.95,24581.74,24634.0,-1.0,12:05
+NIFTY,2026-11-06,11:23,current,trailing,long,1min,24591.95,24581.74,24634.0,0.0,11:32
+NIFTY,2026-11-06,11:23,recent swing,fixed,long,1min,24591.95,24581.74,24634.0,-1.0,12:05
+NIFTY,2026-11-06,11:23,recent swing,trailing,long,1min,24591.95,24581.74,24634.0,0.0,11:32
+NIFTY,2026-11-06,11:34,recent swing,trailing,short,1min,24613.5,24626.37,24587.1,-1.0,11:38
+NIFTY,2026-11-06,11:53,current,trailing,long,3min,24584.15,24576.76,24623.5,0.0,12:04
+NIFTY,2026-11-06,12:13,current,fixed,short,1min,24629.9,24645.24,24590.2,-1.0,12:14
+NIFTY,2026-11-06,12:13,recent swing,fixed,short,1min,24629.9,24645.24,24590.2,-1.0,12:14
+NIFTY,2026-11-11,09:54,current,fixed,long,1min,25379.65,25371.39,25424.35,-1.0,09:55
+NIFTY,2026-11-11,09:54,current,trailing,long,1min,25379.65,25371.39,25424.35,-1.0,09:55
+NIFTY,2026-11-11,09:56,current,fixed,long,3min,25355.4,25342.07,25424.35,-1.0,10:10
+NIFTY,2026-11-11,09:56,current,trailing,long,3min,25355.4,25342.07,25424.35,0.0,10:03
+NIFTY,2026-11-11,10:04,current,trailing,long,3min,25360.15,25345.91,25399.1,-1.0,10:09
+NIFTY,2026-11-11,10:04,recent swing,fixed,long,3min,25360.15,25345.91,25399.1,-1.0,10:09
+NIFTY,2026-11-11,10:04,recent swing,trailing,long,3min,25360.15,25345.91,25399.1,-1.0,10:09
+NIFTY,2026-11-11,10:23,current,fixed,long,1min,25349.2,25333.0,25399.1,-1.0,10:28
+NIFTY,2026-11-11,10:23,current,trailing,long,1min,25349.2,25333.0,25399.1,-1.0,10:28
+NIFTY,2026-11-11,10:23,recent swing,fixed,long,1min,25349.2,25333.0,25399.1,-1.0,10:28
+NIFTY,2026-11-11,10:23,recent swing,trailing,long,1min,25349.2,25333.0,25399.1,-1.0,10:28
+NIFTY,2026-11-11,10:53,recent swing,fixed,long,1min,25365.1,25358.12,25399.1,-1.0,12:12
+NIFTY,2026-11-11,10:53,recent swing,trailing,long,1min,25365.1,25358.12,25399.1,0.0,10:56
+NIFTY,2026-11-11,11:29,recent swing,trailing,long,1min,25366.55,25358.86,25386.5,2.731,11:34
+NIFTY,2026-11-11,12:43,current,fixed,short,1min,25291.4,25305.19,25084.05,-1.0,12:50
+NIFTY,2026-11-11,12:43,recent swing,fixed,short,1min,25291.4,25305.19,25084.05,-1.0,12:50
+NIFTY,2026-11-12,09:18,recent swing,fixed,short,1min,25256.5,25283.62,25060.0,-1.0,09:19
+NIFTY,2026-11-12,09:18,recent swing,trailing,short,1min,25256.5,25283.62,25060.0,-1.0,09:19
+NIFTY,2026-11-12,09:21,current,fixed,short,3min,25281.45,25326.79,25162.7,-1.0,09:27
+NIFTY,2026-11-12,09:21,current,trailing,short,3min,25281.45,25326.79,25162.7,-1.0,09:27
+NIFTY,2026-11-12,09:21,recent swing,fixed,short,3min,25281.45,25326.79,25060.0,-1.0,09:27
+NIFTY,2026-11-12,09:21,recent swing,trailing,short,3min,25281.45,25326.79,25060.0,-1.0,09:27
+NIFTY,2026-11-12,09:40,current,fixed,long,1min,25348.3,25328.78,25397.8,-1.0,09:48
+NIFTY,2026-11-12,09:40,current,trailing,long,1min,25348.3,25328.78,25397.8,-1.0,09:48
+NIFTY,2026-11-12,09:40,recent swing,fixed,long,1min,25348.3,25328.78,25397.8,-1.0,09:48
+NIFTY,2026-11-12,09:40,recent swing,trailing,long,1min,25348.3,25328.78,25397.8,-1.0,09:48
+NIFTY,2026-11-12,10:01,current,fixed,short,1min,25378.2,25390.07,25342.0,3.05,10:11
+NIFTY,2026-11-12,10:01,current,trailing,short,1min,25378.2,25390.07,25342.0,3.05,10:11
+NIFTY,2026-11-12,10:01,recent swing,fixed,short,1min,25378.2,25390.07,25342.0,3.05,10:11
+NIFTY,2026-11-12,10:01,recent swing,trailing,short,1min,25378.2,25390.07,25342.0,3.05,10:11
+NIFTY,2026-11-12,10:38,current,fixed,short,1min,25348.4,25358.38,25322.4,-1.0,10:42
+NIFTY,2026-11-12,10:38,current,trailing,short,1min,25348.4,25358.38,25322.4,-1.0,10:42
+NIFTY,2026-11-13,09:17,current,fixed,long,1min,25118.25,25108.57,25265.5,-1.0,09:18
+NIFTY,2026-11-13,09:17,current,trailing,long,1min,25118.25,25108.57,25265.5,-1.0,09:18
+NIFTY,2026-11-13,09:17,recent swing,fixed,long,1min,25118.25,25108.57,25384.8,-1.0,09:18
+NIFTY,2026-11-13,09:17,recent swing,trailing,long,1min,25118.25,25108.57,25384.8,-1.0,09:18
+NIFTY,2026-11-13,09:20,current,fixed,long,3min,25122.2,25109.14,25265.5,-1.0,09:21
+NIFTY,2026-11-13,09:20,current,trailing,long,3min,25122.2,25109.14,25265.5,-1.0,09:21
+NIFTY,2026-11-13,09:20,recent swing,fixed,long,3min,25122.2,25109.14,25384.8,-1.0,09:21
+NIFTY,2026-11-13,09:20,recent swing,trailing,long,3min,25122.2,25109.14,25384.8,-1.0,09:21
+NIFTY,2026-11-13,09:25,recent swing,fixed,short,1min,25114.65,25136.08,25024.55,-1.0,09:31
+NIFTY,2026-11-13,09:25,recent swing,trailing,short,1min,25114.65,25136.08,25024.55,-1.0,09:31
+NIFTY,2026-11-13,11:10,recent swing,fixed,short,3min,25188.35,25197.03,25142.95,5.23,11:56
+NIFTY,2026-11-13,11:10,recent swing,trailing,short,3min,25188.35,25197.03,25142.95,0.224,11:25
+NIFTY,2026-11-13,11:20,current,fixed,short,1min,25174.65,25187.15,25142.95,-1.0,11:25
+NIFTY,2026-11-13,11:20,current,trailing,short,1min,25174.65,25187.15,25142.95,-1.0,11:25
+NIFTY,2026-11-13,12:05,current,fixed,long,1min,25133.85,25127.91,25162.25,-1.0,12:08
+NIFTY,2026-11-13,12:05,current,trailing,long,1min,25133.85,25127.91,25162.25,-1.0,12:08
+NIFTY,2026-11-16,09:17,current,fixed,short,3min,25263.5,25317.91,25106.35,-1.0,09:47
+NIFTY,2026-11-16,09:17,current,trailing,short,3min,25263.5,25317.91,25106.35,-0.0,09:33
+NIFTY,2026-11-16,09:17,recent swing,fixed,short,3min,25263.5,25317.91,25099.85,-1.0,09:47
+NIFTY,2026-11-16,09:17,recent swing,trailing,short,3min,25263.5,25317.91,25099.85,-0.0,09:33
+NIFTY,2026-11-16,09:41,current,trailing,short,3min,25289.55,25309.32,25233.55,-1.0,09:46
+NIFTY,2026-11-16,09:41,recent swing,trailing,short,3min,25289.55,25309.32,25177.6,-1.0,09:46
+NIFTY,2026-11-16,09:48,current,fixed,short,1min,25309.9,25326.27,25246.35,-1.0,09:51
+NIFTY,2026-11-16,09:48,current,trailing,short,1min,25309.9,25326.27,25246.35,-1.0,09:51
+NIFTY,2026-11-16,09:48,recent swing,fixed,short,1min,25309.9,25326.27,25246.35,-1.0,09:51
+NIFTY,2026-11-16,09:48,recent swing,trailing,short,1min,25309.9,25326.27,25246.35,-1.0,09:51
+NIFTY,2026-11-16,09:52,current,fixed,short,1min,25322.15,25339.99,25246.35,4.249,10:32
+NIFTY,2026-11-16,09:52,current,trailing,short,1min,25322.15,25339.99,25246.35,5.284,11:00
+NIFTY,2026-11-16,09:52,recent swing,fixed,short,1min,25322.15,25339.99,25246.35,4.249,10:32
+NIFTY,2026-11-16,09:52,recent swing,trailing,short,1min,25322.15,25339.99,25246.35,5.284,11:00
+NIFTY,2026-11-16,11:38,recent swing,fixed,long,1min,25225.1,25216.82,25249.25,-1.0,11:47
+NIFTY,2026-11-16,12:05,current,fixed,long,1min,25252.6,25237.66,25299.35,3.129,12:13
+NIFTY,2026-11-18,09:21,current,fixed,short,1min,25345.2,25372.63,25267.3,-1.0,09:23
+NIFTY,2026-11-18,09:21,current,trailing,short,1min,25345.2,25372.63,25267.3,-1.0,09:23
+NIFTY,2026-11-18,09:21,recent swing,fixed,short,1min,25345.2,25372.63,25267.3,-1.0,09:23
+NIFTY,2026-11-18,09:21,recent swing,trailing,short,1min,25345.2,25372.63,25267.3,-1.0,09:23
+NIFTY,2026-11-18,09:24,current,fixed,short,1min,25357.3,25384.09,25301.45,2.085,09:28
+NIFTY,2026-11-18,09:24,current,trailing,short,1min,25357.3,25384.09,25301.45,2.085,09:28
+NIFTY,2026-11-18,09:24,recent swing,fixed,short,1min,25357.3,25384.09,25301.45,2.085,09:28
+NIFTY,2026-11-18,09:24,recent swing,trailing,short,1min,25357.3,25384.09,25301.45,2.085,09:28
+NIFTY,2026-11-18,09:44,current,fixed,long,3min,25244.7,25220.12,25337.6,-1.0,09:46
+NIFTY,2026-11-18,09:44,current,trailing,long,3min,25244.7,25220.12,25337.6,-1.0,09:46
+NIFTY,2026-11-18,09:44,recent swing,fixed,long,3min,25244.7,25220.12,25337.6,-1.0,09:46
+NIFTY,2026-11-18,09:44,recent swing,trailing,long,3min,25244.7,25220.12,25337.6,-1.0,09:46
+NIFTY,2026-11-18,09:47,current,fixed,long,1min,25228.75,25196.65,25337.6,-1.0,12:33
+NIFTY,2026-11-18,09:47,current,trailing,long,1min,25228.75,25196.65,25337.6,1.502,10:16
+NIFTY,2026-11-18,09:47,recent swing,fixed,long,1min,25228.75,25196.65,25337.6,-1.0,12:33
+NIFTY,2026-11-18,09:47,recent swing,trailing,long,1min,25228.75,25196.65,25337.6,1.502,10:16
+NIFTY,2026-11-19,09:18,recent swing,fixed,short,1min,25230.85,25240.75,25143.7,-1.0,09:19
+NIFTY,2026-11-19,09:18,recent swing,trailing,short,1min,25230.85,25240.75,25143.7,-1.0,09:19
+NIFTY,2026-11-19,09:43,recent swing,fixed,short,1min,25223.65,25247.53,25098.9,-1.0,09:47
+NIFTY,2026-11-19,09:43,recent swing,trailing,short,1min,25223.65,25247.53,25098.9,-1.0,09:47
+NIFTY,2026-11-19,09:49,recent swing,fixed,short,1min,25239.0,25257.59,25098.9,-1.0,09:51
+NIFTY,2026-11-19,09:49,recent swing,trailing,short,1min,25239.0,25257.59,25098.9,-1.0,09:51
+NIFTY,2026-11-19,09:53,recent swing,fixed,short,1min,25250.75,25290.26,25098.9,-1.0,10:01
+NIFTY,2026-11-19,09:53,recent swing,trailing,short,1min,25250.75,25290.26,25098.9,-1.0,10:01
+NIFTY,2026-11-19,10:03,current,fixed,short,3min,25284.7,25311.36,25227.95,-1.0,10:54
+NIFTY,2026-11-19,10:03,current,trailing,short,3min,25284.7,25311.36,25227.95,0.153,10:39
+NIFTY,2026-11-19,10:57,current,fixed,long,1min,25309.2,25298.51,25347.15,-1.0,10:58
+NIFTY,2026-11-19,10:57,current,trailing,long,1min,25309.2,25298.51,25347.15,-1.0,10:58
+NIFTY,2026-11-19,11:00,current,fixed,long,1min,25292.9,25279.7,25347.15,4.11,11:48
+NIFTY,2026-11-19,11:00,current,trailing,long,1min,25292.9,25279.7,25347.15,3.208,12:10
+NIFTY,2026-11-19,11:56,current,fixed,short,1min,25355.25,25368.0,25325.75,-1.0,12:00
+NIFTY,2026-11-19,12:15,current,trailing,short,1min,25356.1,25368.42,25325.75,-1.0,12:18
+NIFTY,2026-11-20,09:29,recent swing,fixed,short,1min,25453.95,25477.01,25402.35,-1.0,09:36
+NIFTY,2026-11-20,09:29,recent swing,trailing,short,1min,25453.95,25477.01,25402.35,-0.0,09:33
+NIFTY,2026-11-20,10:12,recent swing,fixed,short,1min,25522.25,25534.32,25480.2,3.484,10:22
+NIFTY,2026-11-20,10:12,recent swing,trailing,short,1min,25522.25,25534.32,25480.2,0.046,10:25
+NIFTY,2026-11-20,11:05,recent swing,fixed,long,3min,25530.65,25521.08,25572.35,-1.0,11:08
+NIFTY,2026-11-20,11:05,recent swing,trailing,long,3min,25530.65,25521.08,25572.35,-1.0,11:08
+NIFTY,2026-11-20,11:08,current,fixed,long,1min,25518.85,25511.86,25541.75,3.276,11:16
+NIFTY,2026-11-20,11:08,current,trailing,long,1min,25518.85,25511.86,25541.75,3.276,11:16
+NIFTY,2026-11-20,11:09,recent swing,fixed,long,1min,25522.5,25511.98,25572.35,4.739,11:45
+NIFTY,2026-11-20,11:09,recent swing,trailing,long,1min,25522.5,25511.98,25572.35,0.0,11:11
+NIFTY,2026-11-20,11:20,current,fixed,short,1min,25536.85,25545.31,25517.85,-1.0,11:22
+NIFTY,2026-11-20,11:20,current,trailing,short,1min,25536.85,25545.31,25517.85,-1.0,11:22
+NIFTY,2026-11-20,11:47,current,fixed,long,3min,25557.1,25549.7,25572.35,2.061,11:53
+NIFTY,2026-11-20,11:47,current,trailing,long,3min,25557.1,25549.7,25572.35,0.0,11:51
+NIFTY,2026-11-20,13:00,current,fixed,long,3min,25705.7,25694.73,25739.2,3.054,13:07
+NIFTY,2026-11-20,13:00,current,trailing,long,3min,25705.7,25694.73,25739.2,1.055,13:13
+NIFTY,2026-11-25,09:32,current,fixed,short,3min,25781.9,25798.15,25691.3,-1.0,10:20
+NIFTY,2026-11-25,09:32,current,trailing,short,3min,25781.9,25798.15,25691.3,-0.0,09:52
+NIFTY,2026-11-25,09:32,recent swing,fixed,short,3min,25781.9,25798.15,25691.3,-1.0,10:20
+NIFTY,2026-11-25,09:32,recent swing,trailing,short,3min,25781.9,25798.15,25691.3,-0.0,09:52
+NIFTY,2026-11-25,09:56,current,trailing,short,3min,25782.15,25799.53,25722.2,0.823,10:15
+NIFTY,2026-11-25,09:56,recent swing,trailing,short,3min,25782.15,25799.53,25695.55,0.823,10:15
+NIFTY,2026-11-25,10:23,recent swing,fixed,long,1min,25774.1,25764.36,25992.6,-1.0,12:49
+NIFTY,2026-11-25,10:23,recent swing,trailing,long,1min,25774.1,25764.36,25992.6,13.718,11:28
+NIFTY,2026-11-25,10:39,current,fixed,long,1min,25824.65,25804.99,25992.6,-1.0,12:35
+NIFTY,2026-11-25,10:39,current,trailing,long,1min,25824.65,25804.99,25992.6,0.0,10:44
+NIFTY,2026-11-25,11:24,current,trailing,long,1min,25923.95,25907.9,25992.6,-1.0,11:28
+NIFTY,2026-11-25,11:37,recent swing,trailing,short,1min,25913.4,25921.63,25850.05,-1.0,11:38
+NIFTY,2026-11-25,12:42,current,fixed,long,1min,25787.85,25758.54,25850.05,-1.0,12:49
+NIFTY,2026-11-25,12:55,current,fixed,long,3min,25746.6,25723.09,25794.3,-1.0,12:58
+NIFTY,2026-11-25,12:55,recent swing,fixed,long,3min,25746.6,25723.09,25794.3,-1.0,12:58
+NIFTY,2026-11-25,13:31,recent swing,fixed,short,3min,25727.4,25739.56,25634.15,-1.0,13:32
+NIFTY,2026-11-26,09:25,recent swing,fixed,long,1min,25776.55,25755.04,25880.0,-1.0,09:43
+NIFTY,2026-11-26,09:25,recent swing,trailing,long,1min,25776.55,25755.04,25880.0,0.0,09:42
+NIFTY,2026-11-26,09:44,recent swing,fixed,long,1min,25746.9,25722.25,25860.25,4.598,10:04
+NIFTY,2026-11-26,09:44,recent swing,trailing,long,1min,25746.9,25722.25,25860.25,2.994,10:15
+NIFTY,2026-11-26,09:54,current,fixed,short,1min,25829.8,25850.98,25782.35,-1.0,10:01
+NIFTY,2026-11-26,09:54,current,trailing,short,1min,25829.8,25850.98,25782.35,-1.0,10:01
+NIFTY,2026-11-26,10:14,current,fixed,short,1min,25839.3,25848.34,25819.25,2.218,10:15
+NIFTY,2026-11-26,10:14,current,trailing,short,1min,25839.3,25848.34,25819.25,2.218,10:15
+NIFTY,2026-11-26,10:14,recent swing,fixed,short,1min,25839.3,25848.34,25819.25,2.218,10:15
+NIFTY,2026-11-26,10:25,current,fixed,short,3min,25873.55,25888.24,25819.25,-1.0,10:29
+NIFTY,2026-11-26,10:25,current,trailing,short,3min,25873.55,25888.24,25819.25,-1.0,10:29
+NIFTY,2026-11-26,10:25,recent swing,fixed,short,3min,25873.55,25888.24,25819.25,-1.0,10:29
+NIFTY,2026-11-26,10:25,recent swing,trailing,short,3min,25873.55,25888.24,25819.25,-1.0,10:29
+NIFTY,2026-11-26,10:34,current,fixed,short,1min,25917.4,25930.51,25861.95,-1.0,10:44
+NIFTY,2026-11-26,10:34,current,trailing,short,1min,25917.4,25930.51,25861.95,-0.0,10:40
+NIFTY,2026-11-26,10:34,recent swing,trailing,short,1min,25917.4,25930.51,25861.95,-0.0,10:40
+NIFTY,2026-11-27,09:19,current,fixed,long,3min,25873.6,25848.12,25936.4,-1.0,09:24
+NIFTY,2026-11-27,09:19,current,trailing,long,3min,25873.6,25848.12,25936.4,-1.0,09:24
+NIFTY,2026-11-27,09:19,recent swing,fixed,long,3min,25873.6,25848.12,25936.4,-1.0,09:24
+NIFTY,2026-11-27,09:19,recent swing,trailing,long,3min,25873.6,25848.12,25936.4,-1.0,09:24
+NIFTY,2026-11-27,09:26,current,fixed,long,3min,25813.6,25799.38,25909.15,-1.0,10:31
+NIFTY,2026-11-27,09:26,current,trailing,long,3min,25813.6,25799.38,25909.15,0.0,09:28
+NIFTY,2026-11-27,09:26,recent swing,fixed,long,3min,25813.6,25799.38,25909.15,-1.0,10:31
+NIFTY,2026-11-27,09:26,recent swing,trailing,long,3min,25813.6,25799.38,25909.15,0.0,09:28
+NIFTY,2026-11-27,09:36,recent swing,trailing,short,1min,25848.15,25874.49,25782.35,-1.0,09:39
+NIFTY,2026-11-27,10:13,recent swing,trailing,long,1min,25848.9,25836.34,25887.1,-1.0,10:18
+NIFTY,2026-11-27,10:27,current,trailing,long,3min,25815.7,25796.92,25859.25,-1.0,10:31
+NIFTY,2026-11-27,10:55,current,fixed,long,1min,25753.95,25744.55,25803.6,-1.0,10:56
+NIFTY,2026-11-27,10:55,current,trailing,long,1min,25753.95,25744.55,25803.6,-1.0,10:56
+NIFTY,2026-11-27,10:55,recent swing,fixed,long,1min,25753.95,25744.55,25803.6,-1.0,10:56
+NIFTY,2026-11-27,11:05,current,fixed,long,3min,25726.2,25712.17,25754.95,2.049,11:14
+NIFTY,2026-11-27,11:05,recent swing,fixed,long,3min,25726.2,25712.17,25754.95,2.049,11:14
+NIFTY,2026-11-30,09:17,current,fixed,short,3min,25812.75,25823.69,25667.3,-1.0,09:18
+NIFTY,2026-11-30,09:17,current,trailing,short,3min,25812.75,25823.69,25667.3,-1.0,09:18
+NIFTY,2026-11-30,09:17,recent swing,fixed,short,3min,25812.75,25823.69,25383.95,-1.0,09:18
+NIFTY,2026-11-30,09:17,recent swing,trailing,short,3min,25812.75,25823.69,25383.95,-1.0,09:18
+NIFTY,2026-11-30,09:22,current,fixed,short,3min,25821.9,25845.51,25771.2,-1.0,09:34
+NIFTY,2026-11-30,09:22,current,trailing,short,3min,25821.9,25845.51,25771.2,-1.0,09:34
+NIFTY,2026-11-30,09:22,recent swing,fixed,short,3min,25821.9,25845.51,25771.2,-1.0,09:34
+NIFTY,2026-11-30,09:22,recent swing,trailing,short,3min,25821.9,25845.51,25771.2,-1.0,09:34
+NIFTY,2026-11-30,09:39,current,fixed,short,1min,25861.6,25868.1,25771.2,13.908,10:06
+NIFTY,2026-11-30,09:39,current,trailing,short,1min,25861.6,25868.1,25771.2,-0.0,09:42
+NIFTY,2026-11-30,09:39,recent swing,fixed,short,1min,25861.6,25868.1,25771.2,13.908,10:06
+NIFTY,2026-11-30,09:39,recent swing,trailing,short,1min,25861.6,25868.1,25771.2,-0.0,09:42
+NIFTY,2026-11-30,09:47,current,trailing,long,3min,25834.0,25827.21,25887.05,0.0,09:49
+NIFTY,2026-11-30,09:47,recent swing,trailing,long,3min,25834.0,25827.21,25887.05,0.0,09:49
+NIFTY,2026-11-30,10:18,current,fixed,short,1min,25798.45,25817.99,25751.05,-1.0,10:22
+NIFTY,2026-11-30,10:18,recent swing,fixed,short,1min,25798.45,25817.99,25751.05,-1.0,10:22
+NIFTY,2026-12-02,09:37,current,fixed,short,1min,25674.2,25691.84,25628.6,2.585,10:01
+NIFTY,2026-12-02,09:37,current,trailing,short,1min,25674.2,25691.84,25628.6,6.139,10:47
+NIFTY,2026-12-02,09:37,recent swing,fixed,short,1min,25674.2,25691.84,25628.6,2.585,10:01
+NIFTY,2026-12-02,09:37,recent swing,trailing,short,1min,25674.2,25691.84,25628.6,6.139,10:47
+NIFTY,2026-12-02,10:19,current,fixed,short,1min,25628.7,25638.85,25565.9,6.187,10:47
+NIFTY,2026-12-02,10:19,recent swing,fixed,short,1min,25628.7,25638.85,25565.9,6.187,10:47
+NIFTY,2026-12-02,11:05,recent swing,fixed,short,3min,25597.4,25607.47,25546.9,-1.0,11:25
+NIFTY,2026-12-02,11:05,recent swing,trailing,short,3min,25597.4,25607.47,25546.9,-0.0,11:18
+NIFTY,2026-12-02,11:13,current,fixed,short,3min,25593.95,25607.26,25546.9,-1.0,11:25
+NIFTY,2026-12-02,11:13,current,trailing,short,3min,25593.95,25607.26,25546.9,-1.0,11:25
+NIFTY,2026-12-02,11:21,recent swing,trailing,short,3min,25597.2,25608.24,25546.9,-1.0,11:26
+NIFTY,2026-12-02,11:38,recent swing,fixed,long,1min,25601.65,25594.97,25623.55,-1.0,11:40
+NIFTY,2026-12-02,11:38,recent swing,trailing,long,1min,25601.65,25594.97,25623.55,-1.0,11:40
+NIFTY,2026-12-02,12:31,current,fixed,long,1min,25560.15,25552.76,25579.95,2.679,12:35
+NIFTY,2026-12-02,12:31,current,trailing,long,1min,25560.15,25552.76,25579.95,5.812,12:39
+NIFTY,2026-12-02,12:47,current,trailing,short,1min,25626.85,25633.84,25603.1,-0.0,12:52
+NIFTY,2026-12-03,10:44,current,fixed,long,3min,25572.1,25560.54,25605.95,2.928,11:01
+NIFTY,2026-12-03,10:44,current,trailing,long,3min,25572.1,25560.54,25605.95,0.0,10:46
+NIFTY,2026-12-03,10:44,recent swing,fixed,long,3min,25572.1,25560.54,25605.95,2.928,11:01
+NIFTY,2026-12-03,10:44,recent swing,trailing,long,3min,25572.1,25560.54,25605.95,0.0,10:46
+NIFTY,2026-12-03,11:01,current,trailing,short,1min,25612.1,25619.53,25586.45,-1.0,11:02
+NIFTY,2026-12-03,11:01,recent swing,trailing,short,1min,25612.1,25619.53,25563.5,-1.0,11:02
+NIFTY,2026-12-03,11:03,current,fixed,short,3min,25632.85,25644.08,25586.45,-1.0,11:09
+NIFTY,2026-12-03,11:03,current,trailing,short,3min,25632.85,25644.08,25586.45,-0.0,11:07
+NIFTY,2026-12-03,11:03,recent swing,fixed,short,3min,25632.85,25644.08,25563.5,-1.0,11:09
+NIFTY,2026-12-03,11:03,recent swing,trailing,short,3min,25632.85,25644.08,25563.5,-0.0,11:07
+NIFTY,2026-12-03,11:09,current,trailing,short,1min,25636.05,25651.66,25586.45,-0.0,11:15
+NIFTY,2026-12-03,11:09,recent swing,trailing,short,1min,25636.05,25651.66,25563.5,-0.0,11:15
+NIFTY,2026-12-03,11:15,current,fixed,short,1min,25639.85,25652.43,25605.95,-1.0,11:25
+NIFTY,2026-12-03,11:15,recent swing,fixed,short,1min,25639.85,25652.43,25605.95,-1.0,11:25
+NIFTY,2026-12-03,11:39,recent swing,fixed,long,3min,25584.75,25572.67,25661.3,-1.0,11:50
+NIFTY,2026-12-03,11:41,current,fixed,long,3min,25586.2,25576.11,25645.85,-1.0,11:50
+NIFTY,2026-12-04,09:28,current,fixed,short,1min,25675.95,25695.75,25600.75,3.798,09:39
+NIFTY,2026-12-04,09:28,current,trailing,short,1min,25675.95,25695.75,25600.75,2.595,09:46
+NIFTY,2026-12-04,09:28,recent swing,fixed,short,1min,25675.95,25695.75,25564.15,5.646,10:04
+NIFTY,2026-12-04,09:28,recent swing,trailing,short,1min,25675.95,25695.75,25564.15,2.595,09:46
+NIFTY,2026-12-04,10:05,current,fixed,long,3min,25505.3,25488.91,25629.05,-1.0,10:06
+NIFTY,2026-12-04,10:05,current,trailing,long,3min,25505.3,25488.91,25629.05,-1.0,10:06
+NIFTY,2026-12-04,10:05,recent swing,fixed,long,3min,25505.3,25488.91,25680.5,-1.0,10:06
+NIFTY,2026-12-04,10:05,recent swing,trailing,long,3min,25505.3,25488.91,25680.5,-1.0,10:06
+NIFTY,2026-12-04,10:27,recent swing,fixed,long,1min,25660.75,25628.55,25820.0,1.517,15:00
+NIFTY,2026-12-04,10:27,recent swing,trailing,long,1min,25660.75,25628.55,25820.0,3.01,11:02
+NIFTY,2026-12-04,10:29,current,fixed,long,1min,25687.15,25628.46,25820.0,0.383,15:00
+NIFTY,2026-12-04,10:29,current,trailing,long,1min,25687.15,25628.46,25820.0,1.202,11:02
+NIFTY,2026-12-04,11:06,current,trailing,short,1min,25743.6,25766.69,25657.35,-1.0,11:08
+NIFTY,2026-12-04,11:35,recent swing,trailing,long,1min,25781.95,25773.91,25800.5,-1.0,11:37
+NIFTY,2026-12-07,09:20,current,fixed,short,3min,25772.1,25787.76,25721.0,-1.0,09:22
+NIFTY,2026-12-07,09:20,current,trailing,short,3min,25772.1,25787.76,25721.0,-1.0,09:22
+NIFTY,2026-12-07,09:20,recent swing,fixed,short,3min,25772.1,25787.76,25674.5,-1.0,09:22
+NIFTY,2026-12-07,09:20,recent swing,trailing,short,3min,25772.1,25787.76,25674.5,-1.0,09:22
+NIFTY,2026-12-07,09:41,current,fixed,short,1min,25779.0,25799.76,25721.05,2.791,10:14
+NIFTY,2026-12-07,09:41,current,trailing,short,1min,25779.0,25799.76,25721.05,3.858,10:17
+NIFTY,2026-12-07,09:41,recent swing,fixed,short,1min,25779.0,25799.76,25721.0,2.794,10:14
+NIFTY,2026-12-07,09:41,recent swing,trailing,short,1min,25779.0,25799.76,25721.0,3.858,10:17
+NIFTY,2026-12-07,10:20,current,fixed,short,3min,25718.85,25731.57,25688.4,-1.0,10:21
+NIFTY,2026-12-07,10:20,current,trailing,short,3min,25718.85,25731.57,25688.4,-1.0,10:21
+NIFTY,2026-12-07,10:20,recent swing,fixed,short,3min,25718.85,25731.57,25688.4,-1.0,10:21
+NIFTY,2026-12-07,10:20,recent swing,trailing,short,3min,25718.85,25731.57,25688.4,-1.0,10:21
+NIFTY,2026-12-07,10:36,recent swing,fixed,short,1min,25759.85,25765.61,25721.05,6.736,10:47
+NIFTY,2026-12-07,10:36,recent swing,trailing,short,1min,25759.85,25765.61,25721.05,2.84,11:01
+NIFTY,2026-12-07,11:35,current,fixed,short,3min,25760.6,25766.2,25734.05,4.741,11:53
+NIFTY,2026-12-07,11:35,current,trailing,short,3min,25760.6,25766.2,25734.05,-0.0,11:45
+NIFTY,2026-12-09,09:37,current,fixed,short,1min,25991.05,26000.92,25946.55,-1.0,09:39
+NIFTY,2026-12-09,09:37,current,trailing,short,1min,25991.05,26000.92,25946.55,-1.0,09:39
+NIFTY,2026-12-09,09:37,recent swing,fixed,short,1min,25991.05,26000.92,25946.55,-1.0,09:39
+NIFTY,2026-12-09,09:37,recent swing,trailing,short,1min,25991.05,26000.92,25946.55,-1.0,09:39
+NIFTY,2026-12-09,09:49,current,fixed,short,1min,26035.1,26047.1,26006.45,2.387,09:56
+NIFTY,2026-12-09,09:49,current,trailing,short,1min,26035.1,26047.1,26006.45,2.617,09:56
+NIFTY,2026-12-09,09:49,recent swing,fixed,short,1min,26035.1,26047.1,26006.45,2.387,09:56
+NIFTY,2026-12-09,09:49,recent swing,trailing,short,1min,26035.1,26047.1,26006.45,2.617,09:56
+NIFTY,2026-12-09,10:01,recent swing,fixed,long,3min,25993.55,25973.56,26076.95,-1.0,10:05
+NIFTY,2026-12-09,10:01,recent swing,trailing,long,3min,25993.55,25973.56,26076.95,-1.0,10:05
+NIFTY,2026-12-09,10:34,current,fixed,long,1min,25919.4,25912.65,25935.35,2.363,10:36
+NIFTY,2026-12-09,10:34,current,trailing,long,1min,25919.4,25912.65,25935.35,2.363,10:36
+NIFTY,2026-12-09,10:34,recent swing,fixed,long,1min,25919.4,25912.65,25935.35,2.363,10:36
+NIFTY,2026-12-09,10:34,recent swing,trailing,long,1min,25919.4,25912.65,25935.35,2.363,10:36
+NIFTY,2026-12-09,11:23,current,fixed,short,1min,25941.05,25947.34,25916.9,3.839,11:28
+NIFTY,2026-12-09,11:23,current,trailing,short,1min,25941.05,25947.34,25916.9,4.626,11:28
+NIFTY,2026-12-10,09:18,recent swing,fixed,short,3min,25955.9,26007.35,25756.85,-1.0,09:31
+NIFTY,2026-12-10,09:18,recent swing,trailing,short,3min,25955.9,26007.35,25756.85,-1.0,09:31
+NIFTY,2026-12-10,09:42,recent swing,fixed,long,3min,25923.75,25906.27,26041.85,-1.0,09:47
+NIFTY,2026-12-10,09:42,recent swing,trailing,long,3min,25923.75,25906.27,26041.85,-1.0,09:47
+NIFTY,2026-12-10,09:56,current,fixed,long,1min,25876.6,25865.52,25919.15,3.84,10:08
+NIFTY,2026-12-10,09:56,current,trailing,long,1min,25876.6,25865.52,25919.15,4.671,10:08
+NIFTY,2026-12-10,09:56,recent swing,fixed,long,1min,25876.6,25865.52,25940.1,-1.0,10:29
+NIFTY,2026-12-10,09:56,recent swing,trailing,long,1min,25876.6,25865.52,25940.1,1.522,10:18
+NIFTY,2026-12-10,10:21,current,fixed,long,3min,25878.85,25865.65,25922.0,-1.0,10:29
+NIFTY,2026-12-10,10:21,current,trailing,long,3min,25878.85,25865.65,25922.0,-1.0,10:29
+NIFTY,2026-12-10,10:21,recent swing,trailing,long,3min,25878.85,25865.65,25922.0,-1.0,10:29
+NIFTY,2026-12-10,10:32,current,fixed,short,1min,25871.0,25882.89,25840.2,-1.0,10:38
+NIFTY,2026-12-10,10:32,current,trailing,short,1min,25871.0,25882.89,25840.2,-1.0,10:38
+NIFTY,2026-12-10,10:32,recent swing,fixed,short,1min,25871.0,25882.89,25840.2,-1.0,10:38
+NIFTY,2026-12-10,10:43,current,fixed,long,3min,25860.95,25852.93,25887.05,3.254,11:21
+NIFTY,2026-12-10,10:43,current,trailing,long,3min,25860.95,25852.93,25887.05,0.0,10:47
+NIFTY,2026-12-11,09:35,current,fixed,short,3min,25691.45,25735.79,25549.9,-1.0,09:48
+NIFTY,2026-12-11,09:35,current,trailing,short,3min,25691.45,25735.79,25549.9,-1.0,09:48
+NIFTY,2026-12-11,09:35,recent swing,fixed,short,3min,25691.45,25735.79,25549.9,-1.0,09:48
+NIFTY,2026-12-11,09:35,recent swing,trailing,short,3min,25691.45,25735.79,25549.9,-1.0,09:48
+NIFTY,2026-12-11,09:53,current,fixed,short,3min,25701.95,25743.93,25549.9,-1.0,09:56
+NIFTY,2026-12-11,09:53,current,trailing,short,3min,25701.95,25743.93,25549.9,-1.0,09:56
+NIFTY,2026-12-11,09:53,recent swing,fixed,short,3min,25701.95,25743.93,25549.9,-1.0,09:56
+NIFTY,2026-12-11,09:53,recent swing,trailing,short,3min,25701.95,25743.93,25549.9,-1.0,09:56
+NIFTY,2026-12-11,09:58,recent swing,fixed,short,3min,25747.35,25761.82,25549.9,-1.0,12:22
+NIFTY,2026-12-11,09:58,recent swing,trailing,short,3min,25747.35,25761.82,25549.9,-0.0,10:07
+NIFTY,2026-12-11,10:07,current,fixed,short,3min,25748.0,25758.72,25704.4,4.067,10:16
+NIFTY,2026-12-11,10:07,current,trailing,short,3min,25748.0,25758.72,25704.4,4.534,10:16
+NIFTY,2026-12-11,10:08,recent swing,trailing,short,3min,25741.05,25758.52,25704.4,2.384,10:16
+NIFTY,2026-12-11,10:17,current,fixed,long,1min,25682.65,25673.31,25704.4,2.329,10:20
+NIFTY,2026-12-11,10:17,current,trailing,long,1min,25682.65,25673.31,25704.4,2.329,10:20
+NIFTY,2026-12-11,12:36,recent swing,fixed,short,1min,25787.4,25800.57,25733.25,-1.0,12:37
+NIFTY,2026-12-14,09:30,recent swing,fixed,long,3min,25930.55,25884.23,26046.4,-1.0,10:03
+NIFTY,2026-12-14,09:30,recent swing,trailing,long,3min,25930.55,25884.23,26046.4,-1.0,10:03
+NIFTY,2026-12-14,09:40,current,fixed,long,3min,25894.7,25881.35,25921.8,2.03,09:43
+NIFTY,2026-12-14,09:40,current,trailing,long,3min,25894.7,25881.35,25921.8,2.03,09:43
+NIFTY,2026-12-14,10:08,recent swing,fixed,short,1min,25899.35,25918.38,25860.95,-1.0,10:10
+NIFTY,2026-12-14,10:08,recent swing,trailing,short,1min,25899.35,25918.38,25860.95,-1.0,10:10
+NIFTY,2026-12-14,10:21,recent swing,fixed,long,1min,25927.0,25917.52,25950.35,-1.0,10:22
+NIFTY,2026-12-14,10:21,recent swing,trailing,long,1min,25927.0,25917.52,25950.35,-1.0,10:22
+NIFTY,2026-12-14,10:23,current,fixed,long,1min,25908.55,25899.81,25940.15,-1.0,10:43
+NIFTY,2026-12-14,10:23,current,trailing,long,1min,25908.55,25899.81,25940.15,0.0,10:25
+NIFTY,2026-12-14,10:23,recent swing,fixed,long,1min,25908.55,25899.81,25950.35,-1.0,10:43
+NIFTY,2026-12-14,10:23,recent swing,trailing,long,1min,25908.55,25899.81,25950.35,0.0,10:25
+NIFTY,2026-12-14,10:47,current,fixed,long,3min,25893.0,25878.6,25921.8,-1.0,10:55
+NIFTY,2026-12-14,10:47,current,trailing,long,3min,25893.0,25878.6,25921.8,-1.0,10:55
+NIFTY,2026-12-14,12:11,current,fixed,long,1min,25820.55,25815.26,25891.3,-1.0,12:12
+NIFTY,2026-12-14,12:11,current,trailing,long,1min,25820.55,25815.26,25891.3,-1.0,12:12
+NIFTY,2026-12-16,09:26,current,fixed,long,1min,25827.95,25799.88,25888.75,-1.0,09:37
+NIFTY,2026-12-16,09:26,current,trailing,long,1min,25827.95,25799.88,25888.75,-1.0,09:37
+NIFTY,2026-12-16,09:26,recent swing,fixed,long,1min,25827.95,25799.88,25888.75,-1.0,09:37
+NIFTY,2026-12-16,09:26,recent swing,trailing,long,1min,25827.95,25799.88,25888.75,-1.0,09:37
+NIFTY,2026-12-16,09:41,current,fixed,long,1min,25753.65,25741.1,25832.6,-1.0,09:45
+NIFTY,2026-12-16,09:41,current,trailing,long,1min,25753.65,25741.1,25832.6,0.0,09:44
+NIFTY,2026-12-16,09:41,recent swing,fixed,long,1min,25753.65,25741.1,25832.6,-1.0,09:45
+NIFTY,2026-12-16,09:41,recent swing,trailing,long,1min,25753.65,25741.1,25832.6,0.0,09:44
+NIFTY,2026-12-16,09:47,current,fixed,long,3min,25703.9,25687.83,25790.75,5.404,10:22
+NIFTY,2026-12-16,09:47,current,trailing,long,3min,25703.9,25687.83,25790.75,3.092,10:14
+NIFTY,2026-12-16,09:47,recent swing,fixed,long,3min,25703.9,25687.83,25790.75,5.404,10:22
+NIFTY,2026-12-16,09:47,recent swing,trailing,long,3min,25703.9,25687.83,25790.75,3.092,10:14
+NIFTY,2026-12-16,10:29,current,fixed,short,3min,25801.05,25817.87,25745.25,-1.0,10:39
+NIFTY,2026-12-16,10:29,current,trailing,short,3min,25801.05,25817.87,25745.25,-0.0,10:37
+NIFTY,2026-12-16,10:29,recent swing,fixed,short,3min,25801.05,25817.87,25745.25,-1.0,10:39
+NIFTY,2026-12-16,10:29,recent swing,trailing,short,3min,25801.05,25817.87,25745.25,-0.0,10:37
+NIFTY,2026-12-17,10:06,recent swing,fixed,short,3min,25520.05,25546.43,25455.9,-1.0,10:18
+NIFTY,2026-12-17,10:06,recent swing,trailing,short,3min,25520.05,25546.43,25455.9,-0.0,10:17
+NIFTY,2026-12-17,10:56,current,fixed,long,1min,25598.6,25584.32,25637.0,-1.0,10:58
+NIFTY,2026-12-17,10:56,current,trailing,long,1min,25598.6,25584.32,25637.0,-1.0,10:58
+NIFTY,2026-12-17,10:56,recent swing,fixed,long,1min,25598.6,25584.32,25637.0,-1.0,10:58
+NIFTY,2026-12-17,10:56,recent swing,trailing,long,1min,25598.6,25584.32,25637.0,-1.0,10:58
+NIFTY,2026-12-17,10:59,current,fixed,long,1min,25580.05,25567.94,25618.5,-1.0,11:09
+NIFTY,2026-12-17,10:59,current,trailing,long,1min,25580.05,25567.94,25618.5,-1.0,11:09
+NIFTY,2026-12-17,10:59,recent swing,fixed,long,1min,25580.05,25567.94,25618.5,-1.0,11:09
+NIFTY,2026-12-17,10:59,recent swing,trailing,long,1min,25580.05,25567.94,25618.5,-1.0,11:09
+NIFTY,2026-12-17,11:14,recent swing,fixed,short,1min,25571.85,25581.25,25547.85,2.553,11:18
+NIFTY,2026-12-17,11:14,recent swing,trailing,short,1min,25571.85,25581.25,25547.85,2.553,11:18
+NIFTY,2026-12-17,11:19,current,fixed,long,3min,25566.95,25542.18,25618.5,2.081,11:57
+NIFTY,2026-12-17,11:19,current,trailing,long,3min,25566.95,25542.18,25618.5,2.205,12:42
+NIFTY,2026-12-17,12:05,current,fixed,short,3min,25640.7,25652.33,25583.25,-1.0,12:07
+NIFTY,2026-12-17,12:45,current,trailing,short,3min,25641.65,25648.93,25618.5,-0.0,12:50
+NIFTY,2026-12-18,09:19,recent swing,fixed,long,1min,25583.95,25550.9,25738.15,-1.0,09:37
+NIFTY,2026-12-18,09:19,recent swing,trailing,long,1min,25583.95,25550.9,25738.15,-1.0,09:37
+NIFTY,2026-12-18,09:22,current,fixed,long,1min,25576.1,25556.58,25636.95,-1.0,09:36
+NIFTY,2026-12-18,09:22,current,trailing,long,1min,25576.1,25556.58,25636.95,0.0,09:31
+NIFTY,2026-12-18,09:39,current,fixed,long,1min,25554.65,25535.92,25611.8,3.051,09:49
+NIFTY,2026-12-18,09:39,current,trailing,long,1min,25554.65,25535.92,25611.8,3.051,09:49
+NIFTY,2026-12-18,09:39,recent swing,fixed,long,1min,25554.65,25535.92,25611.8,3.051,09:49
+NIFTY,2026-12-18,09:39,recent swing,trailing,long,1min,25554.65,25535.92,25611.8,3.051,09:49
+NIFTY,2026-12-18,09:50,recent swing,fixed,short,3min,25620.95,25631.65,25559.0,-1.0,09:51
+NIFTY,2026-12-18,09:50,recent swing,trailing,short,3min,25620.95,25631.65,25559.0,-1.0,09:51
+NIFTY,2026-12-18,10:05,recent swing,fixed,long,1min,25628.15,25619.4,25649.55,2.446,10:09
+NIFTY,2026-12-18,10:05,recent swing,trailing,long,1min,25628.15,25619.4,25649.55,2.446,10:09
+NIFTY,2026-12-18,10:10,current,fixed,short,3min,25663.3,25673.49,25623.5,-1.0,10:26
+NIFTY,2026-12-18,10:10,current,trailing,short,3min,25663.3,25673.49,25623.5,-0.0,10:19
+NIFTY,2026-12-18,10:20,current,trailing,short,3min,25659.75,25673.81,25623.5,-1.0,10:38
+NIFTY,2026-12-18,10:38,current,fixed,short,1min,25674.5,25682.31,25655.65,-1.0,10:41
+NIFTY,2026-12-21,09:31,recent swing,fixed,short,3min,25613.5,25629.9,25546.9,-1.0,09:32
+NIFTY,2026-12-21,09:31,recent swing,trailing,short,3min,25613.5,25629.9,25546.9,-1.0,09:32
+NIFTY,2026-12-21,09:46,recent swing,fixed,short,3min,25611.7,25623.62,25581.05,-1.0,09:53
+NIFTY,2026-12-21,09:46,recent swing,trailing,short,3min,25611.7,25623.62,25581.05,-0.0,09:50
+NIFTY,2026-12-21,10:14,current,fixed,long,3min,25575.95,25567.86,25599.45,-1.0,10:15
+NIFTY,2026-12-21,10:14,current,trailing,long,3min,25575.95,25567.86,25599.45,-1.0,10:15
+NIFTY,2026-12-21,10:14,recent swing,fixed,long,3min,25575.95,25567.86,25599.45,-1.0,10:15
+NIFTY,2026-12-21,10:14,recent swing,trailing,long,3min,25575.95,25567.86,25599.45,-1.0,10:15
+NIFTY,2026-12-21,10:16,current,fixed,long,3min,25566.8,25555.19,25599.45,-1.0,10:23
+NIFTY,2026-12-21,10:16,current,trailing,long,3min,25566.8,25555.19,25599.45,-1.0,10:23
+NIFTY,2026-12-21,10:16,recent swing,fixed,long,3min,25566.8,25555.19,25599.45,-1.0,10:23
+NIFTY,2026-12-21,10:16,recent swing,trailing,long,3min,25566.8,25555.19,25599.45,-1.0,10:23
+NIFTY,2026-12-21,10:24,current,fixed,long,1min,25554.15,25547.38,25581.05,3.973,10:30
+NIFTY,2026-12-21,10:24,current,trailing,long,1min,25554.15,25547.38,25581.05,4.247,10:30
+NIFTY,2026-12-21,10:59,current,fixed,short,1min,25626.35,25634.9,25602.1,-1.0,11:01
+NIFTY,2026-12-21,10:59,current,trailing,short,1min,25626.35,25634.9,25602.1,-1.0,11:01
+BANKNIFTY,2026-09-24,10:02,current,fixed,short,1min,55610.5,55637.64,55505.85,-1.0,10:04
+BANKNIFTY,2026-09-24,10:02,current,trailing,short,1min,55610.5,55637.64,55505.85,-1.0,10:04
+BANKNIFTY,2026-09-24,10:02,recent swing,fixed,short,1min,55610.5,55637.64,55505.85,-1.0,10:04
+BANKNIFTY,2026-09-24,10:02,recent swing,trailing,short,1min,55610.5,55637.64,55505.85,-1.0,10:04
+BANKNIFTY,2026-09-24,10:06,recent swing,fixed,short,3min,55629.85,55675.01,55505.85,-1.0,10:10
+BANKNIFTY,2026-09-24,10:06,recent swing,trailing,short,3min,55629.85,55675.01,55505.85,-1.0,10:10
+BANKNIFTY,2026-09-24,10:18,recent swing,fixed,long,1min,55569.15,55542.2,55918.4,-1.0,10:23
+BANKNIFTY,2026-09-24,10:18,recent swing,trailing,long,1min,55569.15,55542.2,55918.4,-1.0,10:23
+BANKNIFTY,2026-09-24,10:21,current,fixed,short,1min,55575.3,55606.04,55505.85,-1.0,10:39
+BANKNIFTY,2026-09-24,10:21,current,trailing,short,1min,55575.3,55606.04,55505.85,-0.0,10:33
+BANKNIFTY,2026-09-24,10:42,current,fixed,long,1min,55568.3,55554.57,55602.75,-1.0,10:44
+BANKNIFTY,2026-09-24,10:42,current,trailing,long,1min,55568.3,55554.57,55602.75,-1.0,10:44
+BANKNIFTY,2026-09-24,10:42,recent swing,fixed,long,1min,55568.3,55554.57,55621.45,-1.0,10:44
+BANKNIFTY,2026-09-24,10:42,recent swing,trailing,long,1min,55568.3,55554.57,55621.45,-1.0,10:44
+BANKNIFTY,2026-09-24,11:19,current,fixed,short,1min,55649.7,55670.11,55547.7,-1.0,11:21
+BANKNIFTY,2026-09-24,11:19,current,trailing,short,1min,55649.7,55670.11,55547.7,-1.0,11:21
+BANKNIFTY,2026-09-25,09:17,current,fixed,short,1min,55610.7,55645.01,55505.85,-1.0,09:19
+BANKNIFTY,2026-09-25,09:17,current,trailing,short,1min,55610.7,55645.01,55505.85,-1.0,09:19
+BANKNIFTY,2026-09-25,09:17,recent swing,fixed,short,1min,55610.7,55645.01,55438.5,-1.0,09:19
+BANKNIFTY,2026-09-25,09:17,recent swing,trailing,short,1min,55610.7,55645.01,55438.5,-1.0,09:19
+BANKNIFTY,2026-09-25,09:41,current,fixed,long,3min,55470.55,55434.99,55619.5,-1.0,09:44
+BANKNIFTY,2026-09-25,09:41,current,trailing,long,3min,55470.55,55434.99,55619.5,-1.0,09:44
+BANKNIFTY,2026-09-25,09:41,recent swing,fixed,long,3min,55470.55,55434.99,55619.5,-1.0,09:44
+BANKNIFTY,2026-09-25,09:41,recent swing,trailing,long,3min,55470.55,55434.99,55619.5,-1.0,09:44
+BANKNIFTY,2026-09-25,10:10,current,fixed,short,1min,55616.55,55641.04,55505.85,-1.0,10:11
+BANKNIFTY,2026-09-25,10:10,current,trailing,short,1min,55616.55,55641.04,55505.85,-1.0,10:11
+BANKNIFTY,2026-09-25,10:10,recent swing,fixed,short,1min,55616.55,55641.04,55442.25,-1.0,10:11
+BANKNIFTY,2026-09-25,10:10,recent swing,trailing,short,1min,55616.55,55641.04,55442.25,-1.0,10:11
+BANKNIFTY,2026-09-25,10:29,current,fixed,long,1min,55524.2,55498.17,55619.5,-1.0,10:36
+BANKNIFTY,2026-09-25,10:29,current,trailing,long,1min,55524.2,55498.17,55619.5,0.0,10:35
+BANKNIFTY,2026-09-25,10:29,recent swing,fixed,long,1min,55524.2,55498.17,55619.5,-1.0,10:36
+BANKNIFTY,2026-09-25,10:29,recent swing,trailing,long,1min,55524.2,55498.17,55619.5,0.0,10:35
+BANKNIFTY,2026-09-28,10:24,current,fixed,long,1min,54636.1,54616.98,54691.55,-1.0,10:25
+BANKNIFTY,2026-09-28,10:24,current,trailing,long,1min,54636.1,54616.98,54691.55,-1.0,10:25
+BANKNIFTY,2026-09-28,10:24,recent swing,fixed,long,1min,54636.1,54616.98,54691.55,-1.0,10:25
+BANKNIFTY,2026-09-28,10:24,recent swing,trailing,long,1min,54636.1,54616.98,54691.55,-1.0,10:25
+BANKNIFTY,2026-09-28,11:05,current,fixed,long,1min,54562.5,54543.96,54626.15,-1.0,11:09
+BANKNIFTY,2026-09-28,11:05,current,trailing,long,1min,54562.5,54543.96,54626.15,-1.0,11:09
+BANKNIFTY,2026-09-28,11:05,recent swing,fixed,long,1min,54562.5,54543.96,54650.85,-1.0,11:09
+BANKNIFTY,2026-09-28,11:05,recent swing,trailing,long,1min,54562.5,54543.96,54650.85,-1.0,11:09
+BANKNIFTY,2026-09-28,11:31,current,fixed,short,1min,54576.8,54594.62,54531.75,-1.0,11:33
+BANKNIFTY,2026-09-28,11:31,current,trailing,short,1min,54576.8,54594.62,54531.75,-1.0,11:33
+BANKNIFTY,2026-09-28,11:31,recent swing,fixed,short,1min,54576.8,54594.62,54494.4,-1.0,11:33
+BANKNIFTY,2026-09-28,11:31,recent swing,trailing,short,1min,54576.8,54594.62,54494.4,-1.0,11:33
+BANKNIFTY,2026-09-28,11:52,current,fixed,long,3min,54589.5,54573.01,54626.15,-1.0,11:57
+BANKNIFTY,2026-09-28,11:52,current,trailing,long,3min,54589.5,54573.01,54626.15,0.0,11:55
+BANKNIFTY,2026-09-28,11:52,recent swing,fixed,long,3min,54589.5,54573.01,54691.55,-1.0,11:57
+BANKNIFTY,2026-09-28,11:52,recent swing,trailing,long,3min,54589.5,54573.01,54691.55,0.0,11:55
+BANKNIFTY,2026-09-30,09:18,current,fixed,long,1min,54391.4,54334.91,54628.55,4.198,09:46
+BANKNIFTY,2026-09-30,09:18,current,trailing,long,1min,54391.4,54334.91,54628.55,1.555,09:34
+BANKNIFTY,2026-09-30,09:18,recent swing,fixed,long,1min,54391.4,54334.91,54628.55,4.198,09:46
+BANKNIFTY,2026-09-30,09:18,recent swing,trailing,long,1min,54391.4,54334.91,54628.55,1.555,09:34
+BANKNIFTY,2026-09-30,10:07,current,fixed,short,1min,54716.25,54745.03,54523.6,-1.0,10:11
+BANKNIFTY,2026-09-30,10:07,current,trailing,short,1min,54716.25,54745.03,54523.6,-1.0,10:11
+BANKNIFTY,2026-09-30,10:07,recent swing,fixed,short,1min,54716.25,54745.03,54523.6,-1.0,10:11
+BANKNIFTY,2026-09-30,10:07,recent swing,trailing,short,1min,54716.25,54745.03,54523.6,-1.0,10:11
+BANKNIFTY,2026-09-30,10:18,current,fixed,long,1min,54766.95,54740.65,55522.5,-1.0,10:30
+BANKNIFTY,2026-09-30,10:18,current,trailing,long,1min,54766.95,54740.65,55522.5,0.0,10:20
+BANKNIFTY,2026-09-30,10:18,recent swing,fixed,long,1min,54766.95,54740.65,55522.5,-1.0,10:30
+BANKNIFTY,2026-09-30,10:18,recent swing,trailing,long,1min,54766.95,54740.65,55522.5,0.0,10:20
+BANKNIFTY,2026-09-30,10:27,recent swing,trailing,long,1min,54769.4,54730.64,55522.5,-1.0,10:31
+BANKNIFTY,2026-09-30,10:30,current,trailing,long,1min,54735.75,54719.18,54800.65,-1.0,10:31
+BANKNIFTY,2026-09-30,10:37,recent swing,fixed,long,1min,54645.1,54598.76,54800.65,3.357,11:31
+BANKNIFTY,2026-09-30,10:39,current,fixed,short,1min,54699.15,54722.34,54595.9,-1.0,10:40
+BANKNIFTY,2026-10-01,09:24,recent swing,fixed,long,3min,54713.65,54661.32,54950.85,4.533,10:01
+BANKNIFTY,2026-10-01,09:24,recent swing,trailing,long,3min,54713.65,54661.32,54950.85,2.703,09:55
+BANKNIFTY,2026-10-01,10:07,recent swing,fixed,long,3min,54946.3,54912.35,55130.45,-1.0,10:09
+BANKNIFTY,2026-10-01,10:07,recent swing,trailing,long,3min,54946.3,54912.35,55130.45,-1.0,10:09
+BANKNIFTY,2026-10-01,10:22,current,fixed,short,1min,54926.4,54959.48,54859.5,-1.0,10:26
+BANKNIFTY,2026-10-01,10:22,current,trailing,short,1min,54926.4,54959.48,54859.5,-1.0,10:26
+BANKNIFTY,2026-10-01,10:22,recent swing,fixed,short,1min,54926.4,54959.48,54840.1,-1.0,10:26
+BANKNIFTY,2026-10-01,10:22,recent swing,trailing,short,1min,54926.4,54959.48,54840.1,-1.0,10:26
+BANKNIFTY,2026-10-01,10:38,current,fixed,long,1min,55055.2,55031.94,55130.45,-1.0,10:39
+BANKNIFTY,2026-10-01,10:38,current,trailing,long,1min,55055.2,55031.94,55130.45,-1.0,10:39
+BANKNIFTY,2026-10-01,10:38,recent swing,fixed,long,1min,55055.2,55031.94,55130.45,-1.0,10:39
+BANKNIFTY,2026-10-01,10:38,recent swing,trailing,long,1min,55055.2,55031.94,55130.45,-1.0,10:39
+BANKNIFTY,2026-10-01,10:49,current,fixed,long,1min,54970.7,54930.19,55091.45,-1.0,10:58
+BANKNIFTY,2026-10-01,10:49,current,trailing,long,1min,54970.7,54930.19,55091.45,0.0,10:54
+BANKNIFTY,2026-10-01,11:46,current,fixed,short,1min,55002.6,55039.84,54909.4,2.503,12:08
+BANKNIFTY,2026-10-01,11:46,current,trailing,short,1min,55002.6,55039.84,54909.4,-0.0,12:01
+BANKNIFTY,2026-10-05,09:47,recent swing,fixed,short,1min,55091.3,55130.39,54809.4,-1.0,09:56
+BANKNIFTY,2026-10-05,09:47,recent swing,trailing,short,1min,55091.3,55130.39,54809.4,-1.0,09:56
+BANKNIFTY,2026-10-05,10:04,current,fixed,short,1min,54894.75,54949.01,54437.6,-1.0,10:18
+BANKNIFTY,2026-10-05,10:04,current,trailing,short,1min,54894.75,54949.01,54437.6,-0.0,10:08
+BANKNIFTY,2026-10-05,10:29,recent swing,fixed,short,3min,54857.0,54892.74,54569.75,-1.0,10:33
+BANKNIFTY,2026-10-05,10:29,recent swing,trailing,short,3min,54857.0,54892.74,54569.75,-1.0,10:33
+BANKNIFTY,2026-10-05,11:00,current,fixed,short,3min,54703.7,54747.55,54565.1,3.161,11:17
+BANKNIFTY,2026-10-05,11:00,current,trailing,short,3min,54703.7,54747.55,54565.1,0.171,11:34
+BANKNIFTY,2026-10-05,11:00,recent swing,fixed,short,3min,54703.7,54747.55,54565.1,3.161,11:17
+BANKNIFTY,2026-10-05,11:00,recent swing,trailing,short,3min,54703.7,54747.55,54565.1,0.171,11:34
+BANKNIFTY,2026-10-05,11:18,current,fixed,long,1min,54574.9,54543.55,54726.35,-1.0,11:24
+BANKNIFTY,2026-10-05,11:18,recent swing,fixed,long,1min,54574.9,54543.55,54726.35,-1.0,11:24
+BANKNIFTY,2026-10-05,11:25,current,fixed,long,3min,54588.1,54521.39,54726.35,-1.0,11:46
+BANKNIFTY,2026-10-05,11:41,current,trailing,long,1min,54592.75,54550.4,54726.35,-1.0,11:45
+BANKNIFTY,2026-10-05,11:41,recent swing,trailing,long,1min,54592.75,54550.4,54726.35,-1.0,11:45
+BANKNIFTY,2026-10-05,11:56,current,trailing,short,3min,54555.45,54593.57,54450.75,2.747,12:01
+BANKNIFTY,2026-10-06,09:20,current,fixed,long,1min,54943.6,54896.59,55192.65,-1.0,09:21
+BANKNIFTY,2026-10-06,09:20,current,trailing,long,1min,54943.6,54896.59,55192.65,-1.0,09:21
+BANKNIFTY,2026-10-06,09:20,recent swing,fixed,long,1min,54943.6,54896.59,55192.65,-1.0,09:21
+BANKNIFTY,2026-10-06,09:20,recent swing,trailing,long,1min,54943.6,54896.59,55192.65,-1.0,09:21
+BANKNIFTY,2026-10-06,10:02,recent swing,fixed,long,1min,54995.75,54963.43,55074.45,-1.0,10:04
+BANKNIFTY,2026-10-06,10:02,recent swing,trailing,long,1min,54995.75,54963.43,55074.45,-1.0,10:04
+BANKNIFTY,2026-10-06,10:07,current,fixed,long,1min,54922.5,54894.79,55001.35,-1.0,10:08
+BANKNIFTY,2026-10-06,10:07,current,trailing,long,1min,54922.5,54894.79,55001.35,-1.0,10:08
+BANKNIFTY,2026-10-06,10:07,recent swing,fixed,long,1min,54922.5,54894.79,55074.45,-1.0,10:08
+BANKNIFTY,2026-10-06,10:07,recent swing,trailing,long,1min,54922.5,54894.79,55074.45,-1.0,10:08
+BANKNIFTY,2026-10-06,10:17,current,fixed,short,1min,54980.55,55020.53,54885.35,-1.0,10:31
+BANKNIFTY,2026-10-06,10:17,current,trailing,short,1min,54980.55,55020.53,54885.35,-1.0,10:31
+BANKNIFTY,2026-10-06,10:17,recent swing,fixed,short,1min,54980.55,55020.53,54844.8,-1.0,10:31
+BANKNIFTY,2026-10-06,10:17,recent swing,trailing,short,1min,54980.55,55020.53,54844.8,-1.0,10:31
+BANKNIFTY,2026-10-06,10:54,current,fixed,short,1min,54976.95,55001.89,54885.35,-1.0,11:00
+BANKNIFTY,2026-10-06,10:54,current,trailing,short,1min,54976.95,55001.89,54885.35,-1.0,11:00
+BANKNIFTY,2026-10-07,10:17,current,fixed,short,3min,55114.15,55164.34,54834.75,-1.0,10:18
+BANKNIFTY,2026-10-07,10:17,current,trailing,short,3min,55114.15,55164.34,54834.75,-1.0,10:18
+BANKNIFTY,2026-10-07,10:17,recent swing,fixed,short,3min,55114.15,55164.34,54834.75,-1.0,10:18
+BANKNIFTY,2026-10-07,10:17,recent swing,trailing,short,3min,55114.15,55164.34,54834.75,-1.0,10:18
+BANKNIFTY,2026-10-07,10:56,current,fixed,short,1min,55208.9,55243.14,55128.4,-1.0,10:58
+BANKNIFTY,2026-10-07,10:56,current,trailing,short,1min,55208.9,55243.14,55128.4,-1.0,10:58
+BANKNIFTY,2026-10-07,10:56,recent swing,fixed,short,1min,55208.9,55243.14,55128.4,-1.0,10:58
+BANKNIFTY,2026-10-07,10:56,recent swing,trailing,short,1min,55208.9,55243.14,55128.4,-1.0,10:58
+BANKNIFTY,2026-10-07,11:32,current,fixed,long,1min,55229.05,55211.78,55340.7,-1.0,11:33
+BANKNIFTY,2026-10-07,11:32,current,trailing,long,1min,55229.05,55211.78,55340.7,-1.0,11:33
+BANKNIFTY,2026-10-07,11:32,recent swing,fixed,long,1min,55229.05,55211.78,55340.7,-1.0,11:33
+BANKNIFTY,2026-10-07,11:32,recent swing,trailing,long,1min,55229.05,55211.78,55340.7,-1.0,11:33
+BANKNIFTY,2026-10-07,11:37,recent swing,fixed,short,1min,55280.6,55307.25,55203.9,-1.0,11:39
+BANKNIFTY,2026-10-07,11:37,recent swing,trailing,short,1min,55280.6,55307.25,55203.9,-1.0,11:39
+BANKNIFTY,2026-10-07,12:22,current,fixed,short,1min,55133.45,55160.57,55074.45,2.176,12:26
+BANKNIFTY,2026-10-07,12:22,current,trailing,short,1min,55133.45,55160.57,55074.45,1.337,12:43
+BANKNIFTY,2026-10-08,09:21,current,fixed,long,1min,54833.7,54747.41,55070.5,-1.0,11:28
+BANKNIFTY,2026-10-08,09:21,current,trailing,long,1min,54833.7,54747.41,55070.5,0.0,09:26
+BANKNIFTY,2026-10-08,09:21,recent swing,fixed,long,1min,54833.7,54747.41,55070.5,-1.0,11:28
+BANKNIFTY,2026-10-08,09:21,recent swing,trailing,long,1min,54833.7,54747.41,55070.5,0.0,09:26
+BANKNIFTY,2026-10-08,09:27,current,trailing,long,1min,54798.35,54755.74,54932.1,3.139,09:31
+BANKNIFTY,2026-10-08,09:27,recent swing,trailing,long,1min,54798.35,54755.74,54932.1,3.139,09:31
+BANKNIFTY,2026-10-08,10:31,recent swing,trailing,long,1min,54893.9,54865.43,54963.8,0.0,10:33
+BANKNIFTY,2026-10-08,10:43,recent swing,trailing,short,1min,54867.65,54895.21,54800.9,-0.0,10:47
+BANKNIFTY,2026-10-08,11:28,current,trailing,long,3min,54750.0,54714.34,54918.85,-1.0,11:29
+BANKNIFTY,2026-10-08,11:37,recent swing,fixed,short,1min,54822.0,54857.14,54636.2,-1.0,11:47
+BANKNIFTY,2026-10-08,11:42,current,fixed,short,1min,54825.4,54859.07,54706.7,-1.0,11:47
+BANKNIFTY,2026-10-08,11:42,current,trailing,short,1min,54825.4,54859.07,54706.7,-1.0,11:47
+BANKNIFTY,2026-10-08,11:54,current,fixed,long,1min,54871.6,54852.86,54918.85,-1.0,11:59
+BANKNIFTY,2026-10-08,11:54,recent swing,fixed,long,1min,54871.6,54852.86,54918.85,-1.0,11:59
+BANKNIFTY,2026-10-08,12:21,current,fixed,short,1min,54788.3,54815.38,54706.7,-1.0,12:22
+BANKNIFTY,2026-10-08,12:21,recent swing,fixed,short,1min,54788.3,54815.38,54706.7,-1.0,12:22
+BANKNIFTY,2026-10-09,09:17,current,fixed,short,1min,54826.5,54882.12,54488.45,-1.0,09:28
+BANKNIFTY,2026-10-09,09:17,current,trailing,short,1min,54826.5,54882.12,54488.45,0.202,09:27
+BANKNIFTY,2026-10-09,09:17,recent swing,fixed,short,1min,54826.5,54882.12,54408.9,-1.0,09:28
+BANKNIFTY,2026-10-09,09:17,recent swing,trailing,short,1min,54826.5,54882.12,54408.9,0.202,09:27
+BANKNIFTY,2026-10-09,09:31,current,fixed,short,3min,54956.9,55058.07,54589.15,-1.0,09:33
+BANKNIFTY,2026-10-09,09:31,current,trailing,short,3min,54956.9,55058.07,54589.15,-1.0,09:33
+BANKNIFTY,2026-10-09,09:31,recent swing,fixed,short,3min,54956.9,55058.07,54589.15,-1.0,09:33
+BANKNIFTY,2026-10-09,09:31,recent swing,trailing,short,3min,54956.9,55058.07,54589.15,-1.0,09:33
+BANKNIFTY,2026-10-09,09:41,current,fixed,long,1min,55096.45,55057.58,55279.25,-1.0,11:43
+BANKNIFTY,2026-10-09,09:41,current,trailing,long,1min,55096.45,55057.58,55279.25,0.826,10:17
+BANKNIFTY,2026-10-09,09:41,recent swing,fixed,long,1min,55096.45,55057.58,55279.25,-1.0,11:43
+BANKNIFTY,2026-10-09,09:41,recent swing,trailing,long,1min,55096.45,55057.58,55279.25,0.826,10:17
+BANKNIFTY,2026-10-09,10:18,current,trailing,long,1min,55095.6,55077.01,55191.6,2.218,10:48
+BANKNIFTY,2026-10-09,10:18,recent swing,trailing,long,1min,55095.6,55077.01,55279.25,2.218,10:48
+BANKNIFTY,2026-10-09,12:12,current,fixed,short,3min,55158.55,55198.73,55044.3,-1.0,13:11
+BANKNIFTY,2026-10-09,12:12,recent swing,fixed,short,3min,55158.55,55198.73,55033.4,-1.0,13:11
+BANKNIFTY,2026-10-12,09:18,recent swing,fixed,long,1min,55260.8,55219.36,55419.3,-1.0,09:19
+BANKNIFTY,2026-10-12,09:18,recent swing,trailing,long,1min,55260.8,55219.36,55419.3,-1.0,09:19
+BANKNIFTY,2026-10-12,09:20,recent swing,fixed,long,3min,55173.1,55110.71,55419.3,-1.0,09:23
+BANKNIFTY,2026-10-12,09:20,recent swing,trailing,long,3min,55173.1,55110.71,55419.3,-1.0,09:23
+BANKNIFTY,2026-10-12,09:25,recent swing,fixed,long,1min,55092.35,54995.84,55419.3,-1.0,10:31
+BANKNIFTY,2026-10-12,09:25,recent swing,trailing,long,1min,55092.35,54995.84,55419.3,-1.0,10:31
+BANKNIFTY,2026-10-12,09:31,current,fixed,short,1min,55119.1,55198.34,54706.7,4.482,15:00
+BANKNIFTY,2026-10-12,09:31,current,trailing,short,1min,55119.1,55198.34,54706.7,0.422,09:57
+BANKNIFTY,2026-10-12,10:12,current,trailing,long,1min,55044.3,55023.11,55093.15,0.0,10:19
+BANKNIFTY,2026-10-12,10:25,current,trailing,short,1min,55076.85,55096.01,55033.4,2.268,10:27
+BANKNIFTY,2026-10-12,10:35,current,trailing,short,3min,54987.25,55036.81,54617.2,-1.0,10:41
+BANKNIFTY,2026-10-12,10:35,recent swing,fixed,short,3min,54987.25,55036.81,54617.2,-1.0,10:41
+BANKNIFTY,2026-10-12,10:35,recent swing,trailing,short,3min,54987.25,55036.81,54617.2,-1.0,10:41
+BANKNIFTY,2026-10-13,09:17,current,fixed,short,3min,55008.25,55044.62,54751.25,-1.0,09:18
+BANKNIFTY,2026-10-13,09:17,current,trailing,short,3min,55008.25,55044.62,54751.25,-1.0,09:18
+BANKNIFTY,2026-10-13,09:17,recent swing,fixed,short,3min,55008.25,55044.62,54751.25,-1.0,09:18
+BANKNIFTY,2026-10-13,09:17,recent swing,trailing,short,3min,55008.25,55044.62,54751.25,-1.0,09:18
+BANKNIFTY,2026-10-13,09:19,current,fixed,short,1min,55099.35,55194.31,54751.25,-1.0,09:26
+BANKNIFTY,2026-10-13,09:19,current,trailing,short,1min,55099.35,55194.31,54751.25,-1.0,09:26
+BANKNIFTY,2026-10-13,09:19,recent swing,fixed,short,1min,55099.35,55194.31,54709.05,-1.0,09:26
+BANKNIFTY,2026-10-13,09:19,recent swing,trailing,short,1min,55099.35,55194.31,54709.05,-1.0,09:26
+BANKNIFTY,2026-10-13,09:40,current,fixed,short,3min,55216.85,55257.73,54996.3,-1.0,09:41
+BANKNIFTY,2026-10-13,09:40,current,trailing,short,3min,55216.85,55257.73,54996.3,-1.0,09:41
+BANKNIFTY,2026-10-13,09:40,recent swing,fixed,short,3min,55216.85,55257.73,54996.3,-1.0,09:41
+BANKNIFTY,2026-10-13,09:40,recent swing,trailing,short,3min,55216.85,55257.73,54996.3,-1.0,09:41
+BANKNIFTY,2026-10-13,09:44,current,fixed,short,1min,55260.85,55316.94,54996.3,-1.0,09:49
+BANKNIFTY,2026-10-13,09:44,current,trailing,short,1min,55260.85,55316.94,54996.3,-1.0,09:49
+BANKNIFTY,2026-10-13,09:44,recent swing,fixed,short,1min,55260.85,55316.94,54996.3,-1.0,09:49
+BANKNIFTY,2026-10-13,09:44,recent swing,trailing,short,1min,55260.85,55316.94,54996.3,-1.0,09:49
+BANKNIFTY,2026-10-14,10:34,recent swing,fixed,long,3min,55439.25,55403.14,55551.75,-1.0,11:29
+BANKNIFTY,2026-10-14,10:34,recent swing,trailing,long,3min,55439.25,55403.14,55551.75,0.559,10:59
+BANKNIFTY,2026-10-14,10:42,current,fixed,short,1min,55490.25,55527.08,55408.0,-1.0,10:43
+BANKNIFTY,2026-10-14,10:42,current,trailing,short,1min,55490.25,55527.08,55408.0,-1.0,10:43
+BANKNIFTY,2026-10-14,11:03,recent swing,trailing,long,3min,55464.25,55449.05,55548.7,-1.0,11:04
+BANKNIFTY,2026-10-14,11:54,recent swing,fixed,short,1min,55431.85,55452.04,55365.75,-1.0,11:55
+BANKNIFTY,2026-10-14,11:54,recent swing,trailing,short,1min,55431.85,55452.04,55365.75,-1.0,11:55
+BANKNIFTY,2026-10-14,12:07,current,fixed,short,1min,55483.85,55506.72,55419.25,-1.0,12:09
+BANKNIFTY,2026-10-14,12:07,current,trailing,short,1min,55483.85,55506.72,55419.25,-1.0,12:09
+BANKNIFTY,2026-10-14,12:07,recent swing,fixed,short,1min,55483.85,55506.72,55419.25,-1.0,12:09
+BANKNIFTY,2026-10-14,12:07,recent swing,trailing,short,1min,55483.85,55506.72,55419.25,-1.0,12:09
+BANKNIFTY,2026-10-14,12:32,current,fixed,long,1min,55495.85,55467.68,55609.35,-1.0,12:52
+BANKNIFTY,2026-10-14,12:32,current,trailing,long,1min,55495.85,55467.68,55609.35,0.0,12:39
+BANKNIFTY,2026-10-14,12:32,recent swing,fixed,long,1min,55495.85,55467.68,55609.35,-1.0,12:52
+BANKNIFTY,2026-10-14,12:55,current,fixed,short,1min,55483.6,55510.09,55419.25,2.429,13:00
+BANKNIFTY,2026-10-14,12:55,current,trailing,short,1min,55483.6,55510.09,55419.25,8.852,13:30
+BANKNIFTY,2026-10-15,09:18,current,fixed,short,1min,55492.35,55534.37,55285.8,-1.0,09:19
+BANKNIFTY,2026-10-15,09:18,current,trailing,short,1min,55492.35,55534.37,55285.8,-1.0,09:19
+BANKNIFTY,2026-10-15,09:18,recent swing,fixed,short,1min,55492.35,55534.37,55275.4,-1.0,09:19
+BANKNIFTY,2026-10-15,09:18,recent swing,trailing,short,1min,55492.35,55534.37,55275.4,-1.0,09:19
+BANKNIFTY,2026-10-15,09:23,recent swing,fixed,long,3min,55316.7,55257.15,55611.95,4.958,09:58
+BANKNIFTY,2026-10-15,09:23,recent swing,trailing,long,3min,55316.7,55257.15,55611.95,5.508,10:12
+BANKNIFTY,2026-10-15,09:26,current,fixed,short,3min,55457.75,55535.76,55285.8,-1.0,09:48
+BANKNIFTY,2026-10-15,09:26,current,trailing,short,3min,55457.75,55535.76,55285.8,-1.0,09:48
+BANKNIFTY,2026-10-15,10:04,recent swing,fixed,long,3min,55571.3,55542.86,55644.7,2.581,10:12
+BANKNIFTY,2026-10-15,10:43,current,fixed,short,1min,55781.65,55817.71,55644.7,-1.0,10:46
+BANKNIFTY,2026-10-15,10:43,current,trailing,short,1min,55781.65,55817.71,55644.7,-1.0,10:46
+BANKNIFTY,2026-10-15,10:43,recent swing,fixed,short,1min,55781.65,55817.71,55644.7,-1.0,10:46
+BANKNIFTY,2026-10-15,10:43,recent swing,trailing,short,1min,55781.65,55817.71,55644.7,-1.0,10:46
+BANKNIFTY,2026-10-15,11:02,current,fixed,long,1min,55793.05,55777.57,55888.3,-1.0,11:08
+BANKNIFTY,2026-10-15,11:02,current,trailing,long,1min,55793.05,55777.57,55888.3,0.0,11:08
+BANKNIFTY,2026-10-15,11:02,recent swing,trailing,long,1min,55793.05,55777.57,55888.3,0.0,11:08
+BANKNIFTY,2026-10-16,09:28,recent swing,fixed,long,3min,55652.5,55582.39,55810.5,-1.0,09:32
+BANKNIFTY,2026-10-16,09:28,recent swing,trailing,long,3min,55652.5,55582.39,55810.5,-1.0,09:32
+BANKNIFTY,2026-10-16,09:34,current,fixed,long,3min,55567.25,55509.79,55684.9,2.048,10:03
+BANKNIFTY,2026-10-16,09:34,current,trailing,long,3min,55567.25,55509.79,55684.9,0.0,09:41
+BANKNIFTY,2026-10-16,09:34,recent swing,fixed,long,3min,55567.25,55509.79,55810.5,4.233,10:18
+BANKNIFTY,2026-10-16,09:34,recent swing,trailing,long,3min,55567.25,55509.79,55810.5,0.0,09:41
+BANKNIFTY,2026-10-16,09:49,current,trailing,long,3min,55577.7,55536.49,55684.9,-1.0,09:54
+BANKNIFTY,2026-10-16,09:49,recent swing,trailing,long,3min,55577.7,55536.49,55684.9,-1.0,09:54
+BANKNIFTY,2026-10-16,10:04,recent swing,trailing,short,1min,55721.7,55776.57,55561.85,-0.0,10:12
+BANKNIFTY,2026-10-16,10:39,current,fixed,long,1min,55789.1,55749.97,55880.8,-1.0,10:43
+BANKNIFTY,2026-10-16,10:39,current,trailing,long,1min,55789.1,55749.97,55880.8,-1.0,10:43
+BANKNIFTY,2026-10-16,10:39,recent swing,fixed,long,1min,55789.1,55749.97,55880.8,-1.0,10:43
+BANKNIFTY,2026-10-16,10:48,current,fixed,long,3min,55645.55,55619.3,55806.4,-1.0,10:58
+BANKNIFTY,2026-10-16,10:48,current,trailing,long,3min,55645.55,55619.3,55806.4,0.0,10:52
+BANKNIFTY,2026-10-16,10:48,recent swing,fixed,long,3min,55645.55,55619.3,55880.8,-1.0,10:58
+BANKNIFTY,2026-10-16,11:11,current,fixed,long,1min,55606.15,55579.51,55684.9,2.956,11:24
+BANKNIFTY,2026-10-19,09:21,current,fixed,long,1min,55610.9,55559.63,55757.35,-1.0,09:25
+BANKNIFTY,2026-10-19,09:21,current,trailing,long,1min,55610.9,55559.63,55757.35,-1.0,09:25
+BANKNIFTY,2026-10-19,09:21,recent swing,fixed,long,1min,55610.9,55559.63,55926.5,-1.0,09:25
+BANKNIFTY,2026-10-19,09:21,recent swing,trailing,long,1min,55610.9,55559.63,55926.5,-1.0,09:25
+BANKNIFTY,2026-10-19,09:31,current,fixed,long,3min,55361.45,55286.51,55673.0,4.157,09:38
+BANKNIFTY,2026-10-19,09:31,current,trailing,long,3min,55361.45,55286.51,55673.0,2.892,09:50
+BANKNIFTY,2026-10-19,09:31,recent swing,fixed,long,3min,55361.45,55286.51,55673.0,4.157,09:38
+BANKNIFTY,2026-10-19,09:31,recent swing,trailing,long,3min,55361.45,55286.51,55673.0,2.892,09:50
+BANKNIFTY,2026-10-19,10:20,current,fixed,short,1min,55531.5,55556.33,55416.35,-1.0,10:22
+BANKNIFTY,2026-10-19,10:20,current,trailing,short,1min,55531.5,55556.33,55416.35,-1.0,10:22
+BANKNIFTY,2026-10-19,10:20,recent swing,fixed,short,1min,55531.5,55556.33,55416.35,-1.0,10:22
+BANKNIFTY,2026-10-19,10:20,recent swing,trailing,short,1min,55531.5,55556.33,55416.35,-1.0,10:22
+BANKNIFTY,2026-10-19,10:38,recent swing,fixed,long,1min,55523.4,55463.04,55726.4,-1.0,13:24
+BANKNIFTY,2026-10-19,10:38,recent swing,trailing,long,1min,55523.4,55463.04,55726.4,1.734,11:25
+BANKNIFTY,2026-10-19,10:43,current,fixed,short,1min,55541.9,55577.82,55465.6,-1.0,10:45
+BANKNIFTY,2026-10-19,10:43,current,trailing,short,1min,55541.9,55577.82,55465.6,-1.0,10:45
+BANKNIFTY,2026-10-21,09:17,current,fixed,short,3min,55700.25,55788.07,55467.15,-1.0,09:31
+BANKNIFTY,2026-10-21,09:17,current,trailing,short,3min,55700.25,55788.07,55467.15,-0.0,09:22
+BANKNIFTY,2026-10-21,09:17,recent swing,fixed,short,3min,55700.25,55788.07,55351.5,-1.0,09:31
+BANKNIFTY,2026-10-21,09:17,recent swing,trailing,short,3min,55700.25,55788.07,55351.5,-0.0,09:22
+BANKNIFTY,2026-10-21,09:30,current,trailing,short,3min,55756.6,55792.42,55561.85,-1.0,09:31
+BANKNIFTY,2026-10-21,09:30,recent swing,trailing,short,3min,55756.6,55792.42,55561.85,-1.0,09:31
+BANKNIFTY,2026-10-21,10:09,current,fixed,long,1min,55461.5,55395.22,55648.15,-1.0,10:13
+BANKNIFTY,2026-10-21,10:09,current,trailing,long,1min,55461.5,55395.22,55648.15,-1.0,10:13
+BANKNIFTY,2026-10-21,10:09,recent swing,fixed,long,1min,55461.5,55395.22,55648.15,-1.0,10:13
+BANKNIFTY,2026-10-21,10:09,recent swing,trailing,long,1min,55461.5,55395.22,55648.15,-1.0,10:13
+BANKNIFTY,2026-10-21,10:14,current,fixed,long,3min,55346.3,55277.27,55488.1,2.054,10:34
+BANKNIFTY,2026-10-21,10:14,current,trailing,long,3min,55346.3,55277.27,55488.1,2.854,10:36
+BANKNIFTY,2026-10-21,10:14,recent swing,fixed,long,3min,55346.3,55277.27,55488.1,2.054,10:34
+BANKNIFTY,2026-10-21,10:14,recent swing,trailing,long,3min,55346.3,55277.27,55488.1,2.854,10:36
+BANKNIFTY,2026-10-21,10:42,recent swing,fixed,short,1min,55580.45,55601.45,55492.6,4.183,10:46
+BANKNIFTY,2026-10-21,11:08,current,fixed,long,1min,55410.35,55388.27,55461.25,-1.0,11:09
+BANKNIFTY,2026-10-22,09:45,recent swing,fixed,short,1min,54617.45,54679.03,54459.35,-1.0,09:51
+BANKNIFTY,2026-10-22,09:45,recent swing,trailing,short,1min,54617.45,54679.03,54459.35,-1.0,09:51
+BANKNIFTY,2026-10-22,09:49,current,fixed,short,1min,54632.9,54673.13,54498.05,-1.0,09:51
+BANKNIFTY,2026-10-22,09:49,current,trailing,short,1min,54632.9,54673.13,54498.05,-1.0,09:51
+BANKNIFTY,2026-10-22,10:18,current,fixed,short,3min,54881.15,54933.08,54540.35,-1.0,10:23
+BANKNIFTY,2026-10-22,10:18,current,trailing,short,3min,54881.15,54933.08,54540.35,-0.0,10:22
+BANKNIFTY,2026-10-22,10:18,recent swing,fixed,short,3min,54881.15,54933.08,54498.05,-1.0,10:23
+BANKNIFTY,2026-10-22,10:18,recent swing,trailing,short,3min,54881.15,54933.08,54498.05,-0.0,10:22
+BANKNIFTY,2026-10-22,10:25,current,fixed,short,1min,54991.45,55085.07,54799.35,-1.0,10:35
+BANKNIFTY,2026-10-22,10:25,current,trailing,short,1min,54991.45,55085.07,54799.35,-1.0,10:35
+BANKNIFTY,2026-10-22,10:25,recent swing,fixed,short,1min,54991.45,55085.07,54799.35,-1.0,10:35
+BANKNIFTY,2026-10-22,10:25,recent swing,trailing,short,1min,54991.45,55085.07,54799.35,-1.0,10:35
+BANKNIFTY,2026-10-22,10:51,recent swing,fixed,long,1min,54864.8,54762.84,55300.75,-1.0,11:44
+BANKNIFTY,2026-10-22,10:51,recent swing,trailing,long,1min,54864.8,54762.84,55300.75,0.689,11:19
+BANKNIFTY,2026-10-22,11:01,current,fixed,long,1min,54938.25,54890.68,55134.45,-1.0,11:22
+BANKNIFTY,2026-10-22,11:01,current,trailing,long,1min,54938.25,54890.68,55134.45,0.0,11:18
+BANKNIFTY,2026-10-23,09:20,recent swing,fixed,long,1min,54757.0,54676.19,55134.45,-1.0,09:22
+BANKNIFTY,2026-10-23,09:20,recent swing,trailing,long,1min,54757.0,54676.19,55134.45,-1.0,09:22
+BANKNIFTY,2026-10-23,09:22,current,fixed,long,3min,54699.25,54645.12,54861.0,-1.0,09:40
+BANKNIFTY,2026-10-23,09:22,current,trailing,long,3min,54699.25,54645.12,54861.0,0.0,09:34
+BANKNIFTY,2026-10-23,09:23,recent swing,fixed,long,1min,54706.4,54630.89,55134.45,-1.0,09:46
+BANKNIFTY,2026-10-23,09:23,recent swing,trailing,long,1min,54706.4,54630.89,55134.45,0.0,09:34
+BANKNIFTY,2026-10-23,09:36,current,trailing,long,1min,54679.55,54649.32,54816.5,0.0,09:39
+BANKNIFTY,2026-10-23,09:36,recent swing,trailing,long,1min,54679.55,54649.32,54816.5,0.0,09:39
+BANKNIFTY,2026-10-23,09:48,current,fixed,short,1min,54642.35,54706.99,54498.05,2.232,09:56
+BANKNIFTY,2026-10-23,09:48,current,trailing,short,1min,54642.35,54706.99,54498.05,2.831,10:00
+BANKNIFTY,2026-10-23,09:48,recent swing,fixed,short,1min,54642.35,54706.99,54498.05,2.232,09:56
+BANKNIFTY,2026-10-23,09:48,recent swing,trailing,short,1min,54642.35,54706.99,54498.05,2.831,10:00
+BANKNIFTY,2026-10-23,10:36,current,fixed,long,1min,54209.4,54160.26,54340.35,-1.0,11:00
+BANKNIFTY,2026-10-23,10:36,current,trailing,long,1min,54209.4,54160.26,54340.35,0.0,10:40
+BANKNIFTY,2026-10-23,10:36,recent swing,fixed,long,1min,54209.4,54160.26,54340.35,-1.0,11:00
+BANKNIFTY,2026-10-23,11:13,current,fixed,short,1min,54299.9,54349.0,54180.15,-1.0,11:19
+BANKNIFTY,2026-10-26,09:37,recent swing,fixed,long,1min,53868.3,53808.4,54007.0,2.316,09:44
+BANKNIFTY,2026-10-26,09:37,recent swing,trailing,long,1min,53868.3,53808.4,54007.0,2.316,09:44
+BANKNIFTY,2026-10-26,09:59,current,fixed,short,1min,54288.9,54329.19,53942.35,-1.0,10:00
+BANKNIFTY,2026-10-26,09:59,current,trailing,short,1min,54288.9,54329.19,53942.35,-1.0,10:00
+BANKNIFTY,2026-10-26,09:59,recent swing,fixed,short,1min,54288.9,54329.19,53942.35,-1.0,10:00
+BANKNIFTY,2026-10-26,09:59,recent swing,trailing,short,1min,54288.9,54329.19,53942.35,-1.0,10:00
+BANKNIFTY,2026-10-26,10:03,current,fixed,short,1min,54266.55,54329.16,53942.35,-1.0,10:07
+BANKNIFTY,2026-10-26,10:03,current,trailing,short,1min,54266.55,54329.16,53942.35,-0.0,10:07
+BANKNIFTY,2026-10-26,10:03,recent swing,fixed,short,1min,54266.55,54329.16,53942.35,-1.0,10:07
+BANKNIFTY,2026-10-26,10:03,recent swing,trailing,short,1min,54266.55,54329.16,53942.35,-0.0,10:07
+BANKNIFTY,2026-10-26,10:16,current,fixed,short,1min,54296.9,54349.7,54181.2,2.191,10:27
+BANKNIFTY,2026-10-26,10:16,current,trailing,short,1min,54296.9,54349.7,54181.2,-0.0,10:20
+BANKNIFTY,2026-10-26,10:16,recent swing,fixed,short,1min,54296.9,54349.7,54181.2,2.191,10:27
+BANKNIFTY,2026-10-26,10:16,recent swing,trailing,short,1min,54296.9,54349.7,54181.2,-0.0,10:20
+BANKNIFTY,2026-10-26,10:27,current,trailing,long,1min,54171.0,54125.47,54318.9,0.0,10:36
+BANKNIFTY,2026-10-26,10:36,current,fixed,long,1min,54162.75,54137.16,54287.35,-1.0,10:37
+BANKNIFTY,2026-10-28,10:00,current,fixed,long,3min,53806.55,53770.66,53951.2,-1.0,10:07
+BANKNIFTY,2026-10-28,10:00,current,trailing,long,3min,53806.55,53770.66,53951.2,-1.0,10:07
+BANKNIFTY,2026-10-28,10:00,recent swing,fixed,long,3min,53806.55,53770.66,54027.4,-1.0,10:07
+BANKNIFTY,2026-10-28,10:00,recent swing,trailing,long,3min,53806.55,53770.66,54027.4,-1.0,10:07
+BANKNIFTY,2026-10-28,10:20,current,fixed,long,1min,53760.9,53707.03,53951.2,3.533,11:02
+BANKNIFTY,2026-10-28,10:20,current,trailing,long,1min,53760.9,53707.03,53951.2,3.975,11:15
+BANKNIFTY,2026-10-28,10:20,recent swing,fixed,long,1min,53760.9,53707.03,53951.2,3.533,11:02
+BANKNIFTY,2026-10-28,10:20,recent swing,trailing,long,1min,53760.9,53707.03,53951.2,3.975,11:15
+BANKNIFTY,2026-10-28,11:09,current,fixed,short,3min,54046.6,54078.7,53981.1,2.04,11:14
+BANKNIFTY,2026-10-28,11:09,recent swing,fixed,short,3min,54046.6,54078.7,53981.1,2.04,11:14
+BANKNIFTY,2026-10-28,11:18,recent swing,fixed,short,1min,54017.5,54048.78,53951.2,-1.0,11:25
+BANKNIFTY,2026-10-28,11:18,recent swing,trailing,short,1min,54017.5,54048.78,53951.2,-1.0,11:25
+BANKNIFTY,2026-10-28,11:28,current,fixed,short,1min,54106.95,54156.41,53981.1,-1.0,12:25
+BANKNIFTY,2026-10-28,11:28,current,trailing,short,1min,54106.95,54156.41,53981.1,-0.0,11:58
+BANKNIFTY,2026-10-28,11:28,recent swing,trailing,short,1min,54106.95,54156.41,53981.1,-0.0,11:58
+BANKNIFTY,2026-10-28,12:01,current,trailing,long,1min,54081.0,54057.38,54143.4,-1.0,12:02
+BANKNIFTY,2026-10-29,09:22,current,fixed,long,3min,54244.6,54214.51,54316.8,-1.0,09:23
+BANKNIFTY,2026-10-29,09:22,current,trailing,long,3min,54244.6,54214.51,54316.8,-1.0,09:23
+BANKNIFTY,2026-10-29,09:22,recent swing,fixed,long,3min,54244.6,54214.51,54316.8,-1.0,09:23
+BANKNIFTY,2026-10-29,09:22,recent swing,trailing,long,3min,54244.6,54214.51,54316.8,-1.0,09:23
+BANKNIFTY,2026-10-29,09:26,recent swing,fixed,short,3min,54286.5,54327.66,54201.6,-1.0,09:27
+BANKNIFTY,2026-10-29,09:26,recent swing,trailing,short,3min,54286.5,54327.66,54201.6,-1.0,09:27
+BANKNIFTY,2026-10-29,09:41,current,fixed,short,1min,54428.65,54466.63,54300.3,-1.0,10:08
+BANKNIFTY,2026-10-29,09:41,current,trailing,short,1min,54428.65,54466.63,54300.3,-0.0,09:52
+BANKNIFTY,2026-10-29,09:41,recent swing,fixed,short,1min,54428.65,54466.63,54267.4,-1.0,10:08
+BANKNIFTY,2026-10-29,09:41,recent swing,trailing,short,1min,54428.65,54466.63,54267.4,-0.0,09:52
+BANKNIFTY,2026-10-29,10:03,current,trailing,short,1min,54443.95,54460.31,54347.65,-1.0,10:05
+BANKNIFTY,2026-10-29,10:03,recent swing,trailing,short,1min,54443.95,54460.31,54347.65,-1.0,10:05
+BANKNIFTY,2026-10-29,10:09,current,fixed,short,1min,54509.4,54546.17,54382.7,-1.0,10:18
+BANKNIFTY,2026-10-29,10:09,current,trailing,short,1min,54509.4,54546.17,54382.7,-1.0,10:18
+BANKNIFTY,2026-10-29,10:09,recent swing,fixed,short,1min,54509.4,54546.17,54382.7,-1.0,10:18
+BANKNIFTY,2026-10-29,10:32,current,fixed,short,3min,54610.45,54668.1,54453.5,-1.0,13:55
+BANKNIFTY,2026-10-30,09:19,current,fixed,long,1min,54673.85,54615.62,54933.85,-1.0,10:11
+BANKNIFTY,2026-10-30,09:19,current,trailing,long,1min,54673.85,54615.62,54933.85,0.0,09:26
+BANKNIFTY,2026-10-30,09:19,recent swing,fixed,long,1min,54673.85,54615.62,54964.25,-1.0,10:11
+BANKNIFTY,2026-10-30,09:19,recent swing,trailing,long,1min,54673.85,54615.62,54964.25,0.0,09:26
+BANKNIFTY,2026-10-30,09:51,current,trailing,short,1min,54817.4,54852.34,54720.95,-1.0,09:52
+BANKNIFTY,2026-10-30,09:51,recent swing,trailing,short,1min,54817.4,54852.34,54720.95,-1.0,09:52
+BANKNIFTY,2026-10-30,09:56,current,trailing,long,1min,54766.4,54738.73,54825.0,-1.0,09:57
+BANKNIFTY,2026-10-30,09:56,recent swing,trailing,long,1min,54766.4,54738.73,54893.45,-1.0,09:57
+BANKNIFTY,2026-10-30,10:01,current,trailing,long,1min,54669.7,54644.17,54825.0,0.0,10:05
+BANKNIFTY,2026-10-30,10:01,recent swing,trailing,long,1min,54669.7,54644.17,54893.45,0.0,10:05
+BANKNIFTY,2026-10-30,10:12,current,fixed,long,3min,54640.6,54598.0,54825.0,-1.0,10:17
+BANKNIFTY,2026-10-30,10:12,recent swing,fixed,long,3min,54640.6,54598.0,54825.0,-1.0,10:17
+BANKNIFTY,2026-10-30,10:19,current,fixed,long,1min,54611.0,54566.35,54720.95,2.462,10:57
+BANKNIFTY,2026-10-30,10:19,recent swing,fixed,long,1min,54611.0,54566.35,54720.95,2.462,10:57
+BANKNIFTY,2026-10-30,10:59,recent swing,fixed,short,1min,54734.65,54778.23,54630.15,-1.0,11:10
+BANKNIFTY,2026-10-30,12:09,current,fixed,long,1min,54998.2,54965.29,55068.5,-1.0,12:13
+BANKNIFTY,2026-11-02,09:17,current,fixed,short,3min,54929.55,55063.45,54641.7,2.15,13:10
+BANKNIFTY,2026-11-02,09:17,current,trailing,short,3min,54929.55,55063.45,54641.7,0.331,10:26
+BANKNIFTY,2026-11-02,09:17,recent swing,fixed,short,3min,54929.55,55063.45,54583.35,2.586,13:39
+BANKNIFTY,2026-11-02,09:17,recent swing,trailing,short,3min,54929.55,55063.45,54583.35,0.331,10:26
+BANKNIFTY,2026-11-02,10:27,recent swing,trailing,short,1min,54896.15,54938.33,54753.35,-1.0,10:34
+BANKNIFTY,2026-11-02,10:47,current,trailing,short,1min,54990.8,55010.78,54862.95,5.544,11:31
+BANKNIFTY,2026-11-02,10:47,recent swing,trailing,short,1min,54990.8,55010.78,54862.95,5.544,11:31
+BANKNIFTY,2026-11-02,12:03,recent swing,trailing,short,1min,54821.25,54864.63,54701.9,-1.0,12:04
+BANKNIFTY,2026-11-02,12:13,current,trailing,short,1min,54920.75,54943.37,54813.5,-1.0,12:16
+BANKNIFTY,2026-11-02,12:18,current,trailing,long,1min,54927.35,54900.76,54986.45,0.0,12:33
+BANKNIFTY,2026-11-02,13:11,current,fixed,long,1min,54654.5,54588.03,54869.85,-1.0,13:39
+BANKNIFTY,2026-11-03,11:06,recent swing,fixed,long,1min,55465.75,55442.59,55599.5,-1.0,11:33
+BANKNIFTY,2026-11-03,11:06,recent swing,trailing,long,1min,55465.75,55442.59,55599.5,0.0,11:13
+BANKNIFTY,2026-11-03,11:13,current,fixed,long,3min,55469.55,55447.79,55519.95,2.316,11:21
+BANKNIFTY,2026-11-03,11:13,current,trailing,long,3min,55469.55,55447.79,55519.95,1.499,11:29
+BANKNIFTY,2026-11-03,11:14,recent swing,trailing,long,1min,55465.5,55445.99,55505.65,2.058,11:17
+BANKNIFTY,2026-11-03,11:22,recent swing,trailing,short,1min,55542.85,55566.64,55455.95,-0.0,11:27
+BANKNIFTY,2026-11-03,11:38,recent swing,fixed,short,1min,55496.6,55530.54,55425.15,-1.0,11:47
+BANKNIFTY,2026-11-03,11:38,recent swing,trailing,short,1min,55496.6,55530.54,55425.15,-1.0,11:47
+BANKNIFTY,2026-11-03,11:54,recent swing,fixed,short,1min,55535.6,55555.92,55455.95,-1.0,11:55
+BANKNIFTY,2026-11-03,11:57,current,fixed,short,1min,55566.35,55586.93,55505.65,2.949,12:11
+BANKNIFTY,2026-11-03,11:57,current,trailing,short,1min,55566.35,55586.93,55505.65,-0.0,12:05
+BANKNIFTY,2026-11-03,11:57,recent swing,fixed,short,1min,55566.35,55586.93,55455.95,5.364,12:11
+BANKNIFTY,2026-11-03,12:33,current,fixed,short,3min,55528.85,55556.29,55455.95,-1.0,12:55
+BANKNIFTY,2026-11-03,12:33,current,trailing,short,3min,55528.85,55556.29,55455.95,-0.0,12:38
+BANKNIFTY,2026-11-03,12:47,current,trailing,long,1min,55486.2,55461.56,55545.75,2.417,12:54
+BANKNIFTY,2026-11-04,09:17,current,fixed,short,1min,55624.25,55652.05,55470.55,-1.0,09:18
+BANKNIFTY,2026-11-04,09:17,current,trailing,short,1min,55624.25,55652.05,55470.55,-1.0,09:18
+BANKNIFTY,2026-11-04,09:17,recent swing,fixed,short,1min,55624.25,55652.05,55282.8,-1.0,09:18
+BANKNIFTY,2026-11-04,09:17,recent swing,trailing,short,1min,55624.25,55652.05,55282.8,-1.0,09:18
+BANKNIFTY,2026-11-04,09:51,recent swing,fixed,short,1min,55782.0,55816.95,55685.45,2.763,09:59
+BANKNIFTY,2026-11-04,09:51,recent swing,trailing,short,1min,55782.0,55816.95,55685.45,0.69,10:05
+BANKNIFTY,2026-11-04,09:52,current,fixed,long,1min,55764.55,55739.39,55855.35,-1.0,09:56
+BANKNIFTY,2026-11-04,09:52,current,trailing,long,1min,55764.55,55739.39,55855.35,0.0,09:56
+BANKNIFTY,2026-11-04,10:06,recent swing,fixed,short,1min,55766.35,55789.77,55599.5,-1.0,10:11
+BANKNIFTY,2026-11-04,10:06,recent swing,trailing,short,1min,55766.35,55789.77,55599.5,-1.0,10:11
+BANKNIFTY,2026-11-04,10:36,recent swing,fixed,short,1min,55590.9,55650.03,55470.55,-1.0,10:47
+BANKNIFTY,2026-11-04,10:36,recent swing,trailing,short,1min,55590.9,55650.03,55470.55,-1.0,10:47
+BANKNIFTY,2026-11-04,10:46,current,fixed,short,1min,55593.65,55617.45,55540.05,-1.0,10:47
+BANKNIFTY,2026-11-04,10:46,current,trailing,short,1min,55593.65,55617.45,55540.05,-1.0,10:47
+BANKNIFTY,2026-11-04,12:29,current,fixed,short,1min,55634.85,55657.28,55512.15,-1.0,13:08
+BANKNIFTY,2026-11-04,12:29,current,trailing,short,1min,55634.85,55657.28,55512.15,-0.0,12:31
+BANKNIFTY,2026-11-05,09:36,current,fixed,short,1min,56767.5,56831.38,55946.85,-1.0,09:38
+BANKNIFTY,2026-11-05,09:36,current,trailing,short,1min,56767.5,56831.38,55946.85,-1.0,09:38
+BANKNIFTY,2026-11-05,09:36,recent swing,fixed,short,1min,56767.5,56831.38,55946.85,-1.0,09:38
+BANKNIFTY,2026-11-05,09:36,recent swing,trailing,short,1min,56767.5,56831.38,55946.85,-1.0,09:38
+BANKNIFTY,2026-11-05,10:53,current,fixed,long,1min,57019.25,56995.46,57078.1,2.474,11:00
+BANKNIFTY,2026-11-05,10:53,current,trailing,long,1min,57019.25,56995.46,57078.1,0.0,10:58
+BANKNIFTY,2026-11-05,10:53,recent swing,fixed,long,1min,57019.25,56995.46,57078.1,2.474,11:00
+BANKNIFTY,2026-11-05,10:53,recent swing,trailing,long,1min,57019.25,56995.46,57078.1,0.0,10:58
+BANKNIFTY,2026-11-05,11:12,recent swing,fixed,short,1min,57084.3,57103.89,56985.45,-1.0,11:20
+BANKNIFTY,2026-11-05,11:12,recent swing,trailing,short,1min,57084.3,57103.89,56985.45,-0.0,11:17
+BANKNIFTY,2026-11-05,11:49,current,fixed,short,1min,57264.4,57298.37,57191.4,-1.0,11:51
+BANKNIFTY,2026-11-05,11:49,current,trailing,short,1min,57264.4,57298.37,57191.4,-1.0,11:51
+BANKNIFTY,2026-11-05,11:49,recent swing,fixed,short,1min,57264.4,57298.37,57191.4,-1.0,11:51
+BANKNIFTY,2026-11-05,11:49,recent swing,trailing,short,1min,57264.4,57298.37,57191.4,-1.0,11:51
+BANKNIFTY,2026-11-05,12:34,current,fixed,long,1min,57321.35,57288.24,57393.85,2.19,12:37
+BANKNIFTY,2026-11-05,12:34,current,trailing,long,1min,57321.35,57288.24,57393.85,2.19,12:37
+BANKNIFTY,2026-11-06,09:19,current,fixed,long,1min,57575.8,57508.43,57807.55,-1.0,09:25
+BANKNIFTY,2026-11-06,09:19,current,trailing,long,1min,57575.8,57508.43,57807.55,0.0,09:23
+BANKNIFTY,2026-11-06,09:19,recent swing,fixed,long,1min,57575.8,57508.43,57822.85,-1.0,09:25
+BANKNIFTY,2026-11-06,09:19,recent swing,trailing,long,1min,57575.8,57508.43,57822.85,0.0,09:23
+BANKNIFTY,2026-11-06,09:26,current,fixed,long,1min,57482.75,57413.6,57681.95,2.881,09:36
+BANKNIFTY,2026-11-06,09:26,current,trailing,long,1min,57482.75,57413.6,57681.95,4.918,09:49
+BANKNIFTY,2026-11-06,09:26,recent swing,fixed,long,1min,57482.75,57413.6,57681.95,2.881,09:36
+BANKNIFTY,2026-11-06,09:26,recent swing,trailing,long,1min,57482.75,57413.6,57681.95,4.918,09:49
+BANKNIFTY,2026-11-06,10:42,current,fixed,long,3min,57750.25,57712.84,57952.2,-1.0,10:45
+BANKNIFTY,2026-11-06,10:42,current,trailing,long,3min,57750.25,57712.84,57952.2,-1.0,10:45
+BANKNIFTY,2026-11-06,10:42,recent swing,fixed,long,3min,57750.25,57712.84,57969.75,-1.0,10:45
+BANKNIFTY,2026-11-06,10:42,recent swing,trailing,long,3min,57750.25,57712.84,57969.75,-1.0,10:45
+BANKNIFTY,2026-11-06,11:12,recent swing,fixed,short,1min,57836.1,57863.38,57389.35,-1.0,11:37
+BANKNIFTY,2026-11-06,11:12,recent swing,trailing,short,1min,57836.1,57863.38,57389.35,-0.0,11:16
+BANKNIFTY,2026-11-06,11:16,current,fixed,short,1min,57815.25,57860.36,57589.1,-1.0,11:34
+BANKNIFTY,2026-11-06,11:16,current,trailing,short,1min,57815.25,57860.36,57589.1,-0.0,11:27
+BANKNIFTY,2026-11-09,10:42,current,fixed,long,3min,58971.05,58935.21,59218.15,-1.0,10:43
+BANKNIFTY,2026-11-09,10:42,current,trailing,long,3min,58971.05,58935.21,59218.15,-1.0,10:43
+BANKNIFTY,2026-11-09,10:42,recent swing,fixed,long,3min,58971.05,58935.21,59218.15,-1.0,10:43
+BANKNIFTY,2026-11-09,10:42,recent swing,trailing,long,3min,58971.05,58935.21,59218.15,-1.0,10:43
+BANKNIFTY,2026-11-09,10:48,current,fixed,long,1min,58967.3,58855.69,59218.15,2.248,11:26
+BANKNIFTY,2026-11-09,10:48,current,trailing,long,1min,58967.3,58855.69,59218.15,0.601,11:07
+BANKNIFTY,2026-11-09,10:48,recent swing,fixed,long,1min,58967.3,58855.69,59218.15,2.248,11:26
+BANKNIFTY,2026-11-09,10:48,recent swing,trailing,long,1min,58967.3,58855.69,59218.15,0.601,11:07
+BANKNIFTY,2026-11-09,12:02,current,fixed,long,1min,59244.5,59195.66,59357.95,-1.0,12:12
+BANKNIFTY,2026-11-09,12:02,current,trailing,long,1min,59244.5,59195.66,59357.95,0.0,12:10
+BANKNIFTY,2026-11-09,12:02,recent swing,fixed,long,1min,59244.5,59195.66,59393.45,-1.0,12:12
+BANKNIFTY,2026-11-09,12:02,recent swing,trailing,long,1min,59244.5,59195.66,59393.45,0.0,12:10
+BANKNIFTY,2026-11-09,12:12,recent swing,trailing,long,3min,59220.95,59160.54,59357.95,0.0,13:09
+BANKNIFTY,2026-11-09,12:18,current,fixed,long,1min,59234.55,59191.27,59357.95,-1.0,12:22
+BANKNIFTY,2026-11-09,12:18,current,trailing,long,1min,59234.55,59191.27,59357.95,-1.0,12:22
+BANKNIFTY,2026-11-09,12:18,recent swing,fixed,long,1min,59234.55,59191.27,59357.95,-1.0,12:22
+BANKNIFTY,2026-11-11,11:51,current,fixed,long,3min,61323.55,61302.45,61394.3,-1.0,11:53
+BANKNIFTY,2026-11-11,11:51,current,trailing,long,3min,61323.55,61302.45,61394.3,-1.0,11:53
+BANKNIFTY,2026-11-11,11:51,recent swing,fixed,long,3min,61323.55,61302.45,61394.3,-1.0,11:53
+BANKNIFTY,2026-11-11,11:51,recent swing,trailing,long,3min,61323.55,61302.45,61394.3,-1.0,11:53
+BANKNIFTY,2026-11-11,12:16,current,fixed,long,1min,61023.75,60956.92,61394.3,-1.0,12:27
+BANKNIFTY,2026-11-11,12:16,current,trailing,long,1min,61023.75,60956.92,61394.3,0.0,12:26
+BANKNIFTY,2026-11-11,12:16,recent swing,fixed,long,1min,61023.75,60956.92,61394.3,-1.0,12:27
+BANKNIFTY,2026-11-11,12:16,recent swing,trailing,long,1min,61023.75,60956.92,61394.3,0.0,12:26
+BANKNIFTY,2026-11-11,12:36,current,fixed,long,1min,60892.25,60864.25,61050.0,-1.0,13:09
+BANKNIFTY,2026-11-11,12:36,current,trailing,long,1min,60892.25,60864.25,61050.0,0.0,12:40
+BANKNIFTY,2026-11-11,12:36,recent swing,fixed,long,1min,60892.25,60864.25,61050.0,-1.0,13:09
+BANKNIFTY,2026-11-11,12:36,recent swing,trailing,long,1min,60892.25,60864.25,61050.0,0.0,12:40
+BANKNIFTY,2026-11-11,12:43,current,trailing,short,1min,60938.8,60972.4,60845.15,-0.0,12:49
+BANKNIFTY,2026-11-11,12:43,recent swing,trailing,short,1min,60938.8,60972.4,60845.15,-0.0,12:49
+BANKNIFTY,2026-11-11,13:10,current,fixed,long,3min,60856.35,60809.07,60975.65,-1.0,13:32
+BANKNIFTY,2026-11-11,13:10,recent swing,fixed,long,3min,60856.35,60809.07,61026.55,-1.0,13:32
+BANKNIFTY,2026-11-12,09:17,current,fixed,short,1min,61015.85,61113.18,60812.55,-1.0,09:19
+BANKNIFTY,2026-11-12,09:17,current,trailing,short,1min,61015.85,61113.18,60812.55,-1.0,09:19
+BANKNIFTY,2026-11-12,09:17,recent swing,fixed,short,1min,61015.85,61113.18,60376.1,-1.0,09:19
+BANKNIFTY,2026-11-12,09:17,recent swing,trailing,short,1min,61015.85,61113.18,60376.1,-1.0,09:19
+BANKNIFTY,2026-11-12,09:38,current,fixed,short,1min,61321.45,61359.74,60944.95,-1.0,10:01
+BANKNIFTY,2026-11-12,09:38,current,trailing,short,1min,61321.45,61359.74,60944.95,-0.0,09:40
+BANKNIFTY,2026-11-12,09:38,recent swing,fixed,short,1min,61321.45,61359.74,60944.95,-1.0,10:01
+BANKNIFTY,2026-11-12,09:38,recent swing,trailing,short,1min,61321.45,61359.74,60944.95,-0.0,09:40
+BANKNIFTY,2026-11-12,09:43,current,trailing,short,1min,61340.9,61369.22,61195.5,-0.0,09:46
+BANKNIFTY,2026-11-12,09:43,recent swing,trailing,short,1min,61340.9,61369.22,61195.5,-0.0,09:46
+BANKNIFTY,2026-11-12,09:48,current,trailing,long,1min,61253.25,61209.35,61394.3,3.213,10:01
+BANKNIFTY,2026-11-12,09:48,recent swing,trailing,long,1min,61253.25,61209.35,61394.3,3.213,10:01
+BANKNIFTY,2026-11-12,10:12,current,fixed,long,1min,61235.75,61179.59,61348.9,2.015,10:16
+BANKNIFTY,2026-11-12,10:12,recent swing,fixed,long,1min,61235.75,61179.59,61394.3,-1.0,11:15
+BANKNIFTY,2026-11-12,10:32,current,fixed,long,1min,61261.0,61219.87,61348.9,2.137,10:45
+BANKNIFTY,2026-11-12,11:30,recent swing,fixed,long,1min,61173.0,61149.04,61267.85,3.959,11:36
+BANKNIFTY,2026-11-13,09:27,current,fixed,short,1min,60950.2,61054.24,60723.1,-1.0,09:37
+BANKNIFTY,2026-11-13,09:27,current,trailing,short,1min,60950.2,61054.24,60723.1,-1.0,09:37
+BANKNIFTY,2026-11-13,09:27,recent swing,fixed,short,1min,60950.2,61054.24,60723.1,-1.0,09:37
+BANKNIFTY,2026-11-13,09:27,recent swing,trailing,short,1min,60950.2,61054.24,60723.1,-1.0,09:37
+BANKNIFTY,2026-11-13,09:41,current,fixed,long,1min,60943.25,60911.02,61065.5,3.793,09:48
+BANKNIFTY,2026-11-13,09:41,current,trailing,long,1min,60943.25,60911.02,61065.5,2.938,10:12
+BANKNIFTY,2026-11-13,09:41,recent swing,fixed,long,1min,60943.25,60911.02,61163.9,6.846,10:46
+BANKNIFTY,2026-11-13,09:41,recent swing,trailing,long,1min,60943.25,60911.02,61163.9,2.938,10:12
+BANKNIFTY,2026-11-13,10:32,recent swing,trailing,short,3min,61039.4,61056.66,60919.5,-1.0,10:33
+BANKNIFTY,2026-11-13,10:36,recent swing,trailing,short,1min,61057.45,61116.07,60919.5,-1.0,10:44
+BANKNIFTY,2026-11-13,10:58,recent swing,fixed,long,1min,61095.9,61066.58,61237.3,-1.0,10:59
+BANKNIFTY,2026-11-13,11:08,recent swing,fixed,long,1min,61030.95,60984.35,61237.3,-1.0,11:16
+BANKNIFTY,2026-11-13,12:21,current,fixed,short,1min,60827.2,60855.0,60723.1,-1.0,12:22
+BANKNIFTY,2026-11-13,12:21,current,trailing,short,1min,60827.2,60855.0,60723.1,-1.0,12:22
+BANKNIFTY,2026-11-13,12:25,current,fixed,short,1min,60885.45,60918.27,60723.1,-1.0,12:29
+BANKNIFTY,2026-11-13,12:25,current,trailing,short,1min,60885.45,60918.27,60723.1,-1.0,12:29
+BANKNIFTY,2026-11-16,09:17,current,fixed,short,3min,61423.55,61526.12,60992.5,-1.0,09:50
+BANKNIFTY,2026-11-16,09:17,current,trailing,short,3min,61423.55,61526.12,60992.5,-0.0,09:19
+BANKNIFTY,2026-11-16,09:17,recent swing,fixed,short,3min,61423.55,61526.12,60921.0,-1.0,09:50
+BANKNIFTY,2026-11-16,09:17,recent swing,trailing,short,3min,61423.55,61526.12,60921.0,-0.0,09:19
+BANKNIFTY,2026-11-16,09:23,current,trailing,short,3min,61415.9,61509.59,60992.5,-0.0,09:39
+BANKNIFTY,2026-11-16,09:23,recent swing,trailing,short,3min,61415.9,61509.59,60921.0,-0.0,09:39
+BANKNIFTY,2026-11-16,09:46,current,trailing,short,3min,61463.3,61493.52,61300.55,-1.0,09:47
+BANKNIFTY,2026-11-16,09:46,recent swing,trailing,short,3min,61463.3,61493.52,61300.55,-1.0,09:47
+BANKNIFTY,2026-11-16,10:13,current,fixed,short,1min,61666.6,61706.7,61518.5,3.693,10:29
+BANKNIFTY,2026-11-16,10:13,current,trailing,short,1min,61666.6,61706.7,61518.5,7.188,10:59
+BANKNIFTY,2026-11-16,10:13,recent swing,fixed,short,1min,61666.6,61706.7,61518.5,3.693,10:29
+BANKNIFTY,2026-11-16,10:13,recent swing,trailing,short,1min,61666.6,61706.7,61518.5,7.188,10:59
+BANKNIFTY,2026-11-16,10:36,current,fixed,long,1min,61402.65,61371.07,61507.75,-1.0,10:37
+BANKNIFTY,2026-11-16,10:36,recent swing,fixed,long,1min,61402.65,61371.07,61712.8,-1.0,10:37
+BANKNIFTY,2026-11-16,12:03,current,fixed,short,1min,61493.3,61544.43,61366.4,-1.0,12:09
+BANKNIFTY,2026-11-16,12:03,recent swing,fixed,short,1min,61493.3,61544.43,61300.55,-1.0,12:09
+BANKNIFTY,2026-11-17,10:34,current,fixed,long,3min,62216.85,62183.42,62324.55,-1.0,10:41
+BANKNIFTY,2026-11-17,10:34,current,trailing,long,3min,62216.85,62183.42,62324.55,0.0,10:40
+BANKNIFTY,2026-11-17,10:34,recent swing,fixed,long,3min,62216.85,62183.42,62324.55,-1.0,10:41
+BANKNIFTY,2026-11-17,10:34,recent swing,trailing,long,3min,62216.85,62183.42,62324.55,0.0,10:40
+BANKNIFTY,2026-11-17,10:46,current,fixed,short,1min,62198.05,62253.76,61875.05,-1.0,10:50
+BANKNIFTY,2026-11-17,10:46,current,trailing,short,1min,62198.05,62253.76,61875.05,-1.0,10:50
+BANKNIFTY,2026-11-17,10:46,recent swing,fixed,short,1min,62198.05,62253.76,61875.05,-1.0,10:50
+BANKNIFTY,2026-11-17,10:46,recent swing,trailing,short,1min,62198.05,62253.76,61875.05,-1.0,10:50
+BANKNIFTY,2026-11-17,10:58,recent swing,fixed,short,1min,62278.4,62329.5,62147.6,-1.0,11:19
+BANKNIFTY,2026-11-17,10:58,recent swing,trailing,short,1min,62278.4,62329.5,62147.6,-1.0,11:19
+BANKNIFTY,2026-11-17,11:17,current,fixed,short,1min,62293.6,62311.82,62222.05,-1.0,11:19
+BANKNIFTY,2026-11-17,11:17,current,trailing,short,1min,62293.6,62311.82,62222.05,-1.0,11:19
+BANKNIFTY,2026-11-17,11:31,current,fixed,long,3min,62317.95,62301.05,62374.25,3.331,11:39
+BANKNIFTY,2026-11-17,11:31,current,trailing,long,3min,62317.95,62301.05,62374.25,0.0,11:33
+BANKNIFTY,2026-11-17,11:31,recent swing,fixed,long,3min,62317.95,62301.05,62374.25,3.331,11:39
+BANKNIFTY,2026-11-17,11:31,recent swing,trailing,long,3min,62317.95,62301.05,62374.25,0.0,11:33
+BANKNIFTY,2026-11-18,09:22,recent swing,fixed,long,1min,62208.65,62151.74,62370.95,-1.0,09:28
+BANKNIFTY,2026-11-18,09:22,recent swing,trailing,long,1min,62208.65,62151.74,62370.95,0.0,09:26
+BANKNIFTY,2026-11-18,09:41,current,fixed,long,1min,62013.85,61961.79,62207.1,-1.0,09:43
+BANKNIFTY,2026-11-18,09:41,current,trailing,long,1min,62013.85,61961.79,62207.1,-1.0,09:43
+BANKNIFTY,2026-11-18,09:41,recent swing,fixed,long,1min,62013.85,61961.79,62207.1,-1.0,09:43
+BANKNIFTY,2026-11-18,09:41,recent swing,trailing,long,1min,62013.85,61961.79,62207.1,-1.0,09:43
+BANKNIFTY,2026-11-18,09:47,current,fixed,long,3min,61835.15,61739.08,62207.1,3.872,11:21
+BANKNIFTY,2026-11-18,09:47,current,trailing,long,3min,61835.15,61739.08,62207.1,2.378,10:42
+BANKNIFTY,2026-11-18,09:47,recent swing,fixed,long,3min,61835.15,61739.08,62207.1,3.872,11:21
+BANKNIFTY,2026-11-18,09:47,recent swing,trailing,long,3min,61835.15,61739.08,62207.1,2.378,10:42
+BANKNIFTY,2026-11-18,11:02,current,trailing,short,1min,62057.3,62097.54,61975.15,-1.0,11:10
+BANKNIFTY,2026-11-18,11:02,recent swing,trailing,short,1min,62057.3,62097.54,61975.15,-1.0,11:10
+BANKNIFTY,2026-11-18,11:23,current,fixed,short,1min,62227.65,62273.1,62073.95,-1.0,12:17
+BANKNIFTY,2026-11-18,11:23,current,trailing,short,1min,62227.65,62273.1,62073.95,0.904,11:49
+BANKNIFTY,2026-11-18,11:23,recent swing,fixed,short,1min,62227.65,62273.1,62073.95,-1.0,12:17
+BANKNIFTY,2026-11-18,12:33,current,fixed,long,1min,62065.6,62039.98,62192.25,-1.0,12:44
+BANKNIFTY,2026-11-19,09:31,recent swing,fixed,long,1min,62000.35,61934.88,62301.8,4.604,09:47
+BANKNIFTY,2026-11-19,09:31,recent swing,trailing,long,1min,62000.35,61934.88,62301.8,6.539,10:11
+BANKNIFTY,2026-11-19,09:44,current,fixed,short,1min,62244.95,62298.33,62038.65,-1.0,09:47
+BANKNIFTY,2026-11-19,09:44,current,trailing,short,1min,62244.95,62298.33,62038.65,-1.0,09:47
+BANKNIFTY,2026-11-19,09:49,current,fixed,short,3min,62321.4,62365.64,62207.1,-1.0,09:51
+BANKNIFTY,2026-11-19,09:49,current,trailing,short,3min,62321.4,62365.64,62207.1,-1.0,09:51
+BANKNIFTY,2026-11-19,09:49,recent swing,fixed,short,3min,62321.4,62365.64,62207.1,-1.0,09:51
+BANKNIFTY,2026-11-19,09:52,current,fixed,short,1min,62383.6,62432.23,62192.25,-1.0,10:13
+BANKNIFTY,2026-11-19,09:52,current,trailing,short,1min,62383.6,62432.23,62192.25,-0.0,09:59
+BANKNIFTY,2026-11-19,09:52,recent swing,fixed,short,1min,62383.6,62432.23,62192.25,-1.0,10:13
+BANKNIFTY,2026-11-19,10:31,current,fixed,long,3min,62412.0,62370.07,62626.45,-1.0,10:58
+BANKNIFTY,2026-11-19,10:31,current,trailing,long,3min,62412.0,62370.07,62626.45,0.0,10:37
+BANKNIFTY,2026-11-19,10:35,recent swing,fixed,long,3min,62428.4,62399.38,62626.45,-1.0,10:53
+BANKNIFTY,2026-11-19,10:35,recent swing,trailing,long,3min,62428.4,62399.38,62626.45,0.0,10:44
+BANKNIFTY,2026-11-19,10:46,recent swing,trailing,long,3min,62436.0,62401.56,62626.45,-1.0,10:53
+BANKNIFTY,2026-11-19,10:55,recent swing,trailing,long,3min,62411.45,62382.5,62484.8,-1.0,10:58
+BANKNIFTY,2026-11-20,10:04,current,fixed,long,1min,63160.35,63103.12,63291.6,-1.0,10:20
+BANKNIFTY,2026-11-20,10:04,current,trailing,long,1min,63160.35,63103.12,63291.6,0.0,10:10
+BANKNIFTY,2026-11-20,10:04,recent swing,fixed,long,1min,63160.35,63103.12,63291.6,-1.0,10:20
+BANKNIFTY,2026-11-20,10:04,recent swing,trailing,long,1min,63160.35,63103.12,63291.6,0.0,10:10
+BANKNIFTY,2026-11-20,10:22,current,fixed,long,3min,63055.65,62969.5,63245.0,2.198,10:38
+BANKNIFTY,2026-11-20,10:22,current,trailing,long,3min,63055.65,62969.5,63245.0,2.739,10:48
+BANKNIFTY,2026-11-20,10:22,recent swing,fixed,long,3min,63055.65,62969.5,63245.0,2.198,10:38
+BANKNIFTY,2026-11-20,10:22,recent swing,trailing,long,3min,63055.65,62969.5,63245.0,2.739,10:48
+BANKNIFTY,2026-11-20,11:17,recent swing,fixed,short,1min,63351.0,63382.48,63245.0,-1.0,11:21
+BANKNIFTY,2026-11-20,11:17,recent swing,trailing,short,1min,63351.0,63382.48,63245.0,-1.0,11:21
+BANKNIFTY,2026-11-20,11:22,recent swing,fixed,short,1min,63385.8,63433.37,63245.0,-1.0,11:24
+BANKNIFTY,2026-11-20,11:22,recent swing,trailing,short,1min,63385.8,63433.37,63245.0,-1.0,11:24
+BANKNIFTY,2026-11-20,11:29,current,fixed,long,3min,63327.05,63282.03,63421.3,2.094,11:38
+BANKNIFTY,2026-11-20,11:29,current,trailing,long,3min,63327.05,63282.03,63421.3,2.763,11:40
+BANKNIFTY,2026-11-20,12:53,current,fixed,short,1min,64305.1,64451.96,63451.45,-1.0,13:07
+BANKNIFTY,2026-11-20,12:53,current,trailing,short,1min,64305.1,64451.96,63451.45,-1.0,13:07
+BANKNIFTY,2026-11-25,09:17,current,fixed,short,1min,63682.45,63773.9,62896.2,-1.0,09:18
+BANKNIFTY,2026-11-25,09:17,current,trailing,short,1min,63682.45,63773.9,62896.2,-1.0,09:18
+BANKNIFTY,2026-11-25,09:17,recent swing,fixed,short,1min,63682.45,63773.9,62470.15,-1.0,09:18
+BANKNIFTY,2026-11-25,09:17,recent swing,trailing,short,1min,63682.45,63773.9,62470.15,-1.0,09:18
+BANKNIFTY,2026-11-25,09:52,current,fixed,short,1min,63708.9,63790.25,63338.05,-1.0,09:54
+BANKNIFTY,2026-11-25,09:52,current,trailing,short,1min,63708.9,63790.25,63338.05,-1.0,09:54
+BANKNIFTY,2026-11-25,09:52,recent swing,fixed,short,1min,63708.9,63790.25,63338.05,-1.0,09:54
+BANKNIFTY,2026-11-25,09:52,recent swing,trailing,short,1min,63708.9,63790.25,63338.05,-1.0,09:54
+BANKNIFTY,2026-11-25,10:24,current,fixed,long,1min,63644.25,63594.64,63814.4,3.43,10:31
+BANKNIFTY,2026-11-25,10:24,current,trailing,long,1min,63644.25,63594.64,63814.4,6.196,11:23
+BANKNIFTY,2026-11-25,10:24,recent swing,fixed,long,1min,63644.25,63594.64,63814.4,3.43,10:31
+BANKNIFTY,2026-11-25,10:24,recent swing,trailing,long,1min,63644.25,63594.64,63814.4,6.196,11:23
+BANKNIFTY,2026-11-25,11:23,current,fixed,long,3min,63958.7,63926.63,64039.6,-1.0,11:33
+BANKNIFTY,2026-11-25,11:23,recent swing,fixed,long,3min,63958.7,63926.63,64039.6,-1.0,11:33
+BANKNIFTY,2026-11-25,12:05,recent swing,trailing,long,1min,64019.15,63990.98,64133.8,-1.0,12:06
+BANKNIFTY,2026-11-25,12:11,current,trailing,long,3min,63866.75,63820.18,64039.6,0.662,12:27
+BANKNIFTY,2026-11-26,09:19,current,fixed,short,3min,63839.95,63924.03,63611.95,-1.0,09:33
+BANKNIFTY,2026-11-26,09:19,current,trailing,short,3min,63839.95,63924.03,63611.95,-0.0,09:31
+BANKNIFTY,2026-11-26,09:19,recent swing,fixed,short,3min,63839.95,63924.03,63432.35,-1.0,09:33
+BANKNIFTY,2026-11-26,09:19,recent swing,trailing,short,3min,63839.95,63924.03,63432.35,-0.0,09:31
+BANKNIFTY,2026-11-26,09:32,current,trailing,short,3min,63881.05,63931.8,63688.4,-1.0,09:33
+BANKNIFTY,2026-11-26,09:32,recent swing,trailing,short,3min,63881.05,63931.8,63688.4,-1.0,09:33
+BANKNIFTY,2026-11-26,09:44,recent swing,fixed,long,1min,63598.75,63523.4,63973.0,4.967,10:21
+BANKNIFTY,2026-11-26,09:44,recent swing,trailing,long,1min,63598.75,63523.4,63973.0,1.833,10:15
+BANKNIFTY,2026-11-26,10:17,recent swing,trailing,short,3min,63851.25,63915.71,63703.25,-1.0,10:19
+BANKNIFTY,2026-11-26,10:19,current,fixed,short,1min,63938.6,63982.77,63747.5,-1.0,10:21
+BANKNIFTY,2026-11-26,10:19,current,trailing,short,1min,63938.6,63982.77,63747.5,-1.0,10:21
+BANKNIFTY,2026-11-26,10:30,current,fixed,short,1min,63975.85,64008.28,63894.8,-1.0,10:31
+BANKNIFTY,2026-11-26,10:30,current,trailing,short,1min,63975.85,64008.28,63894.8,-1.0,10:31
+BANKNIFTY,2026-11-26,10:30,recent swing,fixed,short,1min,63975.85,64008.28,63860.15,-1.0,10:31
+BANKNIFTY,2026-11-26,10:35,current,fixed,long,3min,63966.45,63920.26,64133.8,-1.0,10:36
+BANKNIFTY,2026-11-26,10:35,recent swing,fixed,long,3min,63966.45,63920.26,64133.8,-1.0,10:36
+BANKNIFTY,2026-11-27,09:18,recent swing,fixed,short,1min,63657.95,63744.82,62745.2,-1.0,09:39
+BANKNIFTY,2026-11-27,09:18,recent swing,trailing,short,1min,63657.95,63744.82,62745.2,-0.0,09:22
+BANKNIFTY,2026-11-27,09:25,current,fixed,long,3min,63473.65,63416.06,63636.35,2.825,09:34
+BANKNIFTY,2026-11-27,09:25,current,trailing,long,3min,63473.65,63416.06,63636.35,0.0,09:27
+BANKNIFTY,2026-11-27,09:25,recent swing,trailing,long,3min,63473.65,63416.06,63724.3,0.0,09:27
+BANKNIFTY,2026-11-27,09:40,current,fixed,short,3min,63757.3,63839.13,63535.3,-1.0,09:42
+BANKNIFTY,2026-11-27,09:40,current,trailing,short,3min,63757.3,63839.13,63535.3,-1.0,09:42
+BANKNIFTY,2026-11-27,09:40,recent swing,fixed,short,3min,63757.3,63839.13,63535.3,-1.0,09:42
+BANKNIFTY,2026-11-27,09:40,recent swing,trailing,short,3min,63757.3,63839.13,63535.3,-1.0,09:42
+BANKNIFTY,2026-11-27,09:48,current,fixed,short,3min,63848.65,63890.07,63535.3,-1.0,10:10
+BANKNIFTY,2026-11-27,09:48,current,trailing,short,3min,63848.65,63890.07,63535.3,-0.0,09:51
+BANKNIFTY,2026-11-27,09:48,recent swing,fixed,short,3min,63848.65,63890.07,63535.3,-1.0,10:10
+BANKNIFTY,2026-11-27,09:48,recent swing,trailing,short,3min,63848.65,63890.07,63535.3,-0.0,09:51
+BANKNIFTY,2026-11-27,10:10,current,trailing,short,1min,63901.75,63954.13,63753.5,3.388,10:24
+BANKNIFTY,2026-11-27,10:11,current,fixed,short,1min,63889.55,63953.0,63753.5,2.144,10:23
+BANKNIFTY,2026-11-27,10:11,recent swing,fixed,short,1min,63889.55,63953.0,63753.5,2.144,10:23
+BANKNIFTY,2026-11-30,09:17,current,fixed,short,1min,63799.35,63839.97,63124.45,-1.0,09:21
+BANKNIFTY,2026-11-30,09:17,current,trailing,short,1min,63799.35,63839.97,63124.45,-0.0,09:21
+BANKNIFTY,2026-11-30,09:17,recent swing,fixed,short,1min,63799.35,63839.97,62745.2,-1.0,09:21
+BANKNIFTY,2026-11-30,09:17,recent swing,trailing,short,1min,63799.35,63839.97,62745.2,-0.0,09:21
+BANKNIFTY,2026-11-30,09:22,current,fixed,short,1min,63901.25,63966.96,63425.1,-1.0,09:34
+BANKNIFTY,2026-11-30,09:22,current,trailing,short,1min,63901.25,63966.96,63425.1,-0.0,09:31
+BANKNIFTY,2026-11-30,09:22,recent swing,fixed,short,1min,63901.25,63966.96,63425.1,-1.0,09:34
+BANKNIFTY,2026-11-30,09:22,recent swing,trailing,short,1min,63901.25,63966.96,63425.1,-0.0,09:31
+BANKNIFTY,2026-11-30,09:37,current,fixed,short,1min,63978.1,64040.86,63753.5,-1.0,12:49
+BANKNIFTY,2026-11-30,09:37,current,trailing,short,1min,63978.1,64040.86,63753.5,0.92,10:02
+BANKNIFTY,2026-11-30,09:37,recent swing,fixed,short,1min,63978.1,64040.86,63753.5,-1.0,12:49
+BANKNIFTY,2026-11-30,09:37,recent swing,trailing,short,1min,63978.1,64040.86,63753.5,0.92,10:02
+BANKNIFTY,2026-11-30,10:03,current,trailing,short,1min,63913.6,63968.76,63753.5,1.156,10:16
+BANKNIFTY,2026-11-30,10:03,recent swing,trailing,short,1min,63913.6,63968.76,63753.5,1.156,10:16
+BANKNIFTY,2026-12-01,09:46,current,fixed,long,3min,64339.55,64278.57,64597.25,-1.0,09:49
+BANKNIFTY,2026-12-01,09:46,current,trailing,long,3min,64339.55,64278.57,64597.25,-1.0,09:49
+BANKNIFTY,2026-12-01,09:46,recent swing,fixed,long,3min,64339.55,64278.57,64597.25,-1.0,09:49
+BANKNIFTY,2026-12-01,09:46,recent swing,trailing,long,3min,64339.55,64278.57,64597.25,-1.0,09:49
+BANKNIFTY,2026-12-01,09:51,current,fixed,long,1min,64262.3,64195.5,64487.8,-1.0,10:23
+BANKNIFTY,2026-12-01,09:51,current,trailing,long,1min,64262.3,64195.5,64487.8,0.0,10:06
+BANKNIFTY,2026-12-01,09:51,recent swing,fixed,long,1min,64262.3,64195.5,64597.25,-1.0,10:23
+BANKNIFTY,2026-12-01,09:51,recent swing,trailing,long,1min,64262.3,64195.5,64597.25,0.0,10:06
+BANKNIFTY,2026-12-01,10:08,current,trailing,long,1min,64253.9,64196.38,64381.8,0.0,10:21
+BANKNIFTY,2026-12-01,10:08,recent swing,trailing,long,1min,64253.9,64196.38,64487.8,0.0,10:21
+BANKNIFTY,2026-12-01,10:32,current,fixed,long,1min,64084.35,64034.86,64196.15,2.259,10:39
+BANKNIFTY,2026-12-01,10:32,current,trailing,long,1min,64084.35,64034.86,64196.15,0.379,10:51
+BANKNIFTY,2026-12-01,10:32,recent swing,fixed,long,1min,64084.35,64034.86,64196.15,2.259,10:39
+BANKNIFTY,2026-12-01,10:32,recent swing,trailing,long,1min,64084.35,64034.86,64196.15,0.379,10:51
+BANKNIFTY,2026-12-01,10:47,recent swing,fixed,long,1min,64167.4,64123.44,64316.5,-1.0,10:50
+BANKNIFTY,2026-12-01,10:55,current,fixed,long,1min,64106.95,64078.66,64196.15,3.153,11:14
+BANKNIFTY,2026-12-02,09:37,current,fixed,short,3min,63645.5,63725.91,63152.3,-1.0,14:38
+BANKNIFTY,2026-12-02,09:37,current,trailing,short,3min,63645.5,63725.91,63152.3,2.554,10:27
+BANKNIFTY,2026-12-02,09:37,recent swing,fixed,short,3min,63645.5,63725.91,63152.3,-1.0,14:38
+BANKNIFTY,2026-12-02,09:37,recent swing,trailing,short,3min,63645.5,63725.91,63152.3,2.554,10:27
+BANKNIFTY,2026-12-02,10:41,current,trailing,long,1min,63457.65,63427.52,63574.55,-1.0,10:44
+BANKNIFTY,2026-12-02,10:41,recent swing,trailing,long,1min,63457.65,63427.52,63574.55,-1.0,10:44
+BANKNIFTY,2026-12-02,11:06,current,trailing,long,1min,63417.25,63394.17,63514.7,0.0,11:14
+BANKNIFTY,2026-12-02,11:06,recent swing,trailing,long,1min,63417.25,63394.17,63514.7,0.0,11:14
+BANKNIFTY,2026-12-02,11:16,current,trailing,long,1min,63420.2,63379.14,63514.7,-1.0,11:22
+BANKNIFTY,2026-12-02,11:16,recent swing,trailing,long,1min,63420.2,63379.14,63514.7,-1.0,11:22
+BANKNIFTY,2026-12-03,09:44,recent swing,fixed,long,3min,63578.95,63537.98,63893.7,-1.0,09:48
+BANKNIFTY,2026-12-03,09:44,recent swing,trailing,long,3min,63578.95,63537.98,63893.7,0.0,09:47
+BANKNIFTY,2026-12-03,09:48,current,fixed,long,3min,63517.6,63459.84,63656.45,-1.0,09:51
+BANKNIFTY,2026-12-03,09:48,current,trailing,long,3min,63517.6,63459.84,63656.45,-1.0,09:51
+BANKNIFTY,2026-12-03,09:48,recent swing,trailing,long,3min,63517.6,63459.84,63893.7,-1.0,09:51
+BANKNIFTY,2026-12-03,10:13,recent swing,fixed,long,1min,63483.15,63460.47,63560.1,-1.0,10:14
+BANKNIFTY,2026-12-03,10:13,recent swing,trailing,long,1min,63483.15,63460.47,63560.1,-1.0,10:14
+BANKNIFTY,2026-12-03,10:32,recent swing,fixed,long,1min,63517.0,63476.14,63604.55,-1.0,10:42
+BANKNIFTY,2026-12-03,10:32,recent swing,trailing,long,1min,63517.0,63476.14,63604.55,-1.0,10:42
+BANKNIFTY,2026-12-03,10:44,current,fixed,long,1min,63421.1,63387.34,63522.1,-1.0,10:47
+BANKNIFTY,2026-12-03,10:44,current,trailing,long,1min,63421.1,63387.34,63522.1,-1.0,10:47
+BANKNIFTY,2026-12-03,10:44,recent swing,fixed,long,1min,63421.1,63387.34,63522.1,-1.0,10:47
+BANKNIFTY,2026-12-03,10:50,current,fixed,long,1min,63341.05,63291.91,63450.25,-1.0,10:55
+BANKNIFTY,2026-12-03,10:50,current,trailing,long,1min,63341.05,63291.91,63450.25,-1.0,10:55
+BANKNIFTY,2026-12-03,11:27,current,fixed,short,1min,63479.65,63503.55,63365.9,4.759,11:36
+BANKNIFTY,2026-12-03,11:27,current,trailing,short,1min,63479.65,63503.55,63365.9,-0.0,11:31
+BANKNIFTY,2026-12-04,09:55,recent swing,fixed,short,1min,63166.65,63191.59,62996.45,-1.0,09:56
+BANKNIFTY,2026-12-04,09:55,recent swing,trailing,short,1min,63166.65,63191.59,62996.45,-1.0,09:56
+BANKNIFTY,2026-12-04,10:11,current,fixed,short,3min,63541.15,63706.15,63056.7,-1.0,10:16
+BANKNIFTY,2026-12-04,10:11,current,trailing,short,3min,63541.15,63706.15,63056.7,-0.0,10:14
+BANKNIFTY,2026-12-04,10:27,current,fixed,long,1min,63698.5,63531.27,64086.95,2.323,10:40
+BANKNIFTY,2026-12-04,10:27,current,trailing,long,1min,63698.5,63531.27,64086.95,2.956,11:05
+BANKNIFTY,2026-12-04,10:27,recent swing,fixed,long,1min,63698.5,63531.27,64086.95,2.323,10:40
+BANKNIFTY,2026-12-04,10:27,recent swing,trailing,long,1min,63698.5,63531.27,64086.95,2.956,11:05
+BANKNIFTY,2026-12-04,10:49,current,fixed,short,3min,64314.75,64417.73,63596.6,1.402,15:00
+BANKNIFTY,2026-12-04,10:49,recent swing,fixed,short,3min,64314.75,64417.73,63596.6,1.402,15:00
+BANKNIFTY,2026-12-04,11:18,current,trailing,short,1min,64309.15,64353.57,64098.35,-0.0,11:22
+BANKNIFTY,2026-12-04,11:18,recent swing,trailing,short,1min,64309.15,64353.57,64086.95,-0.0,11:22
+BANKNIFTY,2026-12-04,11:48,current,trailing,long,1min,64121.25,64081.98,64254.0,-1.0,11:50
+BANKNIFTY,2026-12-04,11:48,recent swing,trailing,long,1min,64121.25,64081.98,64254.0,-1.0,11:50
+BANKNIFTY,2026-12-07,09:29,current,fixed,long,1min,64015.75,63948.88,64185.45,2.538,09:36
+BANKNIFTY,2026-12-07,09:29,current,trailing,long,1min,64015.75,63948.88,64185.45,2.557,09:36
+BANKNIFTY,2026-12-07,09:29,recent swing,fixed,long,1min,64015.75,63948.88,64185.45,2.538,09:36
+BANKNIFTY,2026-12-07,09:29,recent swing,trailing,long,1min,64015.75,63948.88,64185.45,2.557,09:36
+BANKNIFTY,2026-12-07,09:38,recent swing,fixed,short,3min,64218.3,64312.59,63925.7,3.103,09:59
+BANKNIFTY,2026-12-07,09:38,recent swing,trailing,short,3min,64218.3,64312.59,63925.7,3.371,10:25
+BANKNIFTY,2026-12-07,09:49,current,fixed,long,1min,64043.5,64011.89,64185.45,-1.0,09:52
+BANKNIFTY,2026-12-07,09:49,current,trailing,long,1min,64043.5,64011.89,64185.45,-1.0,09:52
+BANKNIFTY,2026-12-07,09:53,current,fixed,long,1min,64011.5,63955.81,64185.45,-1.0,09:57
+BANKNIFTY,2026-12-07,09:53,current,trailing,long,1min,64011.5,63955.81,64185.45,-1.0,09:57
+BANKNIFTY,2026-12-07,10:02,current,fixed,long,1min,63911.05,63840.48,64185.45,-1.0,10:16
+BANKNIFTY,2026-12-07,10:02,current,trailing,long,1min,63911.05,63840.48,64185.45,-1.0,10:16
+BANKNIFTY,2026-12-07,10:02,recent swing,fixed,long,1min,63911.05,63840.48,64272.25,-1.0,10:16
+BANKNIFTY,2026-12-07,10:18,recent swing,fixed,long,3min,63821.65,63758.59,63951.75,2.063,10:27
+BANKNIFTY,2026-12-07,10:50,recent swing,trailing,short,1min,63863.4,63902.93,63776.55,-0.0,10:55
+BANKNIFTY,2026-12-07,11:22,recent swing,trailing,long,1min,63991.25,63946.22,64118.75,-1.0,11:31
+BANKNIFTY,2026-12-08,09:55,recent swing,fixed,long,3min,64512.25,64477.76,64666.75,-1.0,10:04
+BANKNIFTY,2026-12-08,09:55,recent swing,trailing,long,3min,64512.25,64477.76,64666.75,0.0,10:03
+BANKNIFTY,2026-12-08,10:06,recent swing,fixed,short,1min,64513.1,64544.89,64279.55,-1.0,10:09
+BANKNIFTY,2026-12-08,10:06,recent swing,trailing,short,1min,64513.1,64544.89,64279.55,-1.0,10:09
+BANKNIFTY,2026-12-08,10:10,recent swing,fixed,short,3min,64544.15,64569.26,64279.55,-1.0,10:15
+BANKNIFTY,2026-12-08,10:10,recent swing,trailing,short,3min,64544.15,64569.26,64279.55,-0.0,10:13
+BANKNIFTY,2026-12-08,10:22,current,fixed,short,1min,64617.2,64645.47,64549.1,-1.0,10:26
+BANKNIFTY,2026-12-08,10:22,current,trailing,short,1min,64617.2,64645.47,64549.1,-1.0,10:26
+BANKNIFTY,2026-12-08,10:22,recent swing,fixed,short,1min,64617.2,64645.47,64496.2,-1.0,10:26
+BANKNIFTY,2026-12-08,10:22,recent swing,trailing,short,1min,64617.2,64645.47,64496.2,-1.0,10:26
+BANKNIFTY,2026-12-08,10:57,current,fixed,long,1min,64494.85,64467.37,64624.0,-1.0,11:10
+BANKNIFTY,2026-12-08,10:57,current,trailing,long,1min,64494.85,64467.37,64624.0,0.0,11:05
+BANKNIFTY,2026-12-08,11:28,current,fixed,short,3min,64466.5,64488.01,64410.9,-1.0,11:29
+BANKNIFTY,2026-12-08,11:28,current,trailing,short,3min,64466.5,64488.01,64410.9,-1.0,11:29
+BANKNIFTY,2026-12-08,12:07,current,fixed,short,1min,64231.1,64272.51,64107.45,-1.0,12:51
+BANKNIFTY,2026-12-08,12:07,current,trailing,short,1min,64231.1,64272.51,64107.45,-0.0,12:17
+BANKNIFTY,2026-12-09,09:18,current,fixed,short,3min,64422.6,64476.34,64155.65,-1.0,09:19
+BANKNIFTY,2026-12-09,09:18,current,trailing,short,3min,64422.6,64476.34,64155.65,-1.0,09:19
+BANKNIFTY,2026-12-09,09:18,recent swing,fixed,short,3min,64422.6,64476.34,64023.7,-1.0,09:19
+BANKNIFTY,2026-12-09,09:18,recent swing,trailing,short,3min,64422.6,64476.34,64023.7,-1.0,09:19
+BANKNIFTY,2026-12-09,09:20,current,fixed,short,3min,64406.0,64520.61,64155.65,-1.0,09:42
+BANKNIFTY,2026-12-09,09:20,current,trailing,short,3min,64406.0,64520.61,64155.65,-1.0,09:42
+BANKNIFTY,2026-12-09,09:20,recent swing,fixed,short,3min,64406.0,64520.61,64023.7,-1.0,09:42
+BANKNIFTY,2026-12-09,09:20,recent swing,trailing,short,3min,64406.0,64520.61,64023.7,-1.0,09:42
+BANKNIFTY,2026-12-09,09:50,current,fixed,long,3min,64455.4,64415.77,64668.9,-1.0,09:55
+BANKNIFTY,2026-12-09,09:50,current,trailing,long,3min,64455.4,64415.77,64668.9,-1.0,09:55
+BANKNIFTY,2026-12-09,09:50,recent swing,fixed,long,3min,64455.4,64415.77,64668.9,-1.0,09:55
+BANKNIFTY,2026-12-09,09:50,recent swing,trailing,long,3min,64455.4,64415.77,64668.9,-1.0,09:55
+BANKNIFTY,2026-12-09,10:21,current,fixed,long,1min,64287.15,64264.13,64368.9,-1.0,10:22
+BANKNIFTY,2026-12-09,10:21,current,trailing,long,1min,64287.15,64264.13,64368.9,-1.0,10:22
+BANKNIFTY,2026-12-09,10:21,recent swing,fixed,long,1min,64287.15,64264.13,64379.35,-1.0,10:22
+BANKNIFTY,2026-12-09,10:21,recent swing,trailing,long,1min,64287.15,64264.13,64379.35,-1.0,10:22
+BANKNIFTY,2026-12-10,09:18,recent swing,fixed,short,1min,64405.85,64521.73,63991.2,3.578,14:12
+BANKNIFTY,2026-12-10,09:18,recent swing,trailing,short,1min,64405.85,64521.73,63991.2,-0.0,09:31
+BANKNIFTY,2026-12-10,09:42,recent swing,trailing,long,3min,64197.55,64137.88,64448.85,-1.0,09:47
+BANKNIFTY,2026-12-10,09:56,current,fixed,long,3min,64114.0,64075.33,64222.5,2.806,10:05
+BANKNIFTY,2026-12-10,09:56,current,trailing,long,3min,64114.0,64075.33,64222.5,2.806,10:05
+BANKNIFTY,2026-12-10,09:56,recent swing,trailing,long,3min,64114.0,64075.33,64222.5,2.806,10:05
+BANKNIFTY,2026-12-10,10:09,recent swing,trailing,short,3min,64277.4,64311.13,64060.0,3.14,10:38
+BANKNIFTY,2026-12-10,10:20,current,fixed,long,1min,64174.5,64152.91,64222.5,-1.0,10:24
+BANKNIFTY,2026-12-10,10:20,current,trailing,long,1min,64174.5,64152.91,64222.5,0.0,10:23
+BANKNIFTY,2026-12-10,10:26,current,fixed,long,1min,64136.8,64110.93,64222.5,3.313,10:39
+BANKNIFTY,2026-12-10,10:26,current,trailing,long,1min,64136.8,64110.93,64222.5,0.0,10:34
+BANKNIFTY,2026-12-10,10:41,current,fixed,short,1min,64220.35,64270.12,64115.4,-1.0,11:00
+BANKNIFTY,2026-12-10,10:41,current,trailing,short,1min,64220.35,64270.12,64115.4,0.411,10:54
+BANKNIFTY,2026-12-11,10:01,current,fixed,long,1min,63624.95,63590.35,63743.0,-1.0,10:02
+BANKNIFTY,2026-12-11,10:01,current,trailing,long,1min,63624.95,63590.35,63743.0,-1.0,10:02
+BANKNIFTY,2026-12-11,10:01,recent swing,fixed,long,1min,63624.95,63590.35,63833.45,-1.0,10:02
+BANKNIFTY,2026-12-11,10:01,recent swing,trailing,long,1min,63624.95,63590.35,63833.45,-1.0,10:02
+BANKNIFTY,2026-12-11,10:06,recent swing,fixed,short,1min,63629.9,63656.56,63561.55,-1.0,10:07
+BANKNIFTY,2026-12-11,10:06,recent swing,trailing,short,1min,63629.9,63656.56,63561.55,-1.0,10:07
+BANKNIFTY,2026-12-11,10:13,current,fixed,long,1min,63620.95,63588.23,63743.0,-1.0,10:15
+BANKNIFTY,2026-12-11,10:13,current,trailing,long,1min,63620.95,63588.23,63743.0,0.0,10:15
+BANKNIFTY,2026-12-11,10:13,recent swing,fixed,long,1min,63620.95,63588.23,63743.0,-1.0,10:15
+BANKNIFTY,2026-12-11,10:13,recent swing,trailing,long,1min,63620.95,63588.23,63743.0,0.0,10:15
+BANKNIFTY,2026-12-11,10:40,recent swing,fixed,short,1min,63585.15,63608.5,63521.4,-1.0,10:42
+BANKNIFTY,2026-12-11,10:40,recent swing,trailing,short,1min,63585.15,63608.5,63521.4,-1.0,10:42
+BANKNIFTY,2026-12-11,10:52,current,fixed,short,1min,63605.95,63629.39,63541.9,2.733,10:54
+BANKNIFTY,2026-12-11,10:52,current,trailing,short,1min,63605.95,63629.39,63541.9,-0.0,10:58
+BANKNIFTY,2026-12-11,11:19,current,fixed,short,1min,63516.3,63537.66,63439.95,-1.0,11:20
+BANKNIFTY,2026-12-11,11:19,current,trailing,short,1min,63516.3,63537.66,63439.95,-1.0,11:20
+BANKNIFTY,2026-12-14,09:17,recent swing,fixed,long,1min,64453.55,64369.16,64639.85,-1.0,09:18
+BANKNIFTY,2026-12-14,09:17,recent swing,trailing,long,1min,64453.55,64369.16,64639.85,-1.0,09:18
+BANKNIFTY,2026-12-14,10:01,current,fixed,long,1min,64275.35,64253.59,64417.55,-1.0,10:02
+BANKNIFTY,2026-12-14,10:01,current,trailing,long,1min,64275.35,64253.59,64417.55,-1.0,10:02
+BANKNIFTY,2026-12-14,10:01,recent swing,fixed,long,1min,64275.35,64253.59,64417.55,-1.0,10:02
+BANKNIFTY,2026-12-14,10:01,recent swing,trailing,long,1min,64275.35,64253.59,64417.55,-1.0,10:02
+BANKNIFTY,2026-12-14,10:08,recent swing,fixed,short,3min,64324.75,64385.55,64001.4,-1.0,10:13
+BANKNIFTY,2026-12-14,10:08,recent swing,trailing,short,3min,64324.75,64385.55,64001.4,-1.0,10:13
+BANKNIFTY,2026-12-14,10:15,current,fixed,long,1min,64331.05,64292.18,64417.55,-1.0,10:21
+BANKNIFTY,2026-12-14,10:15,current,trailing,long,1min,64331.05,64292.18,64417.55,-1.0,10:21
+BANKNIFTY,2026-12-14,10:15,recent swing,fixed,long,1min,64331.05,64292.18,64417.55,-1.0,10:21
+BANKNIFTY,2026-12-14,10:15,recent swing,trailing,long,1min,64331.05,64292.18,64417.55,-1.0,10:21
+BANKNIFTY,2026-12-14,10:23,current,fixed,long,3min,64237.85,64212.85,64390.7,-1.0,10:33
+BANKNIFTY,2026-12-14,10:23,current,trailing,long,3min,64237.85,64212.85,64390.7,0.0,10:25
+BANKNIFTY,2026-12-14,10:26,current,trailing,long,3min,64239.55,64207.69,64390.7,0.0,10:33
+BANKNIFTY,2026-12-14,10:37,current,fixed,short,1min,64260.2,64287.93,64001.4,9.333,12:07
+BANKNIFTY,2026-12-15,10:03,current,fixed,short,1min,64435.15,64462.89,64244.95,6.857,10:15
+BANKNIFTY,2026-12-15,10:03,current,trailing,short,1min,64435.15,64462.89,64244.95,-0.0,10:05
+BANKNIFTY,2026-12-15,10:03,recent swing,fixed,short,1min,64435.15,64462.89,64244.95,6.857,10:15
+BANKNIFTY,2026-12-15,10:03,recent swing,trailing,short,1min,64435.15,64462.89,64244.95,-0.0,10:05
+BANKNIFTY,2026-12-15,10:15,current,trailing,long,3min,64229.75,64197.96,64391.65,0.0,10:24
+BANKNIFTY,2026-12-15,10:15,recent swing,trailing,long,3min,64229.75,64197.96,64391.65,0.0,10:24
+BANKNIFTY,2026-12-15,10:27,current,fixed,long,3min,64209.0,64172.08,64343.15,-1.0,10:31
+BANKNIFTY,2026-12-15,10:27,current,trailing,long,3min,64209.0,64172.08,64343.15,-1.0,10:31
+BANKNIFTY,2026-12-15,10:27,recent swing,fixed,long,3min,64209.0,64172.08,64391.65,-1.0,10:31
+BANKNIFTY,2026-12-15,10:27,recent swing,trailing,long,3min,64209.0,64172.08,64391.65,-1.0,10:31
+BANKNIFTY,2026-12-15,11:02,recent swing,fixed,long,1min,64017.7,63954.42,64200.2,-1.0,11:51
+BANKNIFTY,2026-12-15,11:02,recent swing,trailing,long,1min,64017.7,63954.42,64200.2,1.0,11:40
+BANKNIFTY,2026-12-15,11:52,recent swing,fixed,long,1min,63988.75,63934.36,64112.6,2.277,12:28
+BANKNIFTY,2026-12-15,12:01,current,fixed,short,3min,64030.8,64054.26,63975.65,-1.0,12:02
+BANKNIFTY,2026-12-15,12:01,current,trailing,short,3min,64030.8,64054.26,63975.65,-1.0,12:02
+BANKNIFTY,2026-12-15,12:06,current,fixed,long,1min,64007.4,63983.76,64064.75,2.426,12:19
+BANKNIFTY,2026-12-16,09:17,current,fixed,long,1min,63876.15,63718.17,64200.2,-1.0,09:30
+BANKNIFTY,2026-12-16,09:17,current,trailing,long,1min,63876.15,63718.17,64200.2,-1.0,09:30
+BANKNIFTY,2026-12-16,09:17,recent swing,fixed,long,1min,63876.15,63718.17,64262.1,-1.0,09:30
+BANKNIFTY,2026-12-16,09:17,recent swing,trailing,long,1min,63876.15,63718.17,64262.1,-1.0,09:30
+BANKNIFTY,2026-12-16,09:37,current,fixed,long,3min,63573.75,63536.03,63752.75,-1.0,09:40
+BANKNIFTY,2026-12-16,09:37,current,trailing,long,3min,63573.75,63536.03,63752.75,-1.0,09:40
+BANKNIFTY,2026-12-16,09:37,recent swing,fixed,long,3min,63573.75,63536.03,63752.75,-1.0,09:40
+BANKNIFTY,2026-12-16,09:37,recent swing,trailing,long,3min,63573.75,63536.03,63752.75,-1.0,09:40
+BANKNIFTY,2026-12-16,09:41,current,fixed,long,1min,63527.3,63478.11,63752.75,-1.0,09:44
+BANKNIFTY,2026-12-16,09:41,current,trailing,long,1min,63527.3,63478.11,63752.75,-1.0,09:44
+BANKNIFTY,2026-12-16,09:41,recent swing,fixed,long,1min,63527.3,63478.11,63752.75,-1.0,09:44
+BANKNIFTY,2026-12-16,09:41,recent swing,trailing,long,1min,63527.3,63478.11,63752.75,-1.0,09:44
+BANKNIFTY,2026-12-16,10:00,current,fixed,long,1min,63428.15,63387.12,63752.75,-1.0,10:14
+BANKNIFTY,2026-12-16,10:00,current,trailing,long,1min,63428.15,63387.12,63752.75,1.083,10:11
+BANKNIFTY,2026-12-16,10:00,recent swing,fixed,long,1min,63428.15,63387.12,63752.75,-1.0,10:14
+BANKNIFTY,2026-12-16,10:00,recent swing,trailing,long,1min,63428.15,63387.12,63752.75,1.083,10:11
+BANKNIFTY,2026-12-17,09:25,current,fixed,short,3min,63143.8,63259.31,62882.8,2.26,09:36
+BANKNIFTY,2026-12-17,09:25,current,trailing,short,3min,63143.8,63259.31,62882.8,2.26,09:36
+BANKNIFTY,2026-12-17,09:25,recent swing,fixed,short,3min,63143.8,63259.31,62882.8,2.26,09:36
+BANKNIFTY,2026-12-17,09:25,recent swing,trailing,short,3min,63143.8,63259.31,62882.8,2.26,09:36
+BANKNIFTY,2026-12-17,09:41,current,fixed,short,3min,63176.55,63254.43,62882.8,-1.0,10:03
+BANKNIFTY,2026-12-17,09:41,current,trailing,short,3min,63176.55,63254.43,62882.8,0.462,09:58
+BANKNIFTY,2026-12-17,10:04,current,fixed,short,3min,63419.65,63463.0,63160.9,-1.0,10:50
+BANKNIFTY,2026-12-17,10:04,current,trailing,short,3min,63419.65,63463.0,63160.9,-0.0,10:06
+BANKNIFTY,2026-12-17,10:04,recent swing,fixed,short,3min,63419.65,63463.0,63049.1,-1.0,10:50
+BANKNIFTY,2026-12-17,10:04,recent swing,trailing,short,3min,63419.65,63463.0,63049.1,-0.0,10:06
+BANKNIFTY,2026-12-17,10:39,current,trailing,long,1min,63299.35,63273.5,63389.6,3.491,10:49
+BANKNIFTY,2026-12-17,10:39,recent swing,trailing,long,1min,63299.35,63273.5,63389.6,3.491,10:49
+BANKNIFTY,2026-12-17,11:12,recent swing,fixed,long,3min,63371.75,63334.65,63500.75,-1.0,11:17
+BANKNIFTY,2026-12-17,11:12,recent swing,trailing,long,3min,63371.75,63334.65,63500.75,-1.0,11:17
+BANKNIFTY,2026-12-17,11:52,recent swing,fixed,short,1min,63383.7,63424.4,63294.2,-1.0,11:54
+BANKNIFTY,2026-12-17,12:06,current,fixed,short,1min,63489.75,63530.17,63402.9,-1.0,12:07
+BANKNIFTY,2026-12-18,09:18,current,fixed,long,1min,63299.2,63251.49,63567.1,-1.0,09:19
+BANKNIFTY,2026-12-18,09:18,current,trailing,long,1min,63299.2,63251.49,63567.1,-1.0,09:19
+BANKNIFTY,2026-12-18,09:18,recent swing,fixed,long,1min,63299.2,63251.49,64131.15,-1.0,09:19
+BANKNIFTY,2026-12-18,09:18,recent swing,trailing,long,1min,63299.2,63251.49,64131.15,-1.0,09:19
+BANKNIFTY,2026-12-18,09:20,recent swing,fixed,long,3min,63359.45,63184.61,64131.15,3.259,15:00
+BANKNIFTY,2026-12-18,09:20,recent swing,trailing,long,3min,63359.45,63184.61,64131.15,0.434,10:31
+BANKNIFTY,2026-12-18,09:25,current,fixed,long,1min,63352.1,63280.46,63567.1,-1.0,09:41
+BANKNIFTY,2026-12-18,09:25,current,trailing,long,1min,63352.1,63280.46,63567.1,-1.0,09:41
+BANKNIFTY,2026-12-18,09:50,current,fixed,short,1min,63395.15,63431.29,63296.85,-1.0,09:56
+BANKNIFTY,2026-12-18,09:50,current,trailing,short,1min,63395.15,63431.29,63296.85,-0.0,09:56
+BANKNIFTY,2026-12-18,10:11,current,fixed,short,3min,63477.0,63528.79,63367.5,-1.0,10:25
+BANKNIFTY,2026-12-18,10:11,current,trailing,short,3min,63477.0,63528.79,63367.5,-0.0,10:19
+BANKNIFTY,2026-12-18,10:49,recent swing,trailing,short,1min,63608.75,63632.17,63460.8,-1.0,10:50
+BANKNIFTY,2026-12-18,10:52,recent swing,trailing,short,1min,63582.8,63633.59,63460.8,-1.0,10:53
+BANKNIFTY,2026-12-21,09:18,current,fixed,long,1min,63334.85,63236.41,63961.25,-1.0,09:39
+BANKNIFTY,2026-12-21,09:18,current,trailing,long,1min,63334.85,63236.41,63961.25,-1.0,09:39
+BANKNIFTY,2026-12-21,09:18,recent swing,fixed,long,1min,63334.85,63236.41,64131.15,-1.0,09:39
+BANKNIFTY,2026-12-21,09:18,recent swing,trailing,long,1min,63334.85,63236.41,64131.15,-1.0,09:39
+BANKNIFTY,2026-12-21,10:06,recent swing,fixed,long,3min,63274.3,63210.53,63588.0,-1.0,11:10
+BANKNIFTY,2026-12-21,10:06,recent swing,trailing,long,3min,63274.3,63210.53,63588.0,-1.0,11:10
+BANKNIFTY,2026-12-21,10:34,current,fixed,short,3min,63297.1,63329.3,63229.0,2.115,10:44
+BANKNIFTY,2026-12-21,10:34,current,trailing,short,3min,63297.1,63329.3,63229.0,-0.0,10:36
+BANKNIFTY,2026-12-21,11:03,current,fixed,long,1min,63254.95,63226.89,63317.2,-1.0,11:09
+BANKNIFTY,2026-12-21,11:03,current,trailing,long,1min,63254.95,63226.89,63317.2,-1.0,11:09
+BANKNIFTY,2026-12-21,11:11,current,fixed,long,1min,63172.6,63152.06,63314.2,-1.0,11:16
+BANKNIFTY,2026-12-21,11:11,current,trailing,long,1min,63172.6,63152.06,63314.2,0.0,11:14
+BANKNIFTY,2026-12-21,11:11,recent swing,fixed,long,1min,63172.6,63152.06,63314.2,-1.0,11:16
+BANKNIFTY,2026-12-21,11:11,recent swing,trailing,long,1min,63172.6,63152.06,63314.2,0.0,11:14
+BANKNIFTY,2026-12-21,11:18,recent swing,fixed,long,3min,63123.85,63103.29,63314.2,-1.0,12:19
+BANKNIFTY,2026-12-21,11:18,recent swing,trailing,long,3min,63123.85,63103.29,63314.2,1.516,11:29
+BANKNIFTY,2026-12-22,10:02,current,fixed,short,1min,62530.75,62554.12,62427.3,4.427,10:10
+BANKNIFTY,2026-12-22,10:02,current,trailing,short,1min,62530.75,62554.12,62427.3,4.427,10:10
+BANKNIFTY,2026-12-22,10:02,recent swing,fixed,short,1min,62530.75,62554.12,62427.3,4.427,10:10
+BANKNIFTY,2026-12-22,10:02,recent swing,trailing,short,1min,62530.75,62554.12,62427.3,4.427,10:10
+BANKNIFTY,2026-12-22,10:37,current,fixed,long,1min,62426.6,62386.34,62531.6,2.608,10:49
+BANKNIFTY,2026-12-22,10:37,current,trailing,long,1min,62426.6,62386.34,62531.6,0.0,10:45
+BANKNIFTY,2026-12-22,10:37,recent swing,fixed,long,1min,62426.6,62386.34,62551.0,-1.0,11:09
+BANKNIFTY,2026-12-22,10:37,recent swing,trailing,long,1min,62426.6,62386.34,62551.0,0.0,10:45
+BANKNIFTY,2026-12-22,10:50,recent swing,trailing,short,1min,62516.65,62563.58,62403.1,-0.0,10:56
+BANKNIFTY,2026-12-22,10:58,current,fixed,long,1min,62456.1,62426.52,62531.6,-1.0,11:06
+BANKNIFTY,2026-12-22,10:58,current,trailing,long,1min,62456.1,62426.52,62531.6,0.0,11:05
+BANKNIFTY,2026-12-22,10:58,recent swing,trailing,long,1min,62456.1,62426.52,62531.6,0.0,11:05
+BANKNIFTY,2026-12-22,11:07,current,fixed,long,1min,62443.9,62400.08,62531.6,-1.0,11:09
+BANKNIFTY,2026-12-22,11:07,current,trailing,long,1min,62443.9,62400.08,62531.6,-1.0,11:09
+BANKNIFTY,2026-12-22,11:29,recent swing,fixed,long,1min,62311.4,62290.02,62385.9,-1.0,11:34
+BANKNIFTY,2026-12-22,12:59,recent swing,fixed,long,1min,61998.6,61973.05,62104.55,4.147,13:18

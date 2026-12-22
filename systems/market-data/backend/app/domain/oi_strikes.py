@@ -10,7 +10,7 @@ from app.domain.models import OptionChain, OptionChainStrike
 # The strikes kept either side of the money. NIFTY strikes are 50 apart and BANKNIFTY's 100, so this is about +-750 and +-1500 points: wider than any
 # short strike a same-day spread would use, narrow enough to be a few dozen rows a snapshot.
 STRIKES_EACH_SIDE = 15
-RECORDED_UNDERLYINGS = {"NSE": ["NIFTY", "BANKNIFTY"]}
+RECORDED_UNDERLYINGS = {"NSE": ["NIFTY", "BANKNIFTY"], "MCX": ["GOLDM", "CRUDEOILM"]}
 RETENTION_DAYS = 90
 
 

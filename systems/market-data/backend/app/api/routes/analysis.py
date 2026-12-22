@@ -20,18 +20,17 @@ from app.config import settings
 from app.data_access import data_credentials
 from app.domain.analysis import build_snapshot
 from app.domain.dhan_retry import interactive_retry
-from app.domain.market_calendar import is_nse_closed
+from app.domain.market_calendar import is_nse_closed, mcx_session
 from app.providers.router import get_provider
 
 router = APIRouter()
 logger = logging.getLogger(__name__)
 
-EXCHANGE = "NSE"
-SYMBOLS = ("NIFTY", "BANKNIFTY")
+SYMBOLS = {"NSE": ("NIFTY", "BANKNIFTY"), "MCX": ("GOLDM", "CRUDEOILM")}
 _DAILY_LOOKBACK_DAYS = 20
 
 
-def _oi_snapshots(db: Session, symbol: str, as_of: datetime) -> dict[datetime, list[dict]]:
+def _oi_snapshots(db: Session, exchange: str, symbol: str, as_of: datetime) -> dict[datetime, list[dict]]:
     """This day's strike snapshots at or before `as_of`, by the moment recorded. Empty if the table cannot be read."""
     tz = as_of.tzinfo
     day_start = as_of.replace(hour=0, minute=0, second=0, microsecond=0)
@@ -39,7 +38,7 @@ def _oi_snapshots(db: Session, symbol: str, as_of: datetime) -> dict[datetime, l
         rows = (
             db.query(OiStrikeSnapshot)
             .filter(
-                OiStrikeSnapshot.exchange == EXCHANGE,
+                OiStrikeSnapshot.exchange == exchange,
                 OiStrikeSnapshot.symbol == symbol,
                 OiStrikeSnapshot.recorded_at >= day_start,
                 OiStrikeSnapshot.recorded_at <= as_of,
@@ -66,8 +65,9 @@ def get_snapshot(
     db: Session = Depends(get_db),
 ):
     exchange, symbol = exchange.strip().upper(), symbol.strip().upper()
-    if exchange != EXCHANGE or symbol not in SYMBOLS:
-        raise HTTPException(status_code=422, detail=f"only {', '.join(SYMBOLS)} on {EXCHANGE} are supported")
+    if symbol not in SYMBOLS.get(exchange, ()):
+        supported = "; ".join(f"{', '.join(names)} on {name}" for name, names in SYMBOLS.items())
+        raise HTTPException(status_code=422, detail=f"only {supported} are supported")
     tz = ZoneInfo(settings.timezone)
     now = datetime.now(tz)
     live = as_of is None
@@ -96,7 +96,7 @@ def get_snapshot(
     except RuntimeError as exc:
         raise HTTPException(status_code=502, detail=str(exc)) from exc
 
-    snapshots = _oi_snapshots(db, symbol, moment)
+    snapshots = _oi_snapshots(db, exchange, symbol, moment)
     expiry = snapshots[max(snapshots)][0]["expiry"] if snapshots else None
     ltp = None
     if live:
@@ -110,4 +110,5 @@ def get_snapshot(
         except RuntimeError:
             logger.warning("analysis snapshot: could not list expiries for %s", symbol, exc_info=True)
 
-    return build_snapshot(symbol, moment, one_min, daily, snapshots, expiry, is_nse_closed(day), lookback, ltp)
+    hours = mcx_session if exchange == "MCX" else None
+    return build_snapshot(symbol, moment, one_min, daily, snapshots, expiry, is_nse_closed(day), lookback, ltp, hours)

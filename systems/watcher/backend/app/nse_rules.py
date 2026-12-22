@@ -33,13 +33,33 @@ INTERVALS = (1, 3, 5)
 SESSION_OPEN = time(9, 15)
 
 
-def version(minutes: int = 1) -> str:
-    return PROFILE if minutes == 1 else f"{PROFILE}+{minutes}min-trigger"
+@dataclass(frozen=True)
+class Profile:
+    """What differs between markets; the zone, stop and target logic is shared. MCX's is app/mcx_rules.py."""
+
+    name: str
+    entry_from: time
+    entry_until: time
+    session_open: time  # longer trigger candles are counted from here
+    skip_expiry_day: bool
+    trade_timeframes: tuple = TRADE_TIMEFRAMES  # in order of preference when several trigger on one candle
+    level_timeframes: tuple = LEVEL_TIMEFRAMES
+    bars: str = "candles"  # the snapshot's candles the stop's ATR and the nearest swing are read from
+    trigger_minutes: Optional[int] = None  # fixed trigger candle; None means the caller chooses one of INTERVALS
+    trend_timeframe: Optional[str] = None  # trade only with this timeframe's swings; None means no trend filter
 
 
-def ends_interval(closed_at: datetime, minutes: int) -> bool:
-    """Whether a `minutes` candle, counted from 09:15, closes at this India time."""
-    return ((closed_at.hour - SESSION_OPEN.hour) * 60 + closed_at.minute - SESSION_OPEN.minute) % minutes == 0
+NSE = Profile(PROFILE, ENTRY_FROM, ENTRY_UNTIL, SESSION_OPEN, skip_expiry_day=True)
+
+
+def version(minutes: int = 1, profile: Profile = NSE) -> str:
+    return profile.name if minutes == 1 or profile.trigger_minutes else f"{profile.name}+{minutes}min-trigger"
+
+
+def ends_interval(closed_at: datetime, minutes: int, profile: Profile = NSE) -> bool:
+    """Whether a `minutes` candle, counted from the session open, closes at this India time."""
+    opened = profile.session_open
+    return ((closed_at.hour - opened.hour) * 60 + closed_at.minute - opened.minute) % minutes == 0
 
 
 def trigger_candle(candles: list[dict], minutes: int) -> Optional[dict]:
@@ -105,9 +125,9 @@ def swings(candles: list[dict], kind: str, size: int = MINOR_SWING_SIZE) -> list
     return out
 
 
-def levels(snapshot: dict) -> list[float]:
+def levels(snapshot: dict, profile: Profile = NSE) -> list[float]:
     """Support and resistance: 3min and 15min swings, 15min zone edges, the previous day's high, low and close."""
-    out = [s["price"] for s in snapshot["swings"] if s["tf"] in LEVEL_TIMEFRAMES]
+    out = [s["price"] for s in snapshot["swings"] if s["tf"] in profile.level_timeframes]
     for z in snapshot["zones"]:
         if z["tf"] == ZONE_LEVEL_TIMEFRAME and z["status"] == "live":
             out += [z["low"], z["high"]]
@@ -117,18 +137,28 @@ def levels(snapshot: dict) -> list[float]:
     return sorted(set(out))
 
 
-def next_level(snapshot: dict, direction: str, beyond: float) -> Optional[float]:
+def next_level(snapshot: dict, direction: str, beyond: float, profile: Profile = NSE) -> Optional[float]:
     if direction == "long":
-        return next((v for v in levels(snapshot) if v > beyond), None)
-    return next((v for v in reversed(levels(snapshot)) if v < beyond), None)
+        return next((v for v in levels(snapshot, profile) if v > beyond), None)
+    return next((v for v in reversed(levels(snapshot, profile)) if v < beyond), None)
 
 
-def _target(snapshot: dict, direction: str, entry: float) -> Optional[float]:
+def trend(snapshot: dict, timeframe: str) -> Optional[str]:
+    """"long" when the last two swing highs and the last two swing lows both rose, "short" when both fell, else None."""
+    last = {kind: [s["price"] for s in snapshot["swings"] if s["tf"] == timeframe and s["kind"] == kind][-2:] for kind in ("high", "low")}
+    if any(len(v) < 2 for v in last.values()):
+        return None
+    if all(v[1] > v[0] for v in last.values()):
+        return "long"
+    return "short" if all(v[1] < v[0] for v in last.values()) else None
+
+
+def _target(snapshot: dict, direction: str, entry: float, profile: Profile = NSE) -> Optional[float]:
     """The next level beyond the nearest 1min swing ahead of the entry (beyond the entry itself if there is none)."""
     long = direction == "long"
-    ahead = [p for _, p in swings(snapshot["candles"], "high" if long else "low") if (p > entry if long else p < entry)]
+    ahead = [p for _, p in swings(snapshot[profile.bars], "high" if long else "low") if (p > entry if long else p < entry)]
     minor = (min(ahead) if long else max(ahead)) if ahead else entry
-    return next_level(snapshot, direction, minor)
+    return next_level(snapshot, direction, minor, profile)
 
 
 def test_extreme(candles: list[dict], zone: dict, minutes: int = 1) -> float:
@@ -149,7 +179,7 @@ def triggers(candle: dict, zone: dict) -> bool:
     return candle["high"] >= zone["low"] > candle["close"]
 
 
-def evaluate(snapshot: dict, history: History, minutes: int = 1) -> Verdict:
+def evaluate(snapshot: dict, history: History, minutes: int = 1, profile: Profile = NSE) -> Verdict:
     """Judges the last closed `minutes` candle. At most one setup per symbol per candle."""
     candles = snapshot["candles"]
     if snapshot["phase"] is None:
@@ -163,13 +193,14 @@ def evaluate(snapshot: dict, history: History, minutes: int = 1) -> Verdict:
     if bar is None:
         return Verdict("no_data", f"1min candles are missing from the {minutes}min candle")
     closed_at = at(candles[-1]) + timedelta(minutes=1)
-    if not ENTRY_FROM <= closed_at.time() <= ENTRY_UNTIL:
+    if not profile.entry_from <= closed_at.time() <= profile.entry_until:
         return Verdict("watching", "outside entry hours")
 
-    buffer = STOP_BUFFER_ATR * atr(candles)
+    buffer = STOP_BUFFER_ATR * atr(snapshot[profile.bars])
+    with_trend = trend(snapshot, profile.trend_timeframe) if profile.trend_timeframe else None
     candidates, waiting = [], None
     for z in snapshot["zones"]:
-        if z["tf"] not in TRADE_TIMEFRAMES or z["status"] != "live" or not triggers(bar, z):
+        if z["tf"] not in profile.trade_timeframes or z["status"] != "live" or not triggers(bar, z):
             continue
         key = ZoneKey(z["tf"], z["kind"], z["origin_at"])
         used = history.used_tests.get(key, set())
@@ -184,14 +215,15 @@ def evaluate(snapshot: dict, history: History, minutes: int = 1) -> Verdict:
         else:
             extreme = test_extreme(candles, z, minutes)
             stop = extreme - buffer if z["kind"] == "demand" else extreme + buffer
-            candidates.append((TRADE_TIMEFRAMES.index(z["tf"]), abs(bar["close"] - stop), key, z, stop))
+            against = bool(profile.trend_timeframe) and SIDES[z["kind"]] != with_trend
+            candidates.append((against, profile.trade_timeframes.index(z["tf"]), abs(bar["close"] - stop), key, z, stop))
     if not candidates:
-        return Verdict("watching", waiting or "no rejection at a 1min or 3min zone")
+        return Verdict("watching", waiting or f"no rejection at a {' or '.join(reversed(profile.trade_timeframes))} zone")
 
-    _, _, key, zone, stop = min(candidates, key=lambda c: (c[0], c[1]))
+    against, _, _, key, zone, stop = min(candidates, key=lambda c: c[:3])
     direction = SIDES[zone["kind"]]
     entry = snapshot.get("ltp") or bar["close"]
-    target = _target(snapshot, direction, entry)
+    target = _target(snapshot, direction, entry, profile)
     found = dict(zone=key, test_number=zone["tests"], direction=direction, entry=round(entry, 2), stop=round(stop, 2),
                  target=None if target is None else round(target, 2))
     risk = entry - stop if direction == "long" else stop - entry
@@ -202,7 +234,9 @@ def evaluate(snapshot: dict, history: History, minutes: int = 1) -> Verdict:
         why = "no support or resistance beyond the nearest swing"
     elif abs(target - entry) / risk < MIN_REWARD_RISK:
         why = f"reward to risk {abs(target - entry) / risk:.2f} is under {MIN_REWARD_RISK:g}"
-    elif snapshot.get("is_expiry_day"):
+    elif against:
+        why = f"not with the {profile.trend_timeframe} trend ({ {'long': 'up', 'short': 'down', None: 'mixed'}[with_trend] })"
+    elif profile.skip_expiry_day and snapshot.get("is_expiry_day"):
         why = "no option buying on expiry day"
     elif history.open_count >= MAX_OPEN_PER_SYMBOL:
         why = "a trade is already open on this index"

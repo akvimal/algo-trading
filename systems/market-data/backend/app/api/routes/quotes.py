@@ -7,7 +7,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from app.data_access import data_credentials
 from app.auth import Caller, get_caller
 from app.domain.dhan_retry import interactive_retry
-from app.domain.live_quotes import split_live
+from app.domain.live_quotes import live_ranges, split_live
 from app.domain.models import BatchQuoteRequest, BatchQuoteResponse, Quote
 from app.providers.router import get_provider
 
@@ -57,4 +57,7 @@ def get_ltp_batch(payload: BatchQuoteRequest, caller: Caller = Depends(get_calle
     except RuntimeError as exc:
         raise HTTPException(status_code=502, detail=str(exc)) from exc
 
-    return BatchQuoteResponse(exchange=payload.exchange, provider=provider.name, prices=prices)
+    ranges = {}
+    if payload.live and payload.range_seconds and credentials is None:
+        ranges = live_ranges(payload.exchange, payload.symbols, payload.range_seconds)
+    return BatchQuoteResponse(exchange=payload.exchange, provider=provider.name, prices=prices, ranges=ranges)

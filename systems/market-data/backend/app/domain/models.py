@@ -18,12 +18,15 @@ class BatchQuoteRequest(BaseModel):
     # Prefer the live tick feed (see app/domain/live_quotes.py): for a caller that needs the price NOW, not the next rate-limited REST answer.
     # Falls back to the ordinary quote for whatever the feed does not hold fresh, and is ignored for a person's own keys.
     live: bool = False
+    # With `live`: also report each symbol's low and high over this many seconds, so a touch between two polls is not lost.
+    range_seconds: Optional[float] = Field(default=None, gt=0, le=60)
 
 
 class BatchQuoteResponse(BaseModel):
     exchange: str
     provider: str
     prices: dict[str, float]  # symbol -> ltp; missing symbols were unresolvable/unavailable
+    ranges: dict[str, tuple[float, float]] = {}  # symbol -> (low, high), only when range_seconds was asked for
 
 
 class FeedSubscribeRequest(BaseModel):

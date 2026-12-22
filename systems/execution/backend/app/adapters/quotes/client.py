@@ -2,6 +2,7 @@
 broker SDK or credentials directly - see docs/architecture.md."""
 
 import logging
+import time
 from datetime import date
 from typing import Optional
 
@@ -10,6 +11,31 @@ import requests
 from app.config import settings
 
 logger = logging.getLogger(__name__)
+
+# underlying -> (looked up at, front-month contract). See _priced_symbol.
+_mcx_contracts: dict[str, tuple[float, str]] = {}
+_MCX_CONTRACT_TTL_SECONDS = 300
+
+
+def _priced_symbol(exchange: str, symbol: str) -> str:
+    """The symbol that actually has a price. A bare MCX commodity name ("CRUDEOIL", "GOLDM") has none, only
+    its futures contracts do, yet an option group stores the bare name as its underlying - so its stop and
+    target on the underlying were never checked. Contract names carry a "-" and pass through, as do other
+    exchanges. If the lookup fails the name is returned unchanged and retried next time."""
+    if exchange != "MCX" or "-" in symbol:
+        return symbol
+    hit = _mcx_contracts.get(symbol)
+    if hit and time.monotonic() - hit[0] < _MCX_CONTRACT_TTL_SECONDS:
+        return hit[1]
+    try:
+        resolved = resolve_underlying(exchange, symbol)
+    except requests.exceptions.RequestException as exc:
+        logger.warning("could not resolve MCX underlying %s: %s", symbol, exc)
+        return hit[1] if hit else symbol
+    if not resolved:
+        return symbol
+    _mcx_contracts[symbol] = (time.monotonic(), resolved["chart_symbol"])
+    return resolved["chart_symbol"]
 
 
 def get_ltp(exchange: str, symbol: str) -> float:
@@ -53,7 +79,17 @@ def _auth_headers(token: Optional[str], on_behalf_of=None) -> dict:
     return headers
 
 
-def get_ltp_batch(exchange: str, symbols: list[str], token: Optional[str] = None, on_behalf_of=None, live: bool = False) -> dict[str, float]:
+class Quotes(dict):
+    """symbol -> latest price, plus `ranges`: symbol -> (low, high) since the last check, where the live feed has it."""
+
+    def __init__(self, prices=(), ranges=None):
+        super().__init__(prices)
+        self.ranges = ranges if ranges is not None else {}
+
+
+def get_ltp_batch(
+    exchange: str, symbols: list[str], token: Optional[str] = None, on_behalf_of=None, live: bool = False, range_seconds: Optional[float] = None
+) -> dict[str, float]:
     """All symbols for one exchange in a single market-data call - see
     position_manager.compute_unrealized_pnl/square_off_all_open, which
     call this once per exchange instead of once per position.
@@ -67,15 +103,22 @@ def get_ltp_batch(exchange: str, symbols: list[str], token: Optional[str] = None
     slowdown into a 500 / "Failed to fetch" on the user's square-off."""
     if not symbols:
         return {}
+    priced = {symbol: _priced_symbol(exchange, symbol) for symbol in symbols}
     try:
         resp = requests.post(
             f"{settings.market_data_base_url}/quotes/ltp/batch",
-            json={"exchange": exchange, "symbols": symbols, **({"live": True} if live else {})},
+            json={"exchange": exchange, "symbols": list(dict.fromkeys(priced.values())), **({"live": True} if live else {}), **({"range_seconds": range_seconds} if range_seconds else {})},
             headers=_auth_headers(token, on_behalf_of),
             timeout=settings.market_data_timeout_seconds,
         )
         resp.raise_for_status()
-        return resp.json()["prices"]
+        body = resp.json()
+        prices, ranges = body["prices"], body.get("ranges") or {}
+        # Answered under the names the caller asked for.
+        return Quotes(
+            {symbol: prices[name] for symbol, name in priced.items() if name in prices},
+            {symbol: tuple(ranges[name]) for symbol, name in priced.items() if name in ranges},
+        )
     except requests.exceptions.RequestException as exc:
         logger.warning("get_ltp_batch failed for %s (%d symbols): %s", exchange, len(symbols), exc)
         return {}
@@ -112,7 +155,7 @@ def get_candle_history(
     enough bars" and "no bars at all" the same way."""
     resp = requests.get(
         f"{settings.market_data_base_url}/candles/history",
-        params={"exchange": exchange, "symbol": symbol, "interval": interval, "from": from_date.isoformat(), "to": to_date.isoformat()},
+        params={"exchange": exchange, "symbol": _priced_symbol(exchange, symbol), "interval": interval, "from": from_date.isoformat(), "to": to_date.isoformat()},
         headers=_auth_headers(token),
         timeout=settings.market_data_timeout_seconds,
     )

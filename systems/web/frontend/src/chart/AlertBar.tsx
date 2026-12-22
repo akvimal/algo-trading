@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { BellOffIcon } from "./icons";
+import { ALERT_INTERVALS } from "./config";
 import { ALERT_TOOL_NAME, TRIGGER_WORDS, type ArmedAlert, type SelectionInfo, type Trigger } from "./alerts";
 
 type Props = {
@@ -7,7 +8,7 @@ type Props = {
   selection: SelectionInfo | null;
   /** Drawings with an alert armed, across the charts on screen. */
   armed: number;
-  onSet: (trigger: Trigger | null) => void;
+  onSet: (trigger: Trigger | null, interval?: string) => void;
   /** Every armed alert on the charts on screen, read when the list is open; `where` names the instrument when more than one chart is shown. */
   getAlerts?: () => (ArmedAlert & { where?: string })[];
   /** Switch one of them off. */
@@ -39,11 +40,22 @@ export function AlertBar({ selection, armed, onSet, getAlerts, onDisarm }: Props
           {selection.trigger && (
             <div className="chips" role="group" aria-label="When to alert">
               {CHOICES.map((c) => (
-                <button key={c.trigger} aria-pressed={selection.trigger === c.trigger} title={`Tell me ${TRIGGER_WORDS[c.trigger]} it`} onClick={() => onSet(c.trigger)}>
+                <button key={c.trigger} aria-pressed={selection.trigger === c.trigger} title={`Tell me ${TRIGGER_WORDS[c.trigger]} it`} onClick={() => onSet(c.trigger, c.trigger === "close" ? selection.interval : undefined)}>
                   {c.label}
                 </button>
               ))}
             </div>
+          )}
+          {selection.trigger === "close" && (
+            <label className="faint">
+              Timeframe{" "}
+              <select aria-label="Candle timeframe for the close alert" value={selection.interval ?? ""} onChange={(e) => onSet("close", e.target.value || undefined)}>
+                <option value="">Chart's own</option>
+                {ALERT_INTERVALS.map((i) => (
+                  <option key={i.value} value={i.value}>{i.label}</option>
+                ))}
+              </select>
+            </label>
           )}
         </>
       )}
@@ -60,7 +72,7 @@ export function AlertBar({ selection, armed, onSet, getAlerts, onDisarm }: Props
                 {a.where ? <b>{a.where} · </b> : null}
                 {ALERT_TOOL_NAME[a.name] ?? "Drawing"}
                 {a.label ? ` “${a.label}”` : ""} {a.level ? <strong className="num">{a.level}</strong> : null}
-                <span className="faint"> · {a.trigger === "close" ? "on a candle close" : "as it crosses"}</span>
+                <span className="faint"> · {a.trigger === "close" ? `on a ${a.interval ? ALERT_INTERVALS.find((i) => i.value === a.interval)?.label ?? "" : ""} candle close`.replace("  ", " ") : "as it crosses"}</span>
               </span>
               {onDisarm && (
                 <button className="tool" aria-label={`Switch off the alert on ${ALERT_TOOL_NAME[a.name] ?? "drawing"} ${a.level ?? ""}`} title="Switch this alert off (the drawing stays)" onClick={() => onDisarm(a)}>

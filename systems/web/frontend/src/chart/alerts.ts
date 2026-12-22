@@ -34,7 +34,7 @@ export type Side = "above" | "inside" | "below";
 export type Zone = { lo: number; hi: number };
 
 /** One armed drawing alert, as the list of them describes it. */
-export type ArmedAlert = { id: string; name: string; level: string | null; trigger: Trigger; label?: string };
+export type ArmedAlert = { id: string; name: string; level: string | null; trigger: Trigger; interval?: string; label?: string };
 
 export const ALERT_TOOL_NAME: Record<string, string> = { horizontalStraightLine: "Horizontal line", priceLine: "Price level", segment: "Trend line", rayLine: "Ray", rect: "Zone" };
 
@@ -107,6 +107,8 @@ export type SelectionInfo = {
   /** True when the server also watches this drawing (a zone or a horizontal level), so a Telegram message comes with every tab closed. */
   server?: boolean;
   trigger: Trigger | null;
+  /** The candle timeframe a close alert watches (undefined: the chart's own). */
+  interval?: string;
   level: string | null;
   /** The selected drawing's label (a line, ray, level or zone; a text drawing has its words instead). */
   label?: string;

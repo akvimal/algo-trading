@@ -7,7 +7,7 @@ import { formatPrice } from "../format";
 import { ALERTABLE, SERVER_WATCHED, checkAlert, levelText, sideOf, alertZone, type ArmedAlert, type SelectionInfo, type Side, type Trigger } from "./alerts";
 import { toChartPoint, pointTimestamp, type BarAnchor } from "./anchor";
 import {
-  DRAWINGS_CHANGED_EVENT, INDICATOR_BY_NAME, effectiveParams, intervalDef, loadDrawingDefaults, loadDrawings, pricePrecision, saveDrawingDefault, saveDrawings, structureIsOn, toKLine,
+  ALERT_INTERVALS, DRAWINGS_CHANGED_EVENT, INDICATOR_BY_NAME, effectiveParams, intervalDef, loadDrawingDefaults, loadDrawings, pricePrecision, saveDrawingDefault, saveDrawings, structureIsOn, toKLine,
   STRUCTURE_TIMEFRAMES, TEXT_DRAWING_MAX, type DrawingsChangedDetail, type StoredDrawing, type StructureConfig,
 } from "./config";
 import { ACCENT } from "./colors";
@@ -33,7 +33,7 @@ export type ChartPaneHandle = {
   clearDrawings: () => void;
   removeSelected: () => void;
   /** Arm the selected drawing (or, with null, disarm it). Only lines and zones can be armed. */
-  setSelectedAlert: (trigger: Trigger | null) => void;
+  setSelectedAlert: (trigger: Trigger | null, interval?: string) => void;
   /** Every drawing on this chart that has an alert armed. */
   listAlerts: () => ArmedAlert[];
   /** Switch one drawing's alert off (the drawing stays). */
@@ -213,6 +213,7 @@ export const ChartPane = forwardRef<ChartPaneHandle, Props>(function ChartPane(p
   const levelEpoch = useRef(0);
   // Which side of each armed drawing the price was on at the last check, by overlay id.
   const sidesRef = useRef<Map<string, Side>>(new Map());
+  const windowsRef = useRef<Map<string, { start: number; last: number }>>(new Map());
   const peerCursorId = useRef<string | null>(null);
   const hoverTsRef = useRef<number | null>(null);
   const applyingPeer = useRef(false);
@@ -383,6 +384,7 @@ export const ChartPane = forwardRef<ChartPaneHandle, Props>(function ChartPane(p
     // the "as it crosses" ones.
     seedAlerts(tickPrice);
     if (next && last && next.timestamp !== last.timestamp) runAlerts("close", last.close);
+    runIntervalCloses(tickPrice, Date.now());
     runAlerts("cross", tickPrice);
   }
   useEffect(rollTick, [price, status, intervalMs, def.value]); // eslint-disable-line react-hooks/exhaustive-deps -- rollTick reads refs/propsRef fresh
@@ -899,7 +901,7 @@ export const ChartPane = forwardRef<ChartPaneHandle, Props>(function ChartPane(p
     const chart = chartRef.current;
     const d = drawnRef.current.get(id);
     if (!chart) return;
-    const bell = d?.alert ? (d.alert.trigger === "close" ? "🔔 close" : "🔔") : "";
+    const bell = d?.alert ? (d.alert.trigger === "close" ? `🔔 ${d.alert.interval ? ALERT_INTERVALS.find((i) => i.value === d.alert!.interval)?.label ?? "" : ""} close`.replace("  ", " ") : "🔔") : "";
     const text = [bell, d?.label].filter(Boolean).join(" ");
     const p0 = d?.points[0];
     if (!d || d.name === "textNote" || !text || !p0 || typeof p0.value !== "number") {
@@ -971,6 +973,7 @@ export const ChartPane = forwardRef<ChartPaneHandle, Props>(function ChartPane(p
           alertable: ALERTABLE.has(d.name),
           server: SERVER_WATCHED.has(d.name),
           trigger: d.alert?.trigger ?? null,
+          ...(d.alert?.interval ? { interval: d.alert.interval } : {}),
           level: levelText(d),
           ...(d.label ? { label: d.label } : {}),
           look: { name: d.name, style: d.style ?? {}, hasDefault: loadDrawingDefaults()[d.name] !== undefined },
@@ -990,9 +993,29 @@ export const ChartPane = forwardRef<ChartPaneHandle, Props>(function ChartPane(p
       if (z) sidesRef.current.set(id, sideOf(price, z));
     }
   }
+  /** "Close" alerts with their own timeframe: bars of that size are built from the price ticks (the close is the last price seen in a window),
+   * since the chart only holds its own interval's candles. Windows are aligned to the 09:15 IST session open. */
+  function runIntervalCloses(price: number, now: number) {
+    const OFF = 3.75 * 3_600_000;
+    for (const [id, d] of drawnRef.current) {
+      const tf = d.alert?.trigger === "close" ? ALERT_INTERVALS.find((i) => i.value === d.alert!.interval) : undefined;
+      if (!tf) { windowsRef.current.delete(id); continue; }
+      const ms = tf.minutes * 60_000;
+      const start = Math.floor((now - OFF) / ms) * ms + OFF;
+      const w = windowsRef.current.get(id);
+      if (w && w.start !== start) {
+        const r = checkAlert(propsRef.current.symbol, d, "close", sidesRef.current.get(id) ?? null, w.last, now);
+        if (r) {
+          sidesRef.current.set(id, r.side);
+          if (r.message) propsRef.current.onAlert?.(r.message);
+        }
+      }
+      windowsRef.current.set(id, { start, last: price });
+    }
+  }
   function runAlerts(phase: Trigger, price: number) {
     for (const [id, d] of drawnRef.current) {
-      if (d.alert?.trigger !== phase) continue;
+      if (d.alert?.trigger !== phase || (phase === "close" && d.alert.interval)) continue;
       const r = checkAlert(propsRef.current.symbol, d, phase, sidesRef.current.get(id) ?? null, price);
       if (!r) continue;
       sidesRef.current.set(id, r.side);
@@ -1290,7 +1313,7 @@ export const ChartPane = forwardRef<ChartPaneHandle, Props>(function ChartPane(p
     listAlerts() {
       return [...drawnRef.current.entries()]
         .filter(([, d]) => d.alert)
-        .map(([id, d]) => ({ id, name: d.name, level: levelText(d), trigger: d.alert!.trigger, ...(d.label ? { label: d.label } : {}) }));
+        .map(([id, d]) => ({ id, name: d.name, level: levelText(d), trigger: d.alert!.trigger, ...(d.alert!.interval ? { interval: d.alert!.interval } : {}), ...(d.label ? { label: d.label } : {}) }));
     },
     disarmAlert(id) {
       const d = drawnRef.current.get(id);
@@ -1304,14 +1327,15 @@ export const ChartPane = forwardRef<ChartPaneHandle, Props>(function ChartPane(p
       emitDrawing();
       emitArmed();
     },
-    setSelectedAlert(trigger) {
+    setSelectedAlert(trigger, interval) {
       const id = selectedRef.current;
       const d = id ? drawnRef.current.get(id) : undefined;
       if (!id || !d || !ALERTABLE.has(d.name)) return;
       const { alert: _old, ...rest } = d;
       void _old;
-      drawnRef.current.set(id, trigger ? { ...rest, alert: { trigger } } : rest);
+      drawnRef.current.set(id, trigger ? { ...rest, alert: { trigger, ...(trigger === "close" && interval ? { interval } : {}) } } : rest);
       sidesRef.current.delete(id);
+      windowsRef.current.delete(id);
       // Arming starts from where the price is now, so it can only tell of a crossing from here on.
       const price = propsRef.current.price;
       const z = trigger ? alertZone(d) : null;

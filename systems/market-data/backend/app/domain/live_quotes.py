@@ -20,6 +20,12 @@ logger = logging.getLogger(__name__)
 LIVE_MAX_AGE_SECONDS = 4.0
 
 
+def live_ranges(exchange: str, symbols: list[str], seconds: float) -> dict[str, tuple[float, float]]:
+    """symbol -> (low, high) of the feed's ticks over the last `seconds`, for the symbols it has any."""
+    found = {symbol: dhan_feed.price_range(exchange, symbol, seconds) for symbol in symbols}
+    return {symbol: rng for symbol, rng in found.items() if rng is not None}
+
+
 def split_live(exchange: str, symbols: list[str]) -> tuple[dict[str, float], list[str]]:
     """(prices the feed holds fresh, the symbols still to fetch the ordinary way)."""
     provider = get_provider(exchange)

@@ -16,6 +16,21 @@ type Props = {
  * one, if already two-up); saving offers the two charts on screen right now, once the two sides
  * genuinely differ (a different instrument, OR the same one at two different intervals - a
  * multi-timeframe combo) and that exact pair is not already saved. */
+/** A small market flag for a symbol: which market it trades on (NSE / MCX / crypto). */
+const MARKET_FLAG: Record<string, { text: string; color: string }> = {
+  NSE: { text: "NSE", color: "#3ddc97" },
+  MCX: { text: "MCX", color: "#f5b74a" },
+  CRYPTO: { text: "CRY", color: "#4cc2ff" },
+};
+function Flag({ segment }: { segment: string }) {
+  const f = MARKET_FLAG[segment] ?? { text: segment, color: "#93a1b1" };
+  return (
+    <span aria-hidden="true" title={segment} style={{ fontSize: 9, fontWeight: 700, padding: "0 4px", borderRadius: 3, border: `1px solid ${f.color}`, color: f.color, marginRight: 3 }}>
+      {f.text}
+    </span>
+  );
+}
+
 export function CombosMenu({ ws, combos, onApply, onRemove, onSave }: Props) {
   const canSave = paneCount(ws) === 2 && !sameSide(ws.panes[0], ws.panes[1]) && !hasCombo(combos, ws.panes[0], ws.panes[1]);
   // The button says which saved pair is on screen right now (and how many are saved); with none of them on screen it
@@ -34,6 +49,8 @@ export function CombosMenu({ ws, combos, onApply, onRemove, onSave }: Props) {
       {combos.map((c) => (
         <div className="menu-row" key={c.id}>
           <button type="button" className="link-btn" aria-pressed={isActiveCombo(ws, c)} title={`Show ${c.label} together, linked`} onClick={() => { onApply(c); close(); }}>
+            <Flag segment={c.a.segment} />
+            {c.a.segment !== c.b.segment && <Flag segment={c.b.segment} />}
             {c.label}
           </button>
           <button type="button" className="icon-btn" aria-label={`Remove ${c.label}`} onClick={() => onRemove(c.id)}>

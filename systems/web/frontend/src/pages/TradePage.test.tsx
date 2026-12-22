@@ -3311,13 +3311,13 @@ describe("the OI strip under the chart", () => {
     expect(strip().getByText(/CE OI/)).toBeInTheDocument(); // everything else stays
   });
 
-  it("shows a buildup badge for each side that has one", async () => {
+  it("no longer shows the CE/PE buildup badges", async () => {
     oiBuildups = { call: "long_buildup", put: "short_covering" };
     renderAt("/trade?symbol=NIFTY");
     await loaded();
     const s = strip();
-    expect(s.getByText(/CE LB/)).toBeInTheDocument();
-    expect(s.getByText(/PE SC/)).toBeInTheDocument();
+    expect(s.queryByText(/CE LB/)).not.toBeInTheDocument();
+    expect(s.queryByText(/PE SC/)).not.toBeInTheDocument();
   });
 
   it("shows the OI-trend sparklines once there is sentiment history, and not before", async () => {

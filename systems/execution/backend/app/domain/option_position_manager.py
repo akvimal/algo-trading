@@ -70,6 +70,7 @@ from app.domain.position_manager import (
     _apply_realized_pnl,
     _indicator_history_window,
     _quotes_by_exchange,
+    touched,
     _resolve_capital_account,
     _resolve_signal_conflicts,
     _strategy_accounts_by_id,
@@ -1867,6 +1868,19 @@ def _evaluate_option_group_exits(
             (group.action == "BUY" and spot_cmp >= float(group.spot_target_price))
             or (group.action == "SELL" and spot_cmp <= float(group.spot_target_price))
         )
+        spot_key = (
+            (group.stop_loss_future_exchange, group.stop_loss_future_symbol)
+            if group.stop_loss_future_symbol is not None
+            else (group.exchange, group.underlying_symbol)
+        )
+        stop_touched = group.spot_stop_loss_price is not None and touched(
+            quotes, spot_key, float(group.spot_stop_loss_price), group.action != "BUY", (getattr(group, "id", None), "spot_stop")
+        )
+        target_touched = group.spot_target_price is not None and touched(
+            quotes, spot_key, float(group.spot_target_price), group.action == "BUY", (getattr(group, "id", None), "spot_target")
+        )
+        if not spot_sl_hit and not spot_target_hit:
+            spot_sl_hit, spot_target_hit = stop_touched, target_touched and not stop_touched
         if not (sl_hit or target_hit or spot_sl_hit or spot_target_hit):
             if (
                 group.spot_stop_loss_trailing_enabled

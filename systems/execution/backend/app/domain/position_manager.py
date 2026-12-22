@@ -16,6 +16,7 @@ from zoneinfo import ZoneInfo
 
 from sqlalchemy.orm import Session
 
+from app.adapters.quotes.client import Quotes
 from app.adapters.db import models as db_models
 from app.config import settings as app_settings
 from app.config import settings as app_settings
@@ -2452,6 +2453,23 @@ def _fetch_prices(get_ltp_batch: GetLtpBatch, exchange: str, symbols: list[str],
     return prices
 
 
+# (row id, "stop"/"target") -> the level the previous exit check saw.
+_levels_seen: dict[tuple[object, str], float] = {}
+
+
+def touched(quotes: dict, key: tuple[str, str], level: float, upwards: bool, level_id: tuple[object, str]) -> bool:
+    """Whether price reached `level` at any time since the last check, not only right now. Call it on every check for every level:
+    it only counts once the level has stood since the previous one, so ticks from before a trade opened, or before a stop was
+    trailed or dragged, never close it."""
+    held = _levels_seen.get(level_id) == level
+    _levels_seen[level_id] = level
+    rng = getattr(quotes, "ranges", {}).get(key)
+    if not held or rng is None:
+        return False
+    low, high = rng
+    return high >= level if upwards else low <= level
+
+
 def _quotes_by_exchange(positions: list, get_ltp_batch: GetLtpBatch) -> dict[tuple[str, str], float]:
     """One get_ltp_batch call per distinct exchange among `positions`,
     covering every distinct symbol on that exchange - this is what turns
@@ -2470,7 +2488,7 @@ def _quotes_by_exchange(positions: list, get_ltp_batch: GetLtpBatch) -> dict[tup
         owner = getattr(pos, "user_id", None) if per_owner else None
         wanted.setdefault((owner, pos.exchange), set()).add(pos.symbol)
 
-    quotes: dict[tuple[str, str], float] = {}
+    quotes = Quotes()
     for (owner, exchange), symbols in wanted.items():
         try:
             prices = _fetch_prices(get_ltp_batch, exchange, list(symbols), owner)
@@ -2479,6 +2497,8 @@ def _quotes_by_exchange(positions: list, get_ltp_batch: GetLtpBatch) -> dict[tup
             continue
         for symbol, price in prices.items():
             quotes[(exchange, symbol)] = price
+        for symbol, rng in getattr(prices, "ranges", {}).items():
+            quotes.ranges[(exchange, symbol)] = rng
 
     return quotes
 
@@ -2968,6 +2988,19 @@ def _evaluate_exits(
             (pos.action == "BUY" and cmp_price >= float(pos.target_price))
             or (pos.action == "SELL" and cmp_price <= float(pos.target_price))
         )
+        # Touched and came back: a resting order at that level would have filled there. Both are checked every time (see touched);
+        # what the latest price says comes first, and a stop beats a target when only the ticks saw them.
+        stop_touched = pos.stop_loss_price is not None and touched(
+            quotes, (pos.exchange, pos.symbol), float(pos.stop_loss_price), pos.action != "BUY", (getattr(pos, "id", None), "stop")
+        )
+        target_touched = pos.target_price is not None and touched(
+            quotes, (pos.exchange, pos.symbol), float(pos.target_price), pos.action == "BUY", (getattr(pos, "id", None), "target")
+        )
+        if not sl_hit and not target_hit:
+            if stop_touched:
+                sl_hit, cmp_price = True, float(pos.stop_loss_price)
+            elif target_touched:
+                target_hit, cmp_price = True, float(pos.target_price)
 
         if sl_hit or target_hit:
             if getattr(pos, "is_live_broker_order", False):

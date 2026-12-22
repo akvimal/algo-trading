@@ -19,6 +19,8 @@ its own independent interval - see position_manager.check_exits.
 """
 
 import logging
+import time
+from typing import Optional
 
 from apscheduler.schedulers.background import BackgroundScheduler
 from apscheduler.triggers.cron import CronTrigger
@@ -62,10 +64,20 @@ def run_square_off_due() -> dict:
 def get_ltp_batch_live(exchange: str, symbols: list[str], **kwargs) -> dict[str, float]:
     """The stop-loss / target check reads prices from market-data's live tick feed (falling back to the ordinary quote for what the feed does not
     hold yet): a stop should fire on the price now, and the rate-limited REST quote it used to wait on took anywhere from 1 to 9 seconds."""
+    since = _previous_exit_check
+    if since is not None:
+        kwargs["range_seconds"] = min(time.monotonic() - since, 30.0)
     return get_ltp_batch(exchange, symbols, live=True, **kwargs)
 
 
+# time.monotonic() at the start of the previous and the current exit check: ticks since the previous one have not been looked at.
+_previous_exit_check: Optional[float] = None
+_current_exit_check: Optional[float] = None
+
+
 def run_check_exits() -> dict:
+    global _previous_exit_check, _current_exit_check
+    _previous_exit_check, _current_exit_check = _current_exit_check, time.monotonic()
     with SessionLocal() as db:
         result = check_exits(db, get_ltp_batch_live, get_previous_candle, get_candle_history)
         option_result = check_option_group_exits(db, get_ltp_batch_live, get_candle_history)

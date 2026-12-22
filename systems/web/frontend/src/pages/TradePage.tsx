@@ -422,9 +422,9 @@ export function TradePage() {
     window.clearTimeout(flashTimer.current);
     flashTimer.current = window.setTimeout(() => setFlash(null), 8_000);
   }
-  function setAlert(trigger: Trigger | null) {
+  function setAlert(trigger: Trigger | null, interval?: string) {
     if (trigger) prepareAlertChannel(); // a click, so the browser lets it wake the sound and ask about notifications
-    paneRefs[active].current?.setSelectedAlert(trigger);
+    paneRefs[active].current?.setSelectedAlert(trigger, interval);
   }
   const chooseTool = (t: DrawTool | null) => {
     setTool(t);

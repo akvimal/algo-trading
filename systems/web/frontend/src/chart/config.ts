@@ -48,6 +48,9 @@ export const INTERVALS: IntervalDef[] = [
  * menu next to them lists every size). */
 export const DEFAULT_FAVORITE_INTERVALS = ["1min", "3min", "5min", "15min", "60min"];
 
+/** The candle timeframes a "candle close" alert can watch (intraday sizes only). */
+export const ALERT_INTERVALS = INTERVALS.filter((i) => i.source === undefined);
+
 const INTERVAL_VALUES = new Set(INTERVALS.map((i) => i.value));
 const FAVORITES_KEY = "favoriteIntervals";
 export const FAVORITE_INTERVALS_CHANGED_EVENT = "web:chart:favorite-intervals-changed";
@@ -272,7 +275,7 @@ export type StoredDrawing = {
   name: string;
   points: StoredPoint[];
   color?: string;
-  alert?: { trigger: "cross" | "close" };
+  alert?: { trigger: "cross" | "close"; /** With a "close" trigger: the candle timeframe whose close is judged (default: the chart's own). */ interval?: string };
   /** The words of a text drawing. */
   text?: string;
   /** A short label shown on a line, ray, level or zone (not a text drawing: that one's words are `text`). */
@@ -299,7 +302,7 @@ export const loadDrawings = (exchange: string, symbol: string): StoredDrawing[] 
       const withText = tag ? { ...words, label: tag } : words;
       const cleanStyle = sanitizeStyle(style);
       const clean = cleanStyle ? { ...withText, style: cleanStyle } : withText;
-      return alert && (alert.trigger === "cross" || alert.trigger === "close") ? { ...clean, alert: { trigger: alert.trigger } } : clean;
+      return alert && (alert.trigger === "cross" || alert.trigger === "close") ? { ...clean, alert: { trigger: alert.trigger, ...(alert.trigger === "close" && typeof alert.interval === "string" && ALERT_INTERVALS.some((i) => i.value === alert.interval) ? { interval: alert.interval } : {}) } } : clean;
     });
 
 // The look the person made the default for each kind of drawing (by tool name): a new drawing of that kind starts with it.

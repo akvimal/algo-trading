@@ -29,6 +29,7 @@ class Settings(Base):
     timezone = Column(Text, nullable=False)
     # CRYPTO only, nullable - see ExecutionSettings.usdinr_rate in app/domain/models.py.
     usdinr_rate = Column(Numeric, nullable=True)
+    review_reminders = Column(Boolean, nullable=False, default=True)  # migration 078
     updated_at = Column(TIMESTAMP(timezone=True), server_default=func.now())
 
 

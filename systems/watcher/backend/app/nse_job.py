@@ -16,7 +16,7 @@ from zoneinfo import ZoneInfo
 
 import requests
 
-from app import db, ema_job, ema_rules, mcx_rules, nse_rules, runner
+from app import db, ema_job, ema_rules, mcx_rules, nse_rules, runner, summary
 from app.config import settings
 
 logger = logging.getLogger("watcher.nse")
@@ -281,6 +281,11 @@ class Failure:
             runner.send_telegram(f"{MARKET_OF[symbol].exchange} watch: {symbol} is being checked again.")
 
 
+def _log(text: str) -> None:
+    """Trades are not sent to Telegram one by one (see summary.py); this keeps them in the service's log."""
+    logger.info("%s", text)
+
+
 def cycle(stall: runner.Stall, failure: Failure, now: datetime, api=None, managed: dict = None, ema: dict = None) -> None:
     api = api or Api()
     with db.SessionLocal() as session:
@@ -294,7 +299,7 @@ def cycle(stall: runner.Stall, failure: Failure, now: datetime, api=None, manage
                 stall.alerted.discard(symbol)
                 continue
             try:
-                if check_symbol(session, symbol, bar_at, api, runner.send_telegram, now, managed=managed):
+                if check_symbol(session, symbol, bar_at, api, _log, now, managed=managed):
                     stall.good(symbol)
                 else:
                     stall.bad(symbol, now)
@@ -309,12 +314,17 @@ def cycle(stall: runner.Stall, failure: Failure, now: datetime, api=None, manage
                 if not bar_closed_in_session(bar_at, MARKET_OF[symbol]):
                     continue
                 try:
-                    ema_job.check(session, symbol, profile, bar_at, api, runner.send_telegram, now, ema)
+                    ema_job.check(session, symbol, profile, bar_at, api, _log, now, ema)
                     failure.good(symbol)
                 except Exception as exc:  # noqa: BLE001 - one symbol's failure must not stop the others
                     session.rollback()
                     logger.error("ema watch failed for %s: %s", symbol, exc)
                     failure.bad(symbol, exc)
+        try:
+            summary.send_due(session, now, runner.send_telegram)
+        except Exception as exc:  # noqa: BLE001
+            session.rollback()
+            logger.error("session summary failed: %s", exc)
 
 
 def start() -> None:

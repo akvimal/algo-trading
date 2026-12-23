@@ -98,3 +98,28 @@ def test_a_resolved_to_do_that_returns_is_a_new_unread_line():
     back = _todo(resolved_at="then", read_at="r")
     inbox.sync_todo(FakeDB(row=back), USER, "todo:review", "review", True, title="2 closed trades not reviewed yet")
     assert back.resolved_at is None and back.read_at is None
+
+
+@pytest.mark.parametrize("stored, on", [(None, True), ((True,), True), ((False,), False)])
+def test_review_reminders_are_on_until_the_person_switches_them_off(monkeypatch, stored, on):
+    said = []
+    monkeypatch.setattr(inbox, "unreviewed_total", lambda db, user_id: 3)
+    monkeypatch.setattr(inbox, "sync_todo", lambda db, user_id, key, category, holds, **kw: said.append(holds))
+    inbox.refresh_todos(_OneRow(stored), uuid.uuid4())
+    assert said == [on]
+
+
+class _OneRow:
+    """Just enough of a session for one `query(...).filter(...).first()`."""
+
+    def __init__(self, row):
+        self.row = row
+
+    def query(self, *a):
+        return self
+
+    def filter(self, *a):
+        return self
+
+    def first(self):
+        return self.row

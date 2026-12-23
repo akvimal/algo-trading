@@ -14,6 +14,7 @@ import { PositionsTab } from "./portfolio/PositionsTab";
 import { ReviewTab } from "./portfolio/ReviewTab";
 import { closedTrades, unreviewed } from "./portfolioModel";
 import { groupsApi, positionsApi } from "../api/rupees";
+import { useReviewReminders } from "../hooks/useReviewReminders";
 
 /** Two pages share this screen: Portfolio is what you hold and have traded (Positions, History); Performance is how you are doing (Overview, Review). */
 type View = "portfolio" | "performance";
@@ -84,7 +85,8 @@ function BookPage({ view }: { view: View }) {
   // Trades that went to plan need no review; if this cannot be read they simply stay in the list.
   const planned = useResource(() => api<{ ids: string[] }>("execution", "/trade-review/on-plan"), [], { enabled: book === "intraday" });
   const onPlan = useMemo(() => new Set(planned.data?.ids ?? []), [planned.data]);
-  const owed = closed.data ? unreviewed(closed.data, onPlan) : [];
+  const reminders = useReviewReminders();
+  const owed = closed.data && reminders ? unreviewed(closed.data, onPlan) : [];
   // A saved tag, note or review changes both the trade list and the numbers derived from it.
   const saved = () => {
     closed.reload();

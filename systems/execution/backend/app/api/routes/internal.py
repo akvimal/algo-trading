@@ -133,7 +133,10 @@ def session_summary(user_id: UUID, segment: str, day: date, db: Session = Depend
     seg = segment.upper()
     if seg not in ("NSE", "MCX", "CRYPTO"):
         raise HTTPException(status_code=404, detail=f"unknown segment {segment}")
-    return trader_day(db, user_id, seg, day)
+    out = trader_day(db, user_id, seg, day)
+    if not inbox.reminders_on(db, user_id):
+        out["unreviewed"] = 0  # reminders switched off: the summary does not nag
+    return out
 
 
 class InboxPost(BaseModel):

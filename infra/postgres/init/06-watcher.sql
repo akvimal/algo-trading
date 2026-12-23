@@ -185,3 +185,7 @@ CREATE INDEX IF NOT EXISTS ema_trades_day ON watcher.ema_trades (day);
 -- The MCX EMA crossover's switches, migration 077 (systems/watcher/backend/app/ema_job.py).
 ALTER TABLE watcher.settings ADD COLUMN IF NOT EXISTS mcx_ema_enabled BOOLEAN NOT NULL DEFAULT false;
 ALTER TABLE watcher.settings ADD COLUMN IF NOT EXISTS mcx_ema_orders_enabled BOOLEAN NOT NULL DEFAULT false;
+
+-- 079: end-of-session summary sent markers.
+ALTER TABLE watcher.settings ADD COLUMN IF NOT EXISTS nse_summary_day date;
+ALTER TABLE watcher.settings ADD COLUMN IF NOT EXISTS mcx_summary_day date;

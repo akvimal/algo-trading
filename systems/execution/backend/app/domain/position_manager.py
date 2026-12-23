@@ -370,7 +370,8 @@ def load_settings(db: Session, user_id: Optional[uuid.UUID] = None) -> Execution
         db.add(row)
         db.commit()
     return ExecutionSettings(
-        timezone=row.timezone, usdinr_rate=float(row.usdinr_rate) if row.usdinr_rate is not None else None
+        timezone=row.timezone, usdinr_rate=float(row.usdinr_rate) if row.usdinr_rate is not None else None,
+        review_reminders=row.review_reminders is not False,
     )
 
 

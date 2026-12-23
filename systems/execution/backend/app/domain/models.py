@@ -153,12 +153,15 @@ class ExecutionSettings(BaseModel):
     # via PUT /settings - CRYPTO positions reject cleanly rather than
     # sizing against an unconverted number until then.
     usdinr_rate: Optional[float] = None
+    # Reminders to review closed manual trades: badges, banner and the inbox to-do. Reviewing itself is always possible.
+    review_reminders: bool = True
 
 
 class ExecutionSettingsUpdate(BaseModel):
     """PUT /settings - all fields optional, only what's provided changes."""
 
     usdinr_rate: Optional[float] = Field(default=None, gt=0)
+    review_reminders: Optional[bool] = None
 
 
 # The same interval vocabulary the Live Chart's own interval switcher

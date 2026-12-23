@@ -4,6 +4,7 @@ import { api } from "../api/http";
 import type { BotSession, GridBand, ManualSession, SessionGrids as SessionGridsData } from "../api/types";
 import { formatPnl } from "../format";
 import { useResource } from "../hooks/useResource";
+import { useReviewReminders } from "../hooks/useReviewReminders";
 
 const MONTH = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 const dayParts = (iso: string) => ({ month: MONTH[Number(iso.slice(5, 7)) - 1], day: String(Number(iso.slice(8, 10))) });
@@ -53,6 +54,7 @@ const Swatch = ({ band, children }: { band: GridBand; children: ReactNode }) => 
 );
 
 export function ManualGrid({ sessions, overrides }: { sessions: ManualSession[]; overrides?: { total: number; paid_off: number } | null }) {
+  const reminders = useReviewReminders();
   const cell = (k: "study" | "plan" | "trade", noun: string): Pick<Row, "band" | "title" | "hatched"> => ({
     band: (i) => sessions[i][k].band,
     title: (i) => {
@@ -76,13 +78,12 @@ export function ManualGrid({ sessions, overrides }: { sessions: ManualSession[];
       title="Your last sessions"
       dates={sessions.map((s) => s.date)}
       rows={rows}
-      footer={(i) =>
+      footer={reminders ? (i) =>
         sessions[i].unreviewed > 0 ? (
           <Link to="/performance?tab=review&section=journal" className="pill warn" title={`${sessions[i].unreviewed} not reviewed yet`} aria-label={`${sessions[i].unreviewed} not reviewed, ${sessions[i].date}`}>
             {sessions[i].unreviewed}
           </Link>
-        ) : null
-      }
+        ) : null : undefined}
       legend={
         <>
           <Swatch band="good">above 80%</Swatch>

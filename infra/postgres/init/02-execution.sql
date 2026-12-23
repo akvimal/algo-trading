@@ -1253,3 +1253,6 @@ ALTER TABLE execution.option_position_groups ADD COLUMN IF NOT EXISTS source TEX
 ALTER TABLE execution.option_position_groups ADD COLUMN IF NOT EXISTS client_ref TEXT;
 CREATE UNIQUE INDEX IF NOT EXISTS positions_client_ref ON execution.positions (client_ref) WHERE client_ref IS NOT NULL;
 CREATE UNIQUE INDEX IF NOT EXISTS option_position_groups_client_ref ON execution.option_position_groups (client_ref) WHERE client_ref IS NOT NULL;
+
+-- 078: per-user switch for the trade-review reminders.
+ALTER TABLE execution.settings ADD COLUMN IF NOT EXISTS review_reminders boolean NOT NULL DEFAULT true;

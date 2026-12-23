@@ -22,6 +22,8 @@ def update_settings(update: ExecutionSettingsUpdate, user: User = Depends(get_cu
     row = db.query(db_models.Settings).filter_by(user_id=user.id).one()
     if update.usdinr_rate is not None:
         row.usdinr_rate = update.usdinr_rate
+    if update.review_reminders is not None:
+        row.review_reminders = update.review_reminders
     db.commit()
     db.refresh(row)
 

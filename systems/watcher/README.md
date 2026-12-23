@@ -109,3 +109,6 @@ The backtest's +4,237 points are before costs, assume exact fills and were chose
 09:15 to 22:30, closed at 22:50 (the watch account squares off MCX at 23:00), its own two switches. Not backtested.
 
 **Size.** Execution buys as many lots as keep the estimated loss at the stop (distance to the stop x the option's delta, never more than the premium) within 2% of the account's current balance, and the premium paid within its capital per trade. If one lot is already over 2%, no order is placed and the signal is journalled as rejected. Both books. It is an estimate: gaps and time decay can lose more.
+
+**Telegram.** No message per trade. After each market's square-off (NSE 15:00, MCX 22:50) one summary lists that day's paper
+orders, results and refusals (`app/summary.py`); a day with none sends nothing. A failing job or missing data is still reported at once.

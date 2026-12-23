@@ -1168,6 +1168,40 @@ class DhanProvider(QuoteProvider):
                 )
         return None
 
+    def get_stock_futures_oi(self, symbols: tuple[str, ...], from_date: date, to_date: date) -> dict[str, dict[date, float]]:
+        """Total daily open interest of each stock's three monthly futures, {symbol: {day: oi}}; a day counts only when all
+        three reported it. Stock futures are not in this provider's synced instruments, so the ids are read from the master
+        here. Dhan's history for each id is that month slot's series, so the sum does not drop at a roll."""
+        resp = requests.get(INSTRUMENT_MASTER_URL, timeout=120)
+        resp.raise_for_status()
+        ids: dict[str, list[str]] = {}
+        for row in csv.DictReader(io.StringIO(resp.text)):
+            if row.get("SEM_EXM_EXCH_ID") == "NSE" and row.get("SEM_INSTRUMENT_NAME") == "FUTSTK":
+                symbol = row["SEM_TRADING_SYMBOL"].rsplit("-", 2)[0]
+                if symbol in symbols:
+                    ids.setdefault(symbol, []).append(row["SEM_SMST_SECURITY_ID"])
+        tz = ZoneInfo(settings.timezone)
+        out: dict[str, dict[date, float]] = {}
+        for symbol, security_ids in ids.items():
+            total: dict[date, list[float]] = {}
+            for security_id in security_ids:
+                self._throttle(_candle_throttle_lock, _last_candle_call_at, None, MIN_CANDLE_CALL_INTERVAL_SECONDS, "candle")
+                resp = requests.post(
+                    HISTORICAL_URL,
+                    headers={"Accept": "application/json", "Content-Type": "application/json",
+                             "access-token": current_access_token(), "client-id": settings.dhan_client_id},
+                    json={"securityId": security_id, "exchangeSegment": "NSE_FNO", "instrument": "FUTSTK", "expiryCode": 0,
+                          "fromDate": from_date.isoformat(), "toDate": to_date.isoformat(), "oi": True},
+                    timeout=30,
+                )
+                if resp.status_code != 200:
+                    raise RuntimeError(f"Dhan futures OI history for {symbol} failed ({resp.status_code}): {resp.text[:200]}")
+                data = resp.json()
+                for ts, oi in zip(data.get("timestamp") or [], data.get("open_interest") or []):
+                    total.setdefault(datetime.fromtimestamp(ts, tz=tz).date(), []).append(float(oi))
+            out[symbol] = {day: sum(v) for day, v in total.items() if len(v) == len(security_ids)}
+        return out
+
     def get_lot_size(self, symbol: str) -> Optional[int]:
         if not self._symbol_to_security_id:
             self.sync_instruments()

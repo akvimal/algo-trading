@@ -556,6 +556,36 @@ class OiSwingShadow(Base):
     mae_r = Column(Float)
 
 
+class OiSpreadShadow(Base):
+    """A paper bear call spread after a two-day short build-up. Never drives an order. See migration 080 and app/domain/oi_spread_shadow.py."""
+
+    __tablename__ = "oi_spread_shadow"
+    __table_args__ = (UniqueConstraint("symbol", "snapshot_date"), {"schema": SCHEMA})
+
+    id = Column(BigInteger, primary_key=True, autoincrement=True)
+    snapshot_date = Column(Date, nullable=False)
+    symbol = Column(Text, nullable=False)
+    ref_close = Column(Float, nullable=False)
+    price_change_pct = Column(Float, nullable=False)
+    oi_change_pct = Column(Float, nullable=False)
+    created_at = Column(TIMESTAMP(timezone=True), server_default=func.now())
+    entry_spot = Column(Float)
+    expiry = Column(Date)
+    short_strike = Column(Float)
+    long_strike = Column(Float)
+    short_bid = Column(Float)
+    long_ask = Column(Float)
+    credit = Column(Float)
+    lot_size = Column(Integer)
+    note = Column(Text)
+    resolved_at = Column(TIMESTAMP(timezone=True))
+    exit_close = Column(Float)
+    move_pct = Column(Float)
+    below_short = Column(Boolean)
+    close_cost = Column(Float)
+    pnl_per_share = Column(Float)
+
+
 class OiAlertOutcome(Base):
     """One row per (stock, night) the major-OI-shift alert named: the direction it called and the signed close-to-close move over the next 1-3 bars,
     next to the average stock's. Never drives anything. See migration 064 and app/domain/oi_alert_outcomes.py."""

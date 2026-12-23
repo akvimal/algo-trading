@@ -1,0 +1,25 @@
+95 days from 2026-08-12 to 2026-12-23; cost 4.0 pts
+RSI 70/30 5min, exit at middle           n= 241 win= 25% gross= -3473 net= -4437 without_best5= -5383
+    first half                           n= 138 win= 21% gross= -3294 net= -3846 without_best5= -4267
+    second half                          n= 103 win= 31% gross=  -179 net=  -591 without_best5= -1537
+RSI 70/30 5min, trailing stop            n= 262 win= 29% gross= -1049 net= -2097 without_best5= -3036
+    first half                           n= 160 win= 26% gross= -1065 net= -1705 without_best5= -2120
+    second half                          n= 102 win= 33% gross=    16 net=  -392 without_best5= -1331
+RSI 70/30 15min, exit at middle          n=  81 win= 33% gross=  -886 net= -1210 without_best5= -2704
+    first half                           n=  37 win= 24% gross= -1214 net= -1362 without_best5= -1860
+    second half                          n=  44 win= 41% gross=   328 net=   152 without_best5= -1327
+RSI 70/30 15min, trailing stop           n=  84 win= 31% gross=  -353 net=  -689 without_best5= -2239
+    first half                           n=  41 win= 22% gross=  -716 net=  -880 without_best5= -1253
+    second half                          n=  43 win= 40% gross=   363 net=   191 without_best5= -1359
+CCI +100/-100 5min, exit at middle       n= 754 win= 26% gross= -6976 net= -9992 without_best5=-11176
+    first half                           n= 368 win= 21% gross= -6284 net= -7756 without_best5= -8391
+    second half                          n= 386 win= 30% gross=  -692 net= -2236 without_best5= -3413
+CCI +100/-100 5min, trailing stop        n= 658 win= 30% gross= -2808 net= -5440 without_best5= -6683
+    first half                           n= 369 win= 29% gross= -1869 net= -3345 without_best5= -4049
+    second half                          n= 289 win= 31% gross=  -938 net= -2094 without_best5= -3327
+CCI +100/-100 15min, exit at middle      n= 287 win= 29% gross= -2277 net= -3425 without_best5= -5137
+    first half                           n= 150 win= 27% gross= -2742 net= -3342 without_best5= -4060
+    second half                          n= 137 win= 32% gross=   465 net=   -83 without_best5= -1795
+CCI +100/-100 15min, trailing stop       n= 226 win= 30% gross=  -998 net= -1902 without_best5= -3704
+    first half                           n= 136 win= 26% gross= -1846 net= -2390 without_best5= -3274
+    second half                          n=  90 win= 36% gross=   848 net=   488 without_best5= -1261

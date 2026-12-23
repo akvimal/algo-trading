@@ -58,6 +58,9 @@ class Settings(BaseSettings):
     # 17:45 IST: after the zone scan above, which it reads (the shadow log of the 1-3 day OI swing idea; it also settles earlier nights' outcomes).
     oi_swing_shadow_hour: int = 17
     oi_swing_shadow_minute: int = 45
+    # 09:45 IST, in market hours so the option quotes are live: the paper bear call spreads after a short build-up.
+    oi_spread_shadow_hour: int = 9
+    oi_spread_shadow_minute: int = 45
 
     dhan_client_id: str = ""
     dhan_access_token: str = ""

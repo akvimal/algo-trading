@@ -1,0 +1,13 @@
+5407 15min candles; 95 days from 2026-08-12 to 2026-12-23; cost 4.0 pts
+intraday, flat by 22:45            n=187 win= 35% gross=  -729 net= -1477 without_best5= -3140 max_drawdown= 2847
+    first half                     n=122 win= 31% gross= -2221 net= -2709 without_best5= -3589 max_drawdown= 2847
+    second half                    n= 65 win= 42% gross=  1492 net=  1232 without_best5=  -311 max_drawdown=  329
+    longs                          n= 96 win= 34% gross=  -508 net=  -892 without_best5= -1789 max_drawdown= 1091
+    shorts                         n= 91 win= 35% gross=  -221 net=  -585 without_best5= -2131 max_drawdown= 2192
+held until the opposite flip       n=198 win= 30% gross= -3315 net= -4107 without_best5= -6196 max_drawdown= 5506
+    first half                     n=128 win= 25% gross= -4592 net= -5104 without_best5= -5815 max_drawdown= 5108
+    second half                    n= 70 win= 39% gross=  1277 net=   997 without_best5= -1092 max_drawdown=  864
+    longs                          n= 99 win= 33% gross= -1403 net= -1799 without_best5= -2992 max_drawdown= 2468
+    shorts                         n= 99 win= 26% gross= -1912 net= -2308 without_best5= -4298 max_drawdown= 3798
+today: direction -1 line 7680 close 7588.0
+  flip down 23 Dec 12:00 7774.0

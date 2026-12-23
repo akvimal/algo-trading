@@ -9,7 +9,7 @@ from pydantic import BaseModel, ConfigDict
 from sqlalchemy import func
 from sqlalchemy.orm import Session
 
-from app.adapters.db.models import OiAlertOutcome, OiSwingShadow
+from app.adapters.db.models import OiAlertOutcome, OiSpreadShadow, OiSwingShadow
 from app.adapters.db.session import get_db
 
 router = APIRouter()
@@ -161,3 +161,33 @@ def get_alerts(limit: int = Query(60, ge=1, le=500), db: Session = Depends(get_d
     """The most recent alerted stocks with their results so far, newest night first."""
     rows = db.query(OiAlertOutcome).order_by(OiAlertOutcome.snapshot_date.desc(), OiAlertOutcome.score.desc()).limit(limit).all()
     return [AlertRow.model_validate(r) for r in rows]
+
+
+class SpreadRow(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    snapshot_date: date
+    symbol: str
+    ref_close: float
+    price_change_pct: float
+    oi_change_pct: float
+    entry_spot: Optional[float] = None
+    expiry: Optional[date] = None
+    short_strike: Optional[float] = None
+    long_strike: Optional[float] = None
+    short_bid: Optional[float] = None
+    long_ask: Optional[float] = None
+    credit: Optional[float] = None
+    lot_size: Optional[int] = None
+    note: Optional[str] = None
+    exit_close: Optional[float] = None
+    move_pct: Optional[float] = None
+    below_short: Optional[bool] = None
+    close_cost: Optional[float] = None
+    pnl_per_share: Optional[float] = None
+
+
+@router.get("/oi-spread/shadow", response_model=list[SpreadRow])
+def get_spread_shadow(db: Session = Depends(get_db)):
+    """The paper bear call spreads after a two-day short build-up, newest first (app/domain/oi_spread_shadow.py)."""
+    return db.query(OiSpreadShadow).order_by(OiSpreadShadow.snapshot_date.desc(), OiSpreadShadow.symbol).all()

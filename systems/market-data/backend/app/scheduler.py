@@ -9,7 +9,7 @@ from apscheduler.triggers.cron import CronTrigger
 from apscheduler.triggers.interval import IntervalTrigger
 from sqlalchemy import func
 
-from app.adapters.db.models import EquityDailyBar, EquityScreenerSnapshot, OiEodSnapshot, OiStrikeSnapshot, OiSwingShadow, SentimentHistory, ZoneScan
+from app.adapters.db.models import EquityDailyBar, EquityScreenerSnapshot, OiEodSnapshot, OiSpreadShadow, OiStrikeSnapshot, OiSwingShadow, SentimentHistory, ZoneScan
 from app.adapters.db.session import SessionLocal
 from app.config import settings
 from app.domain import job_tracker
@@ -19,7 +19,7 @@ from app.domain import market_calendar as mc
 from app.domain.equity_screener import compute_equity_screener_row
 from app.domain.models import Candle
 from app.domain.oi_buildup import EodActivityResult, PreviousSnapshot, compute_eod_activity, compute_eod_buildup
-from app.domain import oi_alert_outcomes, oi_swing_shadow
+from app.domain import oi_alert_outcomes, oi_spread_shadow, oi_swing_shadow
 from app.domain.oi_strikes import RECORDED_UNDERLYINGS, RETENTION_DAYS, nearest_expiry, strike_rows
 from app.domain.sentiment import SENTIMENT_UNDERLYINGS, is_within_session
 from app.domain.sentiment_fetch import fetch_underlying_sentiment
@@ -683,6 +683,97 @@ def _record_zone_scan() -> None:
     _log_eod_summary("zone scan", len(symbols), tally)
 
 
+@tracked("oi-spread-shadow-record", "OI spread shadow")
+def _record_oi_spread_shadow() -> None:
+    """The paper record of bear call spreads after a two-day short build-up (app/domain/oi_spread_shadow.py). Runs in market
+    hours so the option quotes are live: records the last completed day's signals, then settles rows 10 trading days old.
+    Places no orders."""
+    run = job_tracker.current()
+    now = datetime.now(ZoneInfo(settings.timezone))
+    today = now.date()
+    if now.weekday() >= 5 or mc.is_nse_closed(today) or not "09:15" <= now.strftime("%H:%M") <= "15:30":
+        run.skip("the market is closed")
+        return
+    provider = get_provider("NSE")
+    oi = provider.get_stock_futures_oi(oi_spread_shadow.SYMBOLS, today - timedelta(days=12), today)
+    tally = {"signals": 0, "priced": 0, "settled": 0, "failed": 0}
+    run.set_total(len(oi_spread_shadow.SYMBOLS))
+    db = SessionLocal()
+    try:
+        for i, symbol in enumerate(oi_spread_shadow.SYMBOLS):
+            run.tick(i, tally)
+            try:
+                open_row = db.query(OiSpreadShadow).filter(OiSpreadShadow.symbol == symbol, OiSpreadShadow.resolved_at.is_(None)).first()
+                start = open_row.snapshot_date if open_row else today - timedelta(days=12)
+                bars = provider.get_candle_history(symbol, "daily", min(start, today - timedelta(days=12)), today)
+                closes = {date.fromisoformat(b.timestamp[:10]): b.close for b in bars}
+                if open_row is not None:
+                    # One paper trade a stock at a time, as tested.
+                    after = sorted(d for d in closes if open_row.snapshot_date < d < today)
+                    if len(after) >= oi_spread_shadow.HOLD_DAYS:
+                        _settle_oi_spread(provider, open_row, closes[after[oi_spread_shadow.HOLD_DAYS - 1]])
+                        db.commit()
+                        tally["settled"] += 1
+                    continue
+                found = oi_spread_shadow.signal(closes, oi.get(symbol, {}), today)
+                if found is None:
+                    continue
+                if db.query(OiSpreadShadow).filter_by(symbol=symbol, snapshot_date=found["snapshot_date"]).first():
+                    continue
+                row = OiSpreadShadow(symbol=symbol, **found)
+                _price_oi_spread(provider, row, today)
+                db.add(row)
+                db.commit()
+                tally["signals"] += 1
+                tally["priced"] += row.credit is not None
+            except Exception:
+                tally["failed"] += 1
+                logger.exception("oi spread shadow failed for %s", symbol)
+                db.rollback()
+    finally:
+        db.close()
+    run.tick(len(oi_spread_shadow.SYMBOLS), tally)
+    logger.info("oi spread shadow: %s", tally)
+
+
+def _price_oi_spread(provider, row: OiSpreadShadow, today: date) -> None:
+    """Fills the spread's strikes and quotes on a new row; a row that cannot be priced says why and is still settled on price."""
+    expiry = oi_spread_shadow.pick_expiry(provider.get_expiry_list(row.symbol) or [], today)
+    chain = provider.get_option_chain(row.symbol, expiry) if expiry else None
+    if chain is None:
+        row.note = "no option chain"
+        return
+    row.entry_spot, row.expiry = chain.underlying_last_price, date.fromisoformat(expiry)
+    calls = {s.strike: s.ce for s in chain.strikes if s.ce}
+    strikes = oi_spread_shadow.pick_strikes(list(calls), row.entry_spot)
+    if strikes is None:
+        row.note = "no strikes 3% above the price"
+        return
+    row.short_strike, row.long_strike = strikes
+    short, long_ = calls[strikes[0]], calls[strikes[1]]
+    row.short_bid, row.long_ask = short.top_bid_price, long_.top_ask_price
+    row.credit = oi_spread_shadow.credit(short.top_bid_price, long_.top_ask_price)
+    row.lot_size = provider.get_lot_size_for_security_id(short.security_id)
+    if row.credit is None:
+        row.note = "no quote on one of the strikes"
+
+
+def _settle_oi_spread(provider, row: OiSpreadShadow, exit_close: float) -> None:
+    entry = row.entry_spot or row.ref_close
+    row.exit_close = exit_close
+    row.move_pct = round((exit_close / entry - 1) * 100, 2)
+    if row.short_strike is not None:
+        row.below_short = exit_close < row.short_strike
+        chain = provider.get_option_chain(row.symbol, row.expiry.isoformat())
+        calls = {s.strike: s.ce for s in chain.strikes if s.ce} if chain else {}
+        short, long_ = calls.get(row.short_strike), calls.get(row.long_strike)
+        if short is not None and long_ is not None:
+            row.close_cost = oi_spread_shadow.close_cost(short.top_ask_price, long_.top_bid_price)
+    if row.credit is not None and row.close_cost is not None:
+        row.pnl_per_share = round(row.credit - row.close_cost, 2)
+    row.resolved_at = datetime.now(ZoneInfo("UTC"))
+
+
 @tracked("oi-swing-shadow-record", "OI swing shadow")
 def _record_oi_swing_shadow() -> None:
     """The shadow log of the 1-3 day OI swing idea (app/domain/oi_swing_shadow.py): for every stock the zone scan found at a zone tonight, writes what a
@@ -915,6 +1006,7 @@ def job_catalog() -> list[dict]:
         ("zone-scan-record", "Zone scan", f"Weekdays {s.zone_scan_hour:02d}:{s.zone_scan_minute:02d}", "Reads each F&O stock's stored daily and weekly bars for an untested demand or supply zone at price, sets it against the day's open-interest read, and stores the tier for the OI scan page's At a zone filter."),
         ("oi-index-shift-check", "NIFTY / BANKNIFTY OI shift check", "Every 5 minutes on weekdays, alerts only 9:30 AM to 3:15 PM IST", "Looks for a hard shift in NIFTY's or BANKNIFTY's option picture over the last half hour and tells the people subscribed to it."),
         ("oi-swing-shadow-record", "OI swing shadow", f"Weekdays {s.oi_swing_shadow_hour:02d}:{s.oi_swing_shadow_minute:02d}", "Writes down what a rule-following 1-3 day OI swing bot would have done on each stock at a zone tonight, and settles earlier nights' outcomes. Paper log only: it places no orders."),
+        ("oi-spread-shadow-record", "OI spread shadow", f"Weekdays {s.oi_spread_shadow_hour:02d}:{s.oi_spread_shadow_minute:02d}", "Records a paper bear call spread on any of fourteen stocks that had two days of short build-up, at live quotes, and settles it after 10 trading days. Paper log only: it places no orders."),
         ("session-summary-nse", "Post-session summary: NSE", f"Weekdays {s.session_summary_nse_hour:02d}:{s.session_summary_nse_minute:02d}", "Sends each subscriber how the NSE session went and their own closed trades that day."),
         ("session-summary-mcx", "Post-session summary: MCX", f"Weekdays {s.session_summary_mcx_hour:02d}:{s.session_summary_mcx_minute:02d}", "Sends each subscriber how gold, crude, silver and natural gas did and their own closed MCX trades that day."),
         ("session-summary-crypto", "Post-session summary: crypto", f"Daily {s.session_summary_crypto_hour:02d}:{s.session_summary_crypto_minute:02d}", "Sends each subscriber the last 24 hours in BTC and ETH and their own crypto trades that day."),
@@ -939,6 +1031,7 @@ MANUAL_RUN_JOBS = {
     "equity-screener-snapshot-record": _record_equity_screener_snapshot,
     "zone-scan-record": _record_zone_scan,
     "oi-swing-shadow-record": _record_oi_swing_shadow,
+    "oi-spread-shadow-record": _record_oi_spread_shadow,
     "premarket-report-record": _record_premarket_report,
     "instrument-sync-daily": _sync_all,
 }
@@ -1032,6 +1125,15 @@ def start_scheduler() -> None:
         CronTrigger(day_of_week="mon-fri", hour=settings.oi_swing_shadow_hour, minute=settings.oi_swing_shadow_minute, timezone=settings.timezone),
         id="oi-swing-shadow-record",
         replace_existing=True,
+    )
+    _scheduler.add_job(
+        _record_oi_spread_shadow,
+        CronTrigger(day_of_week="mon-fri", hour=settings.oi_spread_shadow_hour, minute=settings.oi_spread_shadow_minute, timezone=settings.timezone),
+        id="oi-spread-shadow-record",
+        replace_existing=True,
+        max_instances=1,
+        coalesce=True,
+        misfire_grace_time=3600,
     )
     _scheduler.add_job(
         _record_premarket_report,

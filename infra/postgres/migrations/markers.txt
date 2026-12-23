@@ -82,3 +82,4 @@
 077-watch-mcx-ema.sql|watcher.settings|mcx_ema_orders_enabled
 078-review-reminders.sql|execution.settings|review_reminders
 079-watch-summary-day.sql|watcher.settings|mcx_summary_day
+080-oi-spread-shadow.sql|market_data.oi_spread_shadow|pnl_per_share

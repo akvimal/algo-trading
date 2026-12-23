@@ -1,0 +1,25 @@
+days 245 2025-12-23 2026-12-22 avg VIX 14.9 avg 1 sigma 227 pts
+all days                     n=245 | 1.0s: touched  20% closed-out  12% | 1.5s: touched   4% closed-out   2% | 2.0s: touched   1% closed-out   0%
+expiry days                  n= 53 | 1.0s: touched  19% closed-out  11% | 1.5s: touched   6% closed-out   2% | 2.0s: touched   0% closed-out   0%
+other days                   n=192 | 1.0s: touched  20% closed-out  12% | 1.5s: touched   3% closed-out   3% | 2.0s: touched   1% closed-out   0%
+first half                   n=122 | 1.0s: touched  21% closed-out  13% | 1.5s: touched   3% closed-out   2% | 2.0s: touched   0% closed-out   0%
+second half                  n=123 | 1.0s: touched  18% closed-out  11% | 1.5s: touched   4% closed-out   3% | 2.0s: touched   2% closed-out   0%
+gap at open low (0.00-0.19)  n= 81 | 1.0s: touched  21% closed-out  14% | 1.5s: touched   4% closed-out   2% | 2.0s: touched   0% closed-out   0%
+gap at open middle (0.19-0.42) n= 83 | 1.0s: touched  17% closed-out   8% | 1.5s: touched   2% closed-out   1% | 2.0s: touched   0% closed-out   0%
+gap at open high (0.42-5.46) n= 81 | 1.0s: touched  21% closed-out  14% | 1.5s: touched   5% closed-out   4% | 2.0s: touched   2% closed-out   0%
+first 30min range low (0.24-0.44) n= 81 | 1.0s: touched  10% closed-out   2% | 1.5s: touched   1% closed-out   0% | 2.0s: touched   0% closed-out   0%
+first 30min range middle (0.44-0.59) n= 83 | 1.0s: touched  20% closed-out  14% | 1.5s: touched   5% closed-out   4% | 2.0s: touched   1% closed-out   0%
+first 30min range high (0.59-2.76) n= 81 | 1.0s: touched  28% closed-out  19% | 1.5s: touched   5% closed-out   4% | 2.0s: touched   1% closed-out   0%
+VIX low (9.15-12.90)         n= 81 | 1.0s: touched  19% closed-out  11% | 1.5s: touched   5% closed-out   4% | 2.0s: touched   1% closed-out   0%
+VIX middle (12.97-15.68)     n= 83 | 1.0s: touched  23% closed-out  12% | 1.5s: touched   6% closed-out   4% | 2.0s: touched   1% closed-out   0%
+VIX high (15.72-27.89)       n= 81 | 1.0s: touched  17% closed-out  12% | 1.5s: touched   0% closed-out   0% | 2.0s: touched   0% closed-out   0%
+
+ZONES: far edge of the nearest untested zone, vs a plain level the same distance away
+  15min supply above: on 182 days, median 0.80 sigma away | broken 16% | plain level 19%
+      only zones 1 sigma or more away: 59 days, broken 5% vs plain 3%
+  15min demand below: on 164 days, median 0.95 sigma away | broken 21% | plain level 19%
+      only zones 1 sigma or more away: 72 days, broken 3% vs plain 5%
+  60min supply above: on 153 days, median 1.41 sigma away | broken 5% | plain level 7%
+      only zones 1 sigma or more away: 107 days, broken 1% vs plain 1%
+  60min demand below: on 149 days, median 1.83 sigma away | broken 10% | plain level 7%
+      only zones 1 sigma or more away: 118 days, broken 1% vs plain 2%

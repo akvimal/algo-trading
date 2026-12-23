@@ -40,10 +40,12 @@ def checks(date: date, symbol: Optional[str] = None):
 
 
 @router.get("/setups")
-def setups(date: date):
+def setups(date: date, snapshot: bool = True):
+    """snapshot=false leaves the snapshots out: tens of kilobytes a row, which a list on screen does not need."""
     with db.SessionLocal() as session:
         q = session.query(db.JournalSetup).filter(db.JournalSetup.day == date)
-        return [_dict(r) for r in q.order_by(db.JournalSetup.bar_at, db.JournalSetup.symbol)]
+        rows = [_dict(r) for r in q.order_by(db.JournalSetup.bar_at, db.JournalSetup.symbol)]
+    return rows if snapshot else [{k: v for k, v in r.items() if k != "snapshot"} for r in rows]
 
 
 @router.get("/ema")

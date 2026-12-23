@@ -214,6 +214,7 @@ def test_journal_routes_take_the_read_key_or_an_admin():
     client = TestClient(main.app)  # no "with": the loops must not start
     headers = {"X-Analysis-Key": KEY}
     assert client.get("/journal/setups?date=2026-12-22", headers=headers).json()[0]["symbol"] == "NIFTY"
+    assert "snapshot" not in client.get("/journal/setups?date=2026-12-22&snapshot=false", headers=headers).json()[0]
     assert client.get("/journal/checks?date=2026-12-22&symbol=banknifty", headers=headers).json() == []
     assert client.get("/journal/export.xlsx", headers=headers).status_code == 200
     for path in ("/journal/setups?date=2026-12-22", "/journal/export.xlsx"):

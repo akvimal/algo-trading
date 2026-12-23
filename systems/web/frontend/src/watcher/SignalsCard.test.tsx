@@ -4,10 +4,11 @@ import { SignalsCard } from "./SignalsCard";
 
 const calls: string[] = [];
 let rows: unknown[] = [];
+let zones: unknown[] = [];
 
 vi.mock("../api/http", async () => {
   const actual = await vi.importActual<typeof import("../api/http")>("../api/http");
-  return { ...actual, api: async (_s: string, path: string) => (calls.push(path), rows) };
+  return { ...actual, api: async (_s: string, path: string) => (calls.push(path), path.startsWith("/journal/setups") ? zones : rows) };
 });
 
 const trade = {
@@ -16,8 +17,15 @@ const trade = {
   entry_premium: 122.9, exit_premium: 101.05, exit_reason: "spot_stop_loss", pnl: -4369.69,
 };
 
+const zone = {
+  id: 1, symbol: "BANKNIFTY", rules_version: "nse-3m-1m-v1", bar_at: "2026-12-23T11:00:00+05:30", direction: "long",
+  zone_kind: "demand", zone_tf: "3min", reason: "touch of demand", entry: 57000, initial_stop: 56950, target: 57120,
+  status: "not_placed", status_reason: "orders are off", exit_reason: null, pnl: null, moves: [],
+};
+
 beforeEach(() => {
   calls.length = 0;
+  zones = [zone, { ...zone, id: 2, status: "skipped", status_reason: null, reason: "reward to risk 1.10 is under 2" }];
   rows = [trade, { ...trade, id: 2, direction: "long", status: "skipped", status_reason: "a trade is already open", entry_premium: null, exit_premium: null, exit_reason: null, pnl: null }];
 });
 
@@ -28,6 +36,15 @@ describe("SignalsCard", () => {
     expect(screen.getByText(/premium 122.9 → 101.05 · stop hit/)).toBeTruthy();
     expect(screen.getByText("a trade is already open")).toBeTruthy();
     expect(screen.getByText(/1 closed trade,/)).toBeTruthy();
+  });
+
+  it("lists zone setups with the crosses, and rejected touches only when asked", async () => {
+    render(<SignalsCard />);
+    expect(await screen.findByText(/11:01 · 3m demand zone · price 57,000/)).toBeTruthy();
+    expect(screen.getByText("orders are off")).toBeTruthy();
+    expect(screen.queryByText("reward to risk 1.10 is under 2")).toBeNull();
+    fireEvent.click(screen.getByLabelText("Show rejected zone touches (1)"));
+    expect(screen.getByText("reward to risk 1.10 is under 2")).toBeTruthy();
   });
 
   it("asks for the earlier day, and cannot go past today", async () => {

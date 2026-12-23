@@ -16,7 +16,7 @@ from zoneinfo import ZoneInfo
 
 import requests
 
-from app import db, mcx_rules, nse_rules, runner
+from app import db, ema_job, ema_rules, mcx_rules, nse_rules, runner
 from app.config import settings
 
 logger = logging.getLogger("watcher.nse")
@@ -57,6 +57,23 @@ class Api:
         r.raise_for_status()
         return r.json()
 
+    def chart_symbol(self, exchange: str, symbol: str) -> str:
+        """What the underlying's candles are stored under: the near future for MCX."""
+        r = requests.get(
+            f"{settings.market_data_base_url}/instruments/resolve", params={"segment": exchange, "underlying": symbol}, timeout=30,
+        )
+        r.raise_for_status()
+        return r.json()["chart_symbol"]
+
+    def candles(self, exchange: str, symbol: str, interval: str, first, last) -> list[dict]:
+        r = requests.get(
+            f"{settings.market_data_base_url}/candles/history",
+            params={"exchange": exchange, "symbol": symbol, "interval": interval, "from": first.isoformat(), "to": last.isoformat()},
+            headers={"X-Analysis-Key": settings.analysis_key}, timeout=60,
+        )
+        r.raise_for_status()
+        return [{"at": c["timestamp"], **{k: c[k] for k in ("open", "high", "low", "close")}} for c in r.json()]
+
     def _orders(self, method: str, path: str = "", **kw):
         return requests.request(
             method, f"{settings.execution_base_url}/agent/orders{path}",
@@ -70,13 +87,18 @@ class Api:
         r.raise_for_status()
         return r.json()
 
-    def get(self, client_ref: str):
-        r = self._orders("get", params={"client_ref": client_ref})
+    def get(self, client_ref: str, book: str = "zones"):
+        r = self._orders("get", params={"client_ref": client_ref, "book": book})
         r.raise_for_status()
         return next(iter(r.json()), None)
 
-    def move(self, client_ref: str, stop: float = None, target: float = None) -> None:
-        self._orders("put", f"/{client_ref}", json={"stop": stop, "target": target}).raise_for_status()
+    def move(self, client_ref: str, stop: float = None, target: float = None, book: str = "zones") -> None:
+        self._orders("put", f"/{client_ref}", params={"book": book}, json={"stop": stop, "target": target}).raise_for_status()
+
+    def close(self, client_ref: str, book: str = "zones") -> dict:
+        r = self._orders("post", f"/{client_ref}/close", params={"book": book})
+        r.raise_for_status()
+        return r.json()
 
 
 def bar_closed_in_session(bar_at: datetime, market: Market = NSE) -> bool:
@@ -259,7 +281,7 @@ class Failure:
             runner.send_telegram(f"{MARKET_OF[symbol].exchange} watch: {symbol} is being checked again.")
 
 
-def cycle(stall: runner.Stall, failure: Failure, now: datetime, api=None, managed: dict = None) -> None:
+def cycle(stall: runner.Stall, failure: Failure, now: datetime, api=None, managed: dict = None, ema: dict = None) -> None:
     api = api or Api()
     with db.SessionLocal() as session:
         cfg = session.get(db.WatcherSettings, 1)
@@ -282,6 +304,17 @@ def cycle(stall: runner.Stall, failure: Failure, now: datetime, api=None, manage
                 logger.error("nse watch failed for %s: %s", symbol, exc)
                 failure.bad(symbol, exc)
                 stall.bad(symbol, now)
+        for profile in (ema_rules.NSE, ema_rules.MCX) if ema is not None else ():
+            for symbol in profile.symbols:
+                if not bar_closed_in_session(bar_at, MARKET_OF[symbol]):
+                    continue
+                try:
+                    ema_job.check(session, symbol, profile, bar_at, api, runner.send_telegram, now, ema)
+                    failure.good(symbol)
+                except Exception as exc:  # noqa: BLE001 - one symbol's failure must not stop the others
+                    session.rollback()
+                    logger.error("ema watch failed for %s: %s", symbol, exc)
+                    failure.bad(symbol, exc)
 
 
 def start() -> None:
@@ -291,10 +324,10 @@ def start() -> None:
     beat = [time.monotonic()]
 
     def loop():
-        stall, failure, managed = runner.Stall(), Failure(), {}
+        stall, failure, managed, ema = runner.Stall(), Failure(), {}, {}
         while True:
             try:
-                cycle(stall, failure, datetime.now(timezone.utc), managed=managed)
+                cycle(stall, failure, datetime.now(timezone.utc), managed=managed, ema=ema)
             except Exception:  # noqa: BLE001
                 logger.exception("nse watch cycle failed")
             beat[0] = time.monotonic()

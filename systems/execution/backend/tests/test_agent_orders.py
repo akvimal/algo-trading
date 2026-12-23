@@ -59,7 +59,7 @@ MARKET = dict(
     resolve_underlying=_resolve,
     get_expiry_list=lambda *a, **k: ["2099-01-01"],
     get_option_chain=lambda *a, **k: CHAIN,
-    get_ltp_batch=lambda exchange, symbols, **k: {s: (100.0 if s in ("NIFTY", "BANKNIFTY") else 10.0) for s in symbols},
+    get_ltp_batch=lambda exchange, symbols, **k: {s: (100.0 if s in ("NIFTY", "BANKNIFTY", "GOLDM") else 10.0) for s in symbols},
     resolve_symbol_by_security_id=lambda segment, sid: f"OPT-{sid}",
     get_lot_size=lambda *a: 25,
 )
@@ -274,3 +274,34 @@ def test_a_wrong_or_unset_read_key_is_401(db, client, monkeypatch):
     assert client.get("/positions", headers={"X-Analysis-Key": "nope"}).status_code == 401
     monkeypatch.setattr(settings, "analysis_key_sha256", "")
     assert client.get("/positions", headers={"X-Analysis-Key": KEY}).status_code == 401
+
+
+# --- the EMA book ----------------------------------------------------------------------------------------------------------------------
+
+
+def test_the_two_books_do_not_block_close_or_see_each_other(db, client):
+    client.post("/agent/orders", json=order(), headers=AGENT)
+    ema = {"client_ref": "ema-ref-0001", "symbol": "NIFTY", "direction": "short", "stop": 105.0, "book": "ema"}
+    got = client.post("/agent/orders", json=ema, headers=AGENT).json()
+    assert (got["status"], got["target"], got["entry_premium"]) == ("OPEN", None, 10.0)
+    assert {g.source: g.status for g in groups(db)} == {"agent": "OPEN", "agent-ema": "OPEN"}
+    assert client.post("/agent/orders", json={**ema, "client_ref": "ema-ref-0002"}, headers=AGENT).status_code == 409
+    assert client.post("/agent/orders/ema-ref-0001/close", headers=AGENT).status_code == 404
+    closed = client.post("/agent/orders/ema-ref-0001/close?book=ema", headers=AGENT).json()
+    assert (closed["status"], closed["exit_premium"]) == ("CLOSED", 10.0)
+
+
+def test_only_the_ema_book_may_omit_the_target(db, client):
+    body = {k: v for k, v in order().items() if k != "target"}
+    assert client.post("/agent/orders", json=body, headers=AGENT).status_code == 422
+
+
+def test_an_mcx_order_opens_on_the_mcx_account(db, client):
+    db.add(m.Account(
+        user_id=WATCH, segment="MCX", book="intraday", starting_balance=200_000, current_balance=200_000,
+        capital_per_trade=50000, risk_per_trade_pct=1, square_off_time=None,
+    ))
+    db.commit()
+    got = client.post("/agent/orders", json={**order(symbol="GOLDM"), "book": "ema", "target": None}, headers=AGENT).json()
+    assert got["status"] == "OPEN"
+    assert [g.segment for g in groups(db)] == ["MCX"]

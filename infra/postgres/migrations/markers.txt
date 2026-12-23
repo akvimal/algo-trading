@@ -78,3 +78,5 @@
 073-agent-orders.sql|execution.option_position_groups|client_ref
 074-watch-job-settings.sql|watcher.settings|nse_orders_enabled
 075-watch-mcx-settings.sql|watcher.settings|mcx_enabled
+076-watch-ema.sql|watcher.settings|ema_orders_enabled
+077-watch-mcx-ema.sql|watcher.settings|mcx_ema_orders_enabled

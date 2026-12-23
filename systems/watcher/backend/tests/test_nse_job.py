@@ -21,7 +21,7 @@ KEY = "read-key-for-tests"
 def sent(monkeypatch):
     engine = create_engine("sqlite://", connect_args={"check_same_thread": False}, poolclass=StaticPool)
     engine = engine.execution_options(schema_translate_map={"watcher": None})
-    db.Base.metadata.create_all(engine, tables=[m.__table__ for m in (db.WatcherSettings, db.JournalCheck, db.JournalSetup)])
+    db.Base.metadata.create_all(engine, tables=[m.__table__ for m in (db.WatcherSettings, db.JournalCheck, db.JournalSetup, db.EmaTrade)])
     monkeypatch.setattr(db, "SessionLocal", sessionmaker(bind=engine, autoflush=False))
     with db.SessionLocal() as s:
         s.add(db.WatcherSettings(id=1, nse_orders_enabled=True))

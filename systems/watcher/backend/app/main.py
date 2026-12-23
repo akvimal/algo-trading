@@ -12,7 +12,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from pydantic import BaseModel, Field, model_validator
 
-from app import browser, db, journal, nse_job, runner
+from app import browser, db, ema_job, ema_rules, journal, nse_job, runner
 from app.config import settings
 
 logging.basicConfig(level=logging.INFO)
@@ -82,6 +82,19 @@ class McxSwitches(BaseModel):
     enabled: bool
 
 
+class EmaSwitches(BaseModel):
+    enabled: bool
+    orders_enabled: bool
+
+
+def _ema_status(cfg, profile: ema_rules.Profile) -> dict:
+    """The EMA crossovers run in the NSE job's loop and need the same server settings."""
+    nse = _nse_status(cfg)
+    enabled, orders_on = ema_job.switches(cfg, profile)
+    return {"enabled": enabled, "orders_enabled": orders_on,
+            **{k: nse[k] for k in ("configured", "orders_configured", "alive", "heartbeat_at")}}
+
+
 def _mcx_status(cfg) -> dict:
     """MCX runs in the NSE job's loop, so it shares its heartbeat. It has no orders."""
     nse = _nse_status(cfg)
@@ -117,6 +130,8 @@ def _status(cfg) -> dict:
         "heartbeat_at": beat,
         "nse": _nse_status(cfg),
         "mcx": _mcx_status(cfg),
+        "ema": _ema_status(cfg, ema_rules.NSE),
+        "mcx_ema": _ema_status(cfg, ema_rules.MCX),
         "config": config,
     }
 
@@ -180,6 +195,28 @@ def set_mcx(body: McxSwitches):
     with db.SessionLocal() as session:
         cfg = session.get(db.WatcherSettings, 1)
         cfg.mcx_enabled = body.enabled
+        session.commit()
+        return _status(cfg)
+
+
+@app.put("/ema", dependencies=[Depends(require_admin)])
+def set_ema(body: EmaSwitches):
+    with db.SessionLocal() as session:
+        cfg = session.get(db.WatcherSettings, 1)
+        if body.orders_enabled and not cfg.ema_orders_enabled and not _nse_status(cfg)["orders_configured"]:
+            raise HTTPException(422, "paper orders need WATCH_ORDER_SECRET and WATCH_USER_ID on the server")
+        cfg.ema_enabled, cfg.ema_orders_enabled = body.enabled, body.orders_enabled
+        session.commit()
+        return _status(cfg)
+
+
+@app.put("/mcx-ema", dependencies=[Depends(require_admin)])
+def set_mcx_ema(body: EmaSwitches):
+    with db.SessionLocal() as session:
+        cfg = session.get(db.WatcherSettings, 1)
+        if body.orders_enabled and not cfg.mcx_ema_orders_enabled and not _nse_status(cfg)["orders_configured"]:
+            raise HTTPException(422, "paper orders need WATCH_ORDER_SECRET and WATCH_USER_ID on the server")
+        cfg.mcx_ema_enabled, cfg.mcx_ema_orders_enabled = body.enabled, body.orders_enabled
         session.commit()
         return _status(cfg)
 

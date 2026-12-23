@@ -91,3 +91,19 @@ app (More > Setup watcher). The rules are untested on commodities.
     docker compose --profile watcher exec watcher-backend python -m app.nse_replay 2026-12-22 --exchange MCX
 
 A replay reads today's front contract, so only the days since it became the front month are reliable.
+
+## NIFTY EMA 14/20 crossover (`app/ema_rules.py`, `app/ema_job.py`)
+
+Rules `nifty-ema-14-20-3m-v1`, the "trailing" exit of `docs/specs/analysis-api/findings-2026-12-22.md`: a closed 3m candle where
+EMA 14 crosses EMA 20, entries 09:18 to 14:00, not on expiry day, one open trade, four a day, closed at 15:00. Initial stop beyond
+the last 3m swing (else the last 5 candles' extreme) by 0.5 ATR; to the entry after 1R; then behind new 3m swings. No target; the
+opposite cross is ignored.
+
+With paper orders on it buys one ATM option lot through `/agent/orders` in the `ema` book (`source='agent-ema'`), so it and the
+zone watch never block or close each other. Trades, with the real option premiums, are in `watcher.ema_trades`
+(`GET /journal/ema?date=`, and the Excel export). Switches: More > Setup watcher. Both are off by default.
+
+The backtest's +4,237 points are before costs, assume exact fills and were chosen from several variants; this is a forward test.
+
+**MCX (`mcx-ema-14-20-5m-v1`)**: the same crossover and stop on 5m candles of the near future for GOLDM and CRUDEOILM, entries
+09:15 to 22:30, closed at 22:50 (the watch account squares off MCX at 23:00), its own two switches. Not backtested.

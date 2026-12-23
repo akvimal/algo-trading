@@ -153,3 +153,35 @@ ALTER TABLE watcher.settings ADD COLUMN IF NOT EXISTS nse_enabled BOOLEAN NOT NU
 ALTER TABLE watcher.settings ADD COLUMN IF NOT EXISTS nse_orders_enabled BOOLEAN NOT NULL DEFAULT false;
 ALTER TABLE watcher.settings ADD COLUMN IF NOT EXISTS nse_interval_minutes SMALLINT NOT NULL DEFAULT 1 CHECK (nse_interval_minutes IN (1, 3, 5));
 ALTER TABLE watcher.settings ADD COLUMN IF NOT EXISTS mcx_enabled BOOLEAN NOT NULL DEFAULT false;
+
+-- NIFTY EMA crossover (migration 076) (systems/watcher/backend/app/ema_job.py): its switches and one row per cross.
+ALTER TABLE watcher.settings ADD COLUMN IF NOT EXISTS ema_enabled BOOLEAN NOT NULL DEFAULT false;
+ALTER TABLE watcher.settings ADD COLUMN IF NOT EXISTS ema_orders_enabled BOOLEAN NOT NULL DEFAULT false;
+
+CREATE TABLE IF NOT EXISTS watcher.ema_trades (
+    id             BIGSERIAL PRIMARY KEY,
+    user_id        TEXT NOT NULL DEFAULT '',
+    symbol         TEXT NOT NULL,
+    rules_version  TEXT NOT NULL,
+    day            DATE NOT NULL,
+    bar_at         TIMESTAMPTZ NOT NULL,
+    direction      TEXT NOT NULL,
+    entry          DOUBLE PRECISION NOT NULL,
+    initial_stop   DOUBLE PRECISION NOT NULL,
+    stop           DOUBLE PRECISION NOT NULL,
+    status         TEXT NOT NULL,
+    status_reason  TEXT,
+    client_ref     TEXT NOT NULL UNIQUE,
+    order_id       TEXT,
+    moves          JSONB NOT NULL DEFAULT '[]'::jsonb,
+    entry_premium  DOUBLE PRECISION,
+    exit_premium   DOUBLE PRECISION,
+    exit_reason    TEXT,
+    pnl            DOUBLE PRECISION,
+    created_at     TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS ema_trades_day ON watcher.ema_trades (day);
+
+-- The MCX EMA crossover's switches, migration 077 (systems/watcher/backend/app/ema_job.py).
+ALTER TABLE watcher.settings ADD COLUMN IF NOT EXISTS mcx_ema_enabled BOOLEAN NOT NULL DEFAULT false;
+ALTER TABLE watcher.settings ADD COLUMN IF NOT EXISTS mcx_ema_orders_enabled BOOLEAN NOT NULL DEFAULT false;

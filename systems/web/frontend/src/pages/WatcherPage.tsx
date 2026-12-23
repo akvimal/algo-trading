@@ -14,7 +14,8 @@ type Nse = {
   alive: boolean; heartbeat_at: string | null;
 };
 type Mcx = { enabled: boolean; configured: boolean; alive: boolean; heartbeat_at: string | null };
-type Status = { running: boolean; alive: boolean; heartbeat_at: string | null; config: Config; nse: Nse; mcx: Mcx };
+type Ema = { enabled: boolean; orders_enabled: boolean; configured: boolean; orders_configured: boolean; alive: boolean; heartbeat_at: string | null };
+type Status = { running: boolean; alive: boolean; heartbeat_at: string | null; config: Config; nse: Nse; mcx: Mcx; ema: Ema; mcx_ema: Ema };
 type Setup = { setup_id: string; symbol: string; direction: "long" | "short"; bar_at: string; entry: number; stop_loss: number; target: number; risk_reward: number };
 type Observation = { symbol: string; interval: string; bar_at: string; outcome: string; reason: string; trend: string | null; oi_score: number | null; close: number | null };
 
@@ -70,6 +71,37 @@ function McxWatch({ mcx, busy, save }: { mcx: Mcx; busy: boolean; save: (next: P
             <label className="check">
               <input type="checkbox" checked={mcx.enabled} disabled={busy} onChange={(e) => save({ enabled: e.target.checked })} />
               <span>Judge MCX candles</span>
+            </label>
+          </div>
+        </>
+      )}
+    </div>
+  );
+}
+
+function EmaWatch({ id, title, about, ema, busy, save }: {
+  id: string; title: string; about: string; ema: Ema; busy: boolean; save: (next: Pick<Ema, "enabled" | "orders_enabled">) => void;
+}) {
+  const current = { enabled: ema.enabled, orders_enabled: ema.orders_enabled };
+  return (
+    <div className="card" data-testid={id}>
+      <h2 className="section-title">{title}</h2>
+      <p className="faint" style={{ marginTop: 0 }}>
+        {about} With paper orders on it buys one ATM call or put lot and trails the stop. Open trades are managed even when both are off.
+      </p>
+      {!ema.configured ? (
+        <p>Not set up: the server needs <code>ANALYSIS_KEY</code>.</p>
+      ) : (
+        <>
+          <span className={`pill ${ema.alive ? "up" : "dn"}`}>{ema.alive ? "Running" : "Not responding"}</span>
+          <div className="field-row">
+            <label className="check">
+              <input type="checkbox" checked={ema.enabled} disabled={busy} onChange={(e) => save({ ...current, enabled: e.target.checked })} />
+              <span>Watch for crosses</span>
+            </label>
+            <label className="check">
+              <input type="checkbox" checked={ema.orders_enabled} disabled={busy || (!ema.orders_configured && !ema.orders_enabled)} onChange={(e) => save({ ...current, orders_enabled: e.target.checked })} />
+              <span>Paper orders</span>
             </label>
           </div>
         </>
@@ -135,6 +167,8 @@ export function WatcherPage() {
       {message && <div className="notice" role="status">{message}</div>}
       {s && <NseWatch nse={s.nse} busy={busy} save={(next) => void send("/nse", next, "Saved. It applies from the next candle.")} />}
       {s?.mcx && <McxWatch mcx={s.mcx} busy={busy} save={(next) => void send("/mcx", next, "Saved. It applies from the next candle.")} />}
+      {s?.ema && <EmaWatch id="ema-watch" title="NIFTY EMA 14/20 crossover" about="3m candles, entries until 14:00, closed at 15:00, not on expiry day." ema={s.ema} busy={busy} save={(next) => void send("/ema", next, "Saved. It applies from the next candle.")} />}
+      {s?.mcx_ema && <EmaWatch id="mcx-ema-watch" title="GOLDM and CRUDEOILM EMA 14/20 crossover" about="5m candles, entries until 22:30, closed at 22:50, not on expiry day." ema={s.mcx_ema} busy={busy} save={(next) => void send("/mcx-ema", next, "Saved. It applies from the next candle.")} />}
       <h2 className="section-title">Server watcher</h2>
       <p className="faint" style={{ margin: 0 }}>
         At each entry candle it reads market structure, order blocks and option open interest, and logs any setup. It runs on the server with this page closed. It places no orders.

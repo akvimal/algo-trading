@@ -46,6 +46,13 @@ def setups(date: date):
         return [_dict(r) for r in q.order_by(db.JournalSetup.bar_at, db.JournalSetup.symbol)]
 
 
+@router.get("/ema")
+def ema_trades(date: date):
+    with db.SessionLocal() as session:
+        q = session.query(db.EmaTrade).filter(db.EmaTrade.day == date)
+        return [_dict(r) for r in q.order_by(db.EmaTrade.bar_at)]
+
+
 def _cell(value):
     if isinstance(value, datetime):  # Excel has no time zones: write India time
         return db.aware(value).astimezone(IST).replace(tzinfo=None)
@@ -54,10 +61,10 @@ def _cell(value):
 
 @router.get("/export.xlsx")
 def export(limit: int = 20000):
-    """Setups and checks as two sheets, newest first, times in IST. The snapshots are left out (too long for a cell)."""
+    """Setups, checks and EMA trades as sheets, newest first, times in IST. The snapshots are left out (too long for a cell)."""
     book = Workbook(write_only=True)
     with db.SessionLocal() as session:
-        for title, model in (("Setups", db.JournalSetup), ("Checks", db.JournalCheck)):
+        for title, model in (("Setups", db.JournalSetup), ("Checks", db.JournalCheck), ("EMA trades", db.EmaTrade)):
             sheet = book.create_sheet(title)
             columns = [c.name for c in model.__table__.columns if c.name != "snapshot"]
             sheet.append(columns)

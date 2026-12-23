@@ -1,4 +1,4 @@
-"""Paper option orders for the NSE watch job (systems/watcher): open, move stop and target, close, list.
+"""Paper option orders for the watch jobs (systems/watcher): open, move stop and target, close, list.
 
 Authorised only by WATCH_ORDER_SECRET, which opens nothing else. Refuses anything that came through a reverse proxy: the job
 calls this service directly on the private network. Orders belong to WATCH_USER_ID, a separate paper-only account, and every
@@ -6,7 +6,10 @@ one carries source='agent'; these routes never read, change or close anything el
 (tests/test_agent_orders.py keeps it that way).
 
 One lot, ATM, naked, nearest expiry: long buys a call, short buys a put. The stop and target are on the underlying's price and
-are written in the same commit as the trade; the exit monitor and the square-off job then treat it like any other group."""
+are written in the same commit as the trade; the exit monitor and the square-off job then treat it like any other group.
+
+Two books, kept apart by `source`: "zones" (the zone watch, which sets a target) and "ema" (the EMA crossover, stop only). A call
+sees only its own book, so neither blocks or closes the other's trade."""
 
 import hmac
 import logging
@@ -39,8 +42,9 @@ from app.domain.position_manager import load_settings
 
 logger = logging.getLogger(__name__)
 
-SOURCE = "agent"
-SEGMENT = "NSE"
+SOURCES = {"zones": "agent", "ema": "agent-ema"}
+Book = Literal["zones", "ema"]
+MCX_SYMBOLS = ("GOLDM", "CRUDEOILM")
 
 
 def require_watch_secret(request: Request, x_watch_order_secret: Optional[str] = Header(default=None)) -> uuid.UUID:
@@ -62,10 +66,11 @@ router = APIRouter(prefix="/agent/orders")
 
 class AgentOrder(BaseModel):
     client_ref: str = Field(min_length=8, max_length=200)
-    symbol: Literal["NIFTY", "BANKNIFTY"]
+    symbol: Literal["NIFTY", "BANKNIFTY", "GOLDM", "CRUDEOILM"]
     direction: Literal["long", "short"]
     stop: float = Field(gt=0)
-    target: float = Field(gt=0)
+    target: Optional[float] = Field(default=None, gt=0)
+    book: Book = "zones"
 
 
 class AgentLevels(BaseModel):
@@ -77,8 +82,12 @@ def _num(v) -> Optional[float]:
     return None if v is None else float(v)
 
 
-def _out(g) -> dict:
+def _out(db: Session, g) -> dict:
+    # One lot, naked: the group has exactly one leg, whose prices are the option's premiums.
+    leg = db.query(db_models.Position).filter(db_models.Position.option_group_id == g.id).first()
     return {
+        "entry_premium": _num(leg.entry_price) if leg else None,
+        "exit_premium": _num(leg.exit_price) if leg else None,
         "order_id": str(g.id),
         "client_ref": g.client_ref,
         "symbol": g.underlying_symbol,
@@ -94,17 +103,17 @@ def _out(g) -> dict:
     }
 
 
-def _mine(db: Session, user_id: uuid.UUID):
+def _mine(db: Session, user_id: uuid.UUID, book: str):
     G = db_models.OptionPositionGroup
-    return db.query(G).filter(G.user_id == user_id, G.source == SOURCE)
+    return db.query(G).filter(G.user_id == user_id, G.source == SOURCES[book])
 
 
-def _find(db: Session, user_id: uuid.UUID, client_ref: str):
-    return _mine(db, user_id).filter(db_models.OptionPositionGroup.client_ref == client_ref).first()
+def _find(db: Session, user_id: uuid.UUID, client_ref: str, book: str):
+    return _mine(db, user_id, book).filter(db_models.OptionPositionGroup.client_ref == client_ref).first()
 
 
-def _open_order(db: Session, user_id: uuid.UUID, client_ref: str):
-    group = _find(db, user_id, client_ref)
+def _open_order(db: Session, user_id: uuid.UUID, client_ref: str, book: str):
+    group = _find(db, user_id, client_ref, book)
     if group is None:
         raise HTTPException(status_code=404, detail="no agent order with that client_ref")
     if group.status != "OPEN":
@@ -115,32 +124,38 @@ def _open_order(db: Session, user_id: uuid.UUID, client_ref: str):
 @router.post("", status_code=201)
 def open_order(payload: AgentOrder, user_id: uuid.UUID = Depends(require_watch_secret), db: Session = Depends(get_db)):
     """A repeat of client_ref returns the first order, open, closed or rejected."""
-    first = _find(db, user_id, payload.client_ref)
+    first = _find(db, user_id, payload.client_ref, payload.book)
     if first is not None:
-        return _out(first)
+        return _out(db, first)
     G = db_models.OptionPositionGroup
-    if _mine(db, user_id).filter(G.underlying_symbol == payload.symbol, G.status == "OPEN").first() is not None:
+    if _mine(db, user_id, payload.book).filter(G.underlying_symbol == payload.symbol, G.status == "OPEN").first() is not None:
         raise HTTPException(status_code=409, detail=f"an agent trade is already open on {payload.symbol}")
     long = payload.direction == "long"
-    if not (payload.stop < payload.target if long else payload.stop > payload.target):
+    if payload.target is None and payload.book == "zones":
+        raise HTTPException(status_code=422, detail="a target is required")
+    if payload.target is not None and not (payload.stop < payload.target if long else payload.stop > payload.target):
         raise HTTPException(status_code=422, detail="stop and target are the wrong way round")
+    segment = "MCX" if payload.symbol in MCX_SYMBOLS else "NSE"
     group = open_manual_option_group(
-        user_id, SEGMENT, payload.symbol, "BUY" if long else "SELL", "naked", "ATM", None, "combined", 1,
+        user_id, segment, payload.symbol, "BUY" if long else "SELL", "naked", "ATM", None, "combined", 1,
         load_settings(db, user_id), db, resolve_underlying, get_expiry_list, get_option_chain, get_ltp_batch,
         resolve_symbol_by_security_id, get_lot_size,
-        order_type="market", auto_traded=True, source=SOURCE, client_ref=payload.client_ref,
+        order_type="market", auto_traded=True, source=SOURCES[payload.book], client_ref=payload.client_ref,
         spot_stop_loss_price=payload.stop, spot_target_price=payload.target,
     )
     if group.status == "REJECTED":
         # The rejection row is written without these; set them so a repeat finds it.
-        group.source, group.client_ref = SOURCE, payload.client_ref
+        group.source, group.client_ref = SOURCES[payload.book], payload.client_ref
         db.commit()
-    return _out(group)
+    return _out(db, group)
 
 
 @router.put("/{client_ref}")
-def move_levels(client_ref: str, payload: AgentLevels, user_id: uuid.UUID = Depends(require_watch_secret), db: Session = Depends(get_db)):
-    group = _open_order(db, user_id, client_ref)
+def move_levels(
+    client_ref: str, payload: AgentLevels, book: Book = "zones",
+    user_id: uuid.UUID = Depends(require_watch_secret), db: Session = Depends(get_db),
+):
+    group = _open_order(db, user_id, client_ref, book)
     if payload.stop is not None:
         try:
             group = update_group_spot_stop_loss(db, user_id, group.id, payload.stop, source="system")
@@ -148,29 +163,32 @@ def move_levels(client_ref: str, payload: AgentLevels, user_id: uuid.UUID = Depe
             raise HTTPException(status_code=409, detail="a stop can only be tightened")
     if payload.target is not None:
         group = update_group_spot_target(db, user_id, group.id, payload.target, source="system")
-    return _out(group)
+    return _out(db, group)
 
 
 @router.post("/{client_ref}/close")
-def close_order(client_ref: str, user_id: uuid.UUID = Depends(require_watch_secret), db: Session = Depends(get_db)):
-    group = _open_order(db, user_id, client_ref)
+def close_order(
+    client_ref: str, book: Book = "zones", user_id: uuid.UUID = Depends(require_watch_secret), db: Session = Depends(get_db)
+):
+    group = _open_order(db, user_id, client_ref, book)
     result = square_off_option_group(db, user_id, group.id, get_ltp_batch)
     if result["status"] != "closed":
         raise HTTPException(status_code=502, detail=f"could not close: {result['status']}")
-    return _out(_find(db, user_id, client_ref))
+    return _out(db, _find(db, user_id, client_ref, book))
 
 
 @router.get("")
 def list_orders(
     client_ref: Optional[str] = None,
     open_only: bool = False,
+    book: Book = "zones",
     user_id: uuid.UUID = Depends(require_watch_secret),
     db: Session = Depends(get_db),
 ):
     G = db_models.OptionPositionGroup
-    query = _mine(db, user_id)
+    query = _mine(db, user_id, book)
     if client_ref is not None:
         query = query.filter(G.client_ref == client_ref)
     if open_only:
         query = query.filter(G.status == "OPEN")
-    return [_out(g) for g in query.order_by(G.created_at.desc()).limit(100).all()]
+    return [_out(db, g) for g in query.order_by(G.created_at.desc()).limit(100).all()]

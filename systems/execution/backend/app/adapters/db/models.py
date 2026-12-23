@@ -355,7 +355,7 @@ class OptionPositionGroup(Base):
     entry_setup_tag = Column(Text)
     entry_confidence = Column(SmallInteger)
     auto_traded = Column(Boolean, nullable=False, default=False)
-    # 'agent' = opened by the NSE watch job (api/routes/agent_orders.py); NULL = everything else. client_ref makes a repeat
+    # 'agent' / 'agent-ema' = opened by the watch jobs (api/routes/agent_orders.py); NULL = everything else. client_ref makes a repeat
     # request return the first order (migration 073).
     source = Column(Text)
     client_ref = Column(Text)
@@ -503,7 +503,7 @@ class Position(Base):
     entry_setup_tag = Column(Text)
     entry_confidence = Column(SmallInteger)
     auto_traded = Column(Boolean, nullable=False, default=False)
-    # 'agent' = opened by the NSE watch job (api/routes/agent_orders.py); NULL = everything else. client_ref makes a repeat
+    # 'agent' / 'agent-ema' = opened by the watch jobs (api/routes/agent_orders.py); NULL = everything else. client_ref makes a repeat
     # request return the first order (migration 073).
     source = Column(Text)
     client_ref = Column(Text)

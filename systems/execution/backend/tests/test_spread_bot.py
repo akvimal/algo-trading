@@ -44,7 +44,7 @@ def chain(spot=24512.0):
         ce_oi = 800_000 if k == 24700 else 100_000
         pe_ltp = max(2.0, 40 - (spot - k) * 0.12) if k < spot else 30 + (k - spot) * 0.8
         ce_ltp = max(2.0, 40 - (k - spot) * 0.12) if k > spot else 30 + (spot - k) * 0.8
-        rows.append({"strike": float(k), "ce": leg(ce_oi, round(ce_ltp, 2)), "pe": leg(pe_oi, round(pe_ltp, 2))})
+        rows.append({"strike": float(k), "ce": {**leg(ce_oi, round(ce_ltp, 2)), "security_id": f"CE{k}"}, "pe": {**leg(pe_oi, round(pe_ltp, 2)), "security_id": f"PE{k}"}})
     return {"underlying_last_price": spot, "strikes": rows}
 
 
@@ -154,7 +154,8 @@ def fake_deps(reads=None, group_status="OPEN", **over):
 
     deps = bot.BotDeps(
         get_json=get_json, get_expiry_list=lambda ex, sym: ["2026-10-12", "2026-10-20"], get_option_chain=lambda ex, sym, e: chain(),
-        get_lot_size=lambda ex, sym: 75, open_group=open_group,
+        # only a contract has the real lot size: the underlying answers 1, as market-data does for an index
+        get_lot_size=lambda ex, sym: 75 if sym.startswith("OPT-") else 1, resolve_symbol=lambda ex, sid: f"OPT-{sid}", open_group=open_group,
         set_spot_stop=lambda db, u, g, p: attached.append(("spot", p)), set_combined_stop=lambda db, u, g, p: attached.append(("stop", p)),
         set_combined_target=lambda db, u, g, p: attached.append(("target", p)),
     )
@@ -184,6 +185,19 @@ def test_agreeing_reads_open_a_put_spread_on_the_wall_sized_to_one_percent_with_
     assert [k for k, _ in deps.attached] == ["spot", "stop", "target"] and deps.attached[0][1] == 24400.0
     d = db.added[-1]
     assert d.outcome == "entered" and d.votes == {"trend": 1, "oi": 1, "structure": 1, "premarket": 1} and d.detail["short_strike"] == 24400.0
+
+
+def test_the_size_uses_the_contracts_lot_size_not_the_underlyings():
+    db, deps = FakeDb(), fake_deps()
+    bot.run_bot_for_user(db, cfg(), deps, OPEN_NOW)
+    d = db.added[-1].detail
+    assert d["lot_size"] == 75 and d["lots"] == int(10_000 // (d["max_loss_per_unit"] * 75))
+
+
+def test_no_order_when_the_contracts_lot_size_cannot_be_read():
+    db, deps = FakeDb(), fake_deps(resolve_symbol=lambda ex, sid: None)
+    assert bot.run_bot_for_user(db, cfg(), deps, OPEN_NOW)["entered"] == 0
+    assert not deps.opened and "lot size" in db.added[-1].reason
 
 
 TREND = {"regime": "trending_up", "adx": 31.0, "atr_percentile": 40}

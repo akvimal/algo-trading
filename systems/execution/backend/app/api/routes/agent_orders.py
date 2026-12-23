@@ -5,7 +5,7 @@ calls this service directly on the private network. Orders belong to WATCH_USER_
 one carries source='agent'; these routes never read, change or close anything else. Options have no live-broker path at all
 (tests/test_agent_orders.py keeps it that way).
 
-One lot, ATM, naked, nearest expiry: long buys a call, short buys a put. The stop and target are on the underlying's price and
+ATM, naked, nearest expiry, as many lots as keep the estimated loss at the stop within RISK_PCT of the account (see _lots): long buys a call, short buys a put. The stop and target are on the underlying's price and
 are written in the same commit as the trade; the exit monitor and the square-off job then treat it like any other group.
 
 Two books, kept apart by `source`: "zones" (the zone watch, which sets a target) and "ema" (the EMA crossover, stop only). A call
@@ -45,6 +45,33 @@ logger = logging.getLogger(__name__)
 SOURCES = {"zones": "agent", "ema": "agent-ema"}
 Book = Literal["zones", "ema"]
 MCX_SYMBOLS = ("GOLDM", "CRUDEOILM")
+RISK_PCT = 2.0  # of the account's current balance
+ATM_DELTA = 0.5  # when the chain has none
+
+
+def _lots(stop: float):
+    """The `size_lots` for one order. The loss at the stop is estimated as the underlying's distance to it times the option's
+    delta, never more than the premium. It is an estimate: a gap, time decay or a fall in volatility can lose more. The premium
+    paid is also held within the account's capital per trade."""
+
+    def size(chain, leg, premium, spot, lot_size, account):
+        if spot is None:
+            return "no quote for the underlying - can't estimate the loss at the stop"
+        quote = next(
+            (q for s in chain["strikes"] for q in (s.get("ce"), s.get("pe")) if q and q.get("security_id") == leg["security_id"]), {}
+        )
+        delta = abs((quote.get("greeks") or {}).get("delta") or 0.0)
+        delta = delta if 0 < delta <= 1 else ATM_DELTA
+        loss = min(premium, abs(spot - stop) * delta) * lot_size
+        balance = float(account.current_balance)
+        budget = balance * RISK_PCT / 100
+        if loss > budget:
+            return f"one lot would lose about {loss:.0f} at the stop, over {RISK_PCT:g}% of the account ({budget:.0f})"
+        affordable = int(min(balance, float(account.capital_per_trade)) // (premium * lot_size))
+        # At least one, so that "can't afford a lot" is refused by the order's own capital check, with its own reason.
+        return max(1, min(int(budget // loss), affordable))
+
+    return size
 
 
 def require_watch_secret(request: Request, x_watch_order_secret: Optional[str] = Header(default=None)) -> uuid.UUID:
@@ -83,7 +110,7 @@ def _num(v) -> Optional[float]:
 
 
 def _out(db: Session, g) -> dict:
-    # One lot, naked: the group has exactly one leg, whose prices are the option's premiums.
+    # Naked: the group has exactly one leg, whose prices are the option's premiums.
     leg = db.query(db_models.Position).filter(db_models.Position.option_group_id == g.id).first()
     return {
         "entry_premium": _num(leg.entry_price) if leg else None,
@@ -91,6 +118,7 @@ def _out(db: Session, g) -> dict:
         "order_id": str(g.id),
         "client_ref": g.client_ref,
         "symbol": g.underlying_symbol,
+        "quantity": _num(g.quantity),
         "direction": "long" if g.action == "BUY" else "short",
         "status": g.status,
         "rejection_reason": g.rejection_reason,
@@ -141,7 +169,7 @@ def open_order(payload: AgentOrder, user_id: uuid.UUID = Depends(require_watch_s
         load_settings(db, user_id), db, resolve_underlying, get_expiry_list, get_option_chain, get_ltp_batch,
         resolve_symbol_by_security_id, get_lot_size,
         order_type="market", auto_traded=True, source=SOURCES[payload.book], client_ref=payload.client_ref,
-        spot_stop_loss_price=payload.stop, spot_target_price=payload.target,
+        spot_stop_loss_price=payload.stop, spot_target_price=payload.target, size_lots=_lots(payload.stop),
     )
     if group.status == "REJECTED":
         # The rejection row is written without these; set them so a repeat finds it.

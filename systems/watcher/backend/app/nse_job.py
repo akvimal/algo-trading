@@ -1,6 +1,6 @@
 """The NSE and MCX watch job: on each closed 1min candle of a trading day, reads market-data's analysis snapshot for NIFTY and
 BANKNIFTY (GOLDM and CRUDEOILM on MCX), judges it (nse_rules, with the market's profile), journals the result and, for NSE only
-and with paper orders switched on, places and manages one-lot paper option trades through execution's /agent/orders. MCX is
+and with paper orders switched on, places and manages paper option trades through execution's /agent/orders. MCX is
 journal only. Runs beside the BTC/ETH loop (runner.py) with its own thread and watchdog.
 
 The switches (judging on/off, NSE paper orders, trigger interval) are read from watcher.settings on every candle.
@@ -141,7 +141,7 @@ def _place(session, row, api, notify) -> None:
     _adopt(row, order)
     session.commit()
     if row.status == "open":
-        notify(f"NSE watch: {row.direction} {row.symbol} opened (paper). Entry {row.entry}, stop {row.stop}, target {row.target}.")
+        notify(f"NSE watch: {row.direction} {row.symbol} opened (paper). Entry {row.entry}, stop {row.stop}, target {row.target}, qty {order.get('quantity')}.")
     else:
         notify(f"NSE watch: {row.direction} {row.symbol} setup was not placed: {row.status_reason}")
 

@@ -27,7 +27,7 @@ function NseWatch({ nse, busy, save }: { nse: Nse; busy: boolean; save: (next: P
     <div className="card" data-testid="nse-watch">
       <h2 className="section-title">NIFTY and BANKNIFTY watch</h2>
       <p className="faint" style={{ marginTop: 0 }}>
-        Runs on the server with this page closed. It journals each setup and, with paper orders on, trades one option lot on paper. Open trades are managed even when both are off.
+        Runs on the server with this page closed. It journals each setup and, with paper orders on, trades options on paper, sized to about 2% of the account at the stop. Open trades are managed even when both are off.
       </p>
       {!nse.configured ? (
         <p>Not set up: the server needs <code>ANALYSIS_KEY</code>.</p>
@@ -87,7 +87,7 @@ function EmaWatch({ id, title, about, ema, busy, save }: {
     <div className="card" data-testid={id}>
       <h2 className="section-title">{title}</h2>
       <p className="faint" style={{ marginTop: 0 }}>
-        {about} With paper orders on it buys one ATM call or put lot and trails the stop. Open trades are managed even when both are off.
+        {about} With paper orders on it buys ATM calls or puts, sized to lose about 2% of the account at the stop, and trails the stop. Open trades are managed even when both are off.
       </p>
       {!ema.configured ? (
         <p>Not set up: the server needs <code>ANALYSIS_KEY</code>.</p>

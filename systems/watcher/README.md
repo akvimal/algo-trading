@@ -43,7 +43,7 @@ indices and journals the result (`watcher.journal_checks`, `watcher.journal_setu
 The switches are in the web app, More > Setup watcher, and apply from the next candle: **Judge new candles**, **Paper
 orders** (off by default) and **Trigger candle** (migration 074). Open trades are managed whatever they are set to.
 
-With paper orders on it also places one-lot ATM option paper trades through `execution`'s
+With paper orders on it also places ATM option paper trades (sized as below) through `execution`'s
 `/agent/orders` (migration 073), moves stop and target, and alerts on Telegram. Needs `WATCH_ORDER_SECRET` in both services
 and `WATCH_USER_ID`, a separate account used for nothing else.
 
@@ -99,7 +99,7 @@ EMA 14 crosses EMA 20, entries 09:18 to 14:00, not on expiry day, one open trade
 the last 3m swing (else the last 5 candles' extreme) by 0.5 ATR; to the entry after 1R; then behind new 3m swings. No target; the
 opposite cross is ignored.
 
-With paper orders on it buys one ATM option lot through `/agent/orders` in the `ema` book (`source='agent-ema'`), so it and the
+With paper orders on it buys ATM options through `/agent/orders` in the `ema` book (`source='agent-ema'`), so it and the
 zone watch never block or close each other. Trades, with the real option premiums, are in `watcher.ema_trades`
 (`GET /journal/ema?date=`, and the Excel export). Switches: More > Setup watcher. Both are off by default.
 
@@ -107,3 +107,5 @@ The backtest's +4,237 points are before costs, assume exact fills and were chose
 
 **MCX (`mcx-ema-14-20-5m-v1`)**: the same crossover and stop on 5m candles of the near future for GOLDM and CRUDEOILM, entries
 09:15 to 22:30, closed at 22:50 (the watch account squares off MCX at 23:00), its own two switches. Not backtested.
+
+**Size.** Execution buys as many lots as keep the estimated loss at the stop (distance to the stop x the option's delta, never more than the premium) within 2% of the account's current balance, and the premium paid within its capital per trade. If one lot is already over 2%, no order is placed and the signal is journalled as rejected. Both books. It is an estimate: gaps and time decay can lose more.

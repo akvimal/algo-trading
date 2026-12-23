@@ -74,7 +74,8 @@ def db(monkeypatch):
     for user in (WATCH, OWNER):
         session.add(m.Settings(user_id=user, timezone="Asia/Kolkata"))
         session.add(m.Account(
-            user_id=user, segment="NSE", book="intraday", starting_balance=1_000_000, current_balance=1_000_000,
+            # 2% of 5,000 is 100: room for one lot of the fake option (5 points to the stop x 0.5 delta x 25 = 62.5).
+            user_id=user, segment="NSE", book="intraday", starting_balance=5_000, current_balance=5_000,
             capital_per_trade=50000, risk_per_trade_pct=1, square_off_time=None,
         ))
     session.commit()
@@ -119,7 +120,7 @@ def manual(db, user, action, symbol="NIFTY"):
 
 
 @pytest.mark.parametrize("direction, stop, target, leg", [("long", 95.0, 115.0, "OPT-C100"), ("short", 105.0, 85.0, "OPT-P100")])
-def test_open_buys_one_lot_with_stop_and_target_already_on_it(db, client, direction, stop, target, leg):
+def test_open_buys_lots_with_stop_and_target_already_on_it(db, client, direction, stop, target, leg):
     got = client.post("/agent/orders", json=order(direction=direction, stop=stop, target=target), headers=AGENT)
     assert got.status_code == 201 and got.json()["status"] == "OPEN"
     (group,) = groups(db)
@@ -193,6 +194,33 @@ def test_unset_secret_means_off(db, client, monkeypatch):
 def test_the_order_secret_opens_no_other_route(client):
     for method, path in (("get", "/positions"), ("get", "/option-groups"), ("post", "/positions/square-off")):
         assert client.request(method, path, headers=AGENT).status_code == 401
+
+
+# --- sizing to 2% of the account at the stop -----------------------------------------------------------------------------------------
+
+
+@pytest.mark.parametrize("balance, per_trade, delta, lots", [
+    (20_000, 50_000, None, 6),  # 400 budget, 62.5 a lot
+    (20_000, 50_000, -0.8, 4),  # the chain's delta: 100 a lot
+    (1_000_000, 1_000, None, 4),  # the premium paid (250 a lot) stays within the capital per trade
+])
+def test_lots_are_sized_to_the_loss_at_the_stop(db, client, monkeypatch, balance, per_trade, delta, lots):
+    account = db.query(m.Account).filter_by(user_id=WATCH).one()
+    account.current_balance, account.capital_per_trade = balance, per_trade
+    db.commit()
+    if delta is not None:
+        strikes = [{**s, "ce": {**s["ce"], "greeks": {"delta": delta}}} for s in CHAIN["strikes"]]
+        monkeypatch.setattr(agent_orders, "get_option_chain", lambda *a, **k: {**CHAIN, "strikes": strikes})
+    got = client.post("/agent/orders", json=order(), headers=AGENT).json()
+    assert (got["status"], got["quantity"]) == ("OPEN", lots * 25)
+
+
+def test_no_order_when_one_lot_is_over_the_risk_limit(db, client):
+    db.query(m.Account).filter_by(user_id=WATCH).one().current_balance = 3_000  # 60 budget, 62.5 a lot
+    db.commit()
+    got = client.post("/agent/orders", json=order(), headers=AGENT).json()
+    assert got["status"] == "REJECTED" and "over 2% of the account" in got["rejection_reason"]
+    assert groups(db, status="OPEN") == [] and db.query(m.Position).count() == 0
 
 
 # --- never the broker ------------------------------------------------------------------------------------------------------------------

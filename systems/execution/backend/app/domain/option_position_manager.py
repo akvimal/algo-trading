@@ -769,6 +769,7 @@ def open_manual_option_group(
     client_ref: Optional[str] = None,
     spot_stop_loss_price: Optional[float] = None,
     spot_target_price: Optional[float] = None,
+    size_lots: Optional[Callable] = None,
 ) -> db_models.OptionPositionGroup:
     """Manual tab (signal-generation's frontend) - option orders, bypassing
     signal-generation/signal-processing entirely (no auto-provisioned
@@ -801,6 +802,8 @@ def open_manual_option_group(
     `source` keeps one caller's book apart: only open groups with the same source can be closed or flipped by this order.
     `spot_stop_loss_price` / `spot_target_price`, when given, are written in the same commit as the group, so it can never exist
     without them; the order is rejected if the price is already beyond either.
+    `size_lots(chain, leg, premium, spot, lot_size, account)`, when given, replaces `option_fixed_lots` with the lots it returns
+    for the bought leg; a string it returns instead rejects the order with that reason.
 
     `positional=True` is a multi-day hold (e.g. a weekly-expiry spread held
     for days): no intraday-window check, and the group opens with
@@ -1018,6 +1021,14 @@ def open_manual_option_group(
             db.commit()
             return row
         effective_capital = effective_capital / settings.usdinr_rate
+
+    if size_lots is not None:
+        sized = size_lots(chain, long_leg_dict, long_premium, entry_spot_price, lot_size, account)
+        if isinstance(sized, str):
+            row = _reject_manual_group(db, user_id, signal_id, symbol, segment, action, strategy_type, sized)
+            db.commit()
+            return row
+        option_fixed_lots = sized
 
     required_lots = option_fixed_lots if option_fixed_lots is not None else 1
     if effective_capital < sizing_basis * lot_size * required_lots:

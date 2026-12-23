@@ -1,5 +1,5 @@
 """The EMA 14/20 crossovers (ema_rules): NIFTY on 3min candles, GOLDM and CRUDEOILM on 5min. Journals each cross to
-watcher.ema_trades and, with that market's paper orders on, buys one ATM option lot through execution's /agent/orders in the
+watcher.ema_trades and, with that market's paper orders on, buys ATM options (sized by execution to the risk at the stop) through execution's /agent/orders in the
 "ema" book, trails the stop and closes at the profile's square-off. Runs inside the NSE job's loop. Execution watches the stop
 between candles.
 
@@ -118,10 +118,11 @@ def judge(session, symbol: str, profile: ema_rules.Profile, bars: list, snapshot
     session.commit()
     if status != "placing":
         return row
-    _adopt(row, api.open({"client_ref": ref, "symbol": symbol, "direction": direction, "stop": stop, "book": BOOK}))
+    order = api.open({"client_ref": ref, "symbol": symbol, "direction": direction, "stop": stop, "book": BOOK})
+    _adopt(row, order)
     session.commit()
     if row.status == "open":
-        notify(f"EMA 14/20: {direction} {symbol} opened (paper). Price {row.entry}, stop {stop}, premium {row.entry_premium}.")
+        notify(f"EMA 14/20: {direction} {symbol} opened (paper). Price {row.entry}, stop {stop}, premium {row.entry_premium}, qty {order.get('quantity')}.")
     else:
         notify(f"EMA 14/20: {direction} {symbol} cross was not placed: {row.status_reason}")
     return row

@@ -1636,6 +1636,23 @@ Phase 0 of `docs/redesign-rollout-plan.md`. Before this, `PUT /accounts/{segment
 
 **Frontend (execution `AccountsPage`)**: after the existing confirm, it sends `live_trading_consent: true` (personal and strategy accounts), and the confirm text now says what the server requires. The server's list of unmet requirements is what the user sees on refusal. Not exercised in a browser (the confirm is a native dialog that blocks browser automation).
 
+## Closing a live position: one path, and never more than one order working (2026-12-24)
+
+Every close of a live (`is_live_broker_order`) position goes through `position_manager.close_live_position`: single square-off, square off all, an opposite signal (strategy and manual), and the exit monitor and square-off jobs. It runs one at a time per position (an in-process lock, so execution must stay a single process) and:
+
+1. Reads the state of the earlier closing orders from Dhan's order book.
+2. Waits on an exit that is still working. After `BROKER_EXIT_RETRY_SECONDS` (60) it cancels it and sends only what did not fill.
+3. Cancels the resting stop before selling, and puts it back if Dhan refuses the exit. A stop that already filled closes the position with no new order.
+4. Records the average price actually traded. With no price from Dhan the position stays OPEN; it is never booked at the entry price.
+
+An opposite order is refused if the live position cannot be closed first. A `paper_only` order leaves live positions alone. A stop edit changes the order at Dhan first and is not saved if Dhan refuses it.
+
+**Quantities.** Dhan counts an MCX order in lots (confirmed 2026-12-24 with its margin calculator: GOLDM quantity 1 is one lot, not 1 of 10 units), NSE in units. Everything in execution stays in units, including `broker_orders.quantity`/`filled_quantity`; `live_broker` converts only where it talks to Dhan, using the multiplier stored on each order (`quantity_multiplier`, migration 081). With no known lot size, no order is sent.
+
+Fill confirmation no longer depends on the postback: the order book is polled during the wait and by the reconciliation job, which also closes positions whose exit filled late. An entry not confirmed within 8 seconds is cancelled; whatever filled becomes the position. A real entry that cannot be matched to a position is posted to the person's inbox as an alert. A submission that times out stays `submitting` (in flight) rather than `failed`.
+
+Tested only against a fake broker (`tests/test_live_close.py`); Dhan's order-book field names, `correlationId` echo and `PART_TRADED` handling are not confirmed against the live API.
+
 ## Require-a-stop-loss switch on manual orders (built 2026-09-25)
 
 Phase 0 of `docs/redesign-rollout-plan.md`. A per-account setting, `execution.accounts.require_stop_loss`: when on, `position_manager.open_manual_position` refuses a spot/future manual order that has neither a `stop_loss_price` nor a `stop_loss_method` (recorded as a `REJECTED` position with a reason telling the user how to fix it or turn the setting off, the same convention as every other manual-order gate).

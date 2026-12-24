@@ -151,6 +151,9 @@ class Settings(BaseSettings):
     # than ever retrying the submission blind.
     broker_order_reconciliation_poll_seconds: int = 30
     broker_order_submit_timeout_seconds: int = 60
+    # A live exit order still unfilled after this long is cancelled and sent again (Dhan turns API market orders into limit
+    # orders with price protection, so one can be left behind by a fast move).
+    broker_exit_retry_seconds: int = 60
 
     # Browser origins allowed by CORS, comma-separated. "*" (the default) is
     # for local dev only; docker-compose.prod.yml sets the real origins. See

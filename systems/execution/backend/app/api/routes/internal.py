@@ -20,7 +20,8 @@ from app.adapters.db import models
 from app.adapters.db.session import get_db
 from app.config import settings
 from app.domain import inbox
-from app.domain.position_manager import settle_live_position_exit
+from app.domain.live_broker import FILL_WAIT_TIMEOUT_SECONDS, apply_dhan_update
+from app.domain.position_manager import _order_age_seconds, settle_from_fills
 from app.domain.session_summary import trader_day
 
 logger = logging.getLogger(__name__)
@@ -58,72 +59,22 @@ def dhan_order_update(payload: dict, db: Session = Depends(get_db)):
         logger.warning("Dhan order-update postback matched no broker_orders row: %s", payload)
         return {"matched": False}
 
-    if broker_order_id:
-        order.broker_order_id = broker_order_id
-    if order_status:
-        order.status = _STATUS_MAP.get(order_status.upper(), order.status)
-    # Best-effort only - Dhan's exact postback field names for fill price/
-    # quantity aren't confirmed live yet (see DhanProvider.place_order's
-    # own docstring on this whole slice's unconfirmed-field-shape caveat).
-    # live_broker.submit_live_order's caller falls back to its own
-    # originally-computed price/quantity when these stay None, so a wrong
-    # guess here degrades gracefully rather than corrupting a real trade.
-    avg_price = payload.get("averageTradedPrice") or payload.get("tradedPrice") or payload.get("price")
-    if avg_price:
-        try:
-            order.average_fill_price = float(avg_price)
-        except (TypeError, ValueError):
-            pass
-    filled_qty = payload.get("filledQty") or payload.get("tradedQty") or payload.get("quantity")
-    if filled_qty:
-        try:
-            order.filled_quantity = int(float(filled_qty))
-        except (TypeError, ValueError):
-            pass
+    # Best-effort: Dhan's exact postback field names are not confirmed live yet, and the order book is polled as well.
+    apply_dhan_update(order, payload)  # never the order's own 'price': that is its limit, not what traded
     order.raw_response = payload
     db.commit()
 
-    # Live-broker-adapter P2 (see docs/architecture.md) - a RESTING
-    # stop-loss order fills on Dhan's own schedule, not ours; neither
-    # scheduler job is watching for that moment, so this postback is the
-    # ONLY place that ever learns about it. An 'exit' order (a scheduled
-    # square-off/reactive exit) is normally already settled synchronously
-    # by whichever job submitted it (see position_manager._settle_live_exit) -
-    # settle_live_position_exit's own idempotency guard (no-op if the
-    # position isn't OPEN any more) makes a redundant postback for that
-    # case harmless rather than double-applying P&L.
+    # A resting stop-loss fills on Dhan's own schedule, so this is often the first we hear of it. A fresh 'exit' order is left
+    # to the request or job that is still waiting on it, which knows why it was closing; a late one is settled here.
     if order.status == "traded" and order.position_id is not None and order.purpose in ("stop_loss", "exit"):
         pos = db.get(models.Position, order.position_id)
-        if pos is not None:
-            exit_price = order.average_fill_price
-            if exit_price is None and order.purpose == "stop_loss" and order.trigger_price is not None:
-                exit_price = order.trigger_price
-            if exit_price is not None:
-                settle_live_position_exit(db, pos, float(exit_price), "stop_loss" if order.purpose == "stop_loss" else "square_off")
-                db.commit()
-            else:
-                logger.warning(
-                    "position %s: stop-loss/exit order %s reached TRADED but no fill price could be determined - "
-                    "left OPEN, will need manual attention",
-                    order.position_id, order.id,
-                )
+        waiter_gone = order.purpose == "stop_loss" or _order_age_seconds(order) > 2 * FILL_WAIT_TIMEOUT_SECONDS
+        if pos is not None and waiter_gone:
+            problem = settle_from_fills(db, pos, "square_off")
+            if problem is not None:
+                logger.warning("position %s not closed yet after postback for order %s: %s", order.position_id, order.id, problem)
 
     return {"matched": True, "broker_order_id": order.broker_order_id, "status": order.status}
-
-
-# Dhan's own order-status vocabulary (TRANSIT/PENDING/TRADED/REJECTED/
-# CANCELLED/EXPIRED per general v2 docs) mapped onto broker_orders.status's
-# narrower CHECK constraint - unconfirmed against a live postback payload,
-# same caveat as everywhere else in this P0 slice (see DhanProvider.
-# place_order's own docstring).
-_STATUS_MAP = {
-    "TRANSIT": "pending",
-    "PENDING": "pending",
-    "TRADED": "traded",
-    "REJECTED": "rejected",
-    "CANCELLED": "cancelled",
-    "EXPIRED": "cancelled",
-}
 
 
 @router.get("/session-summary", dependencies=[Depends(_require_internal_secret)])

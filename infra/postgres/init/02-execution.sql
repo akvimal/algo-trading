@@ -883,6 +883,8 @@ CREATE TABLE IF NOT EXISTS execution.broker_orders (
 CREATE INDEX IF NOT EXISTS idx_broker_orders_position ON execution.broker_orders (position_id) WHERE position_id IS NOT NULL;
 CREATE INDEX IF NOT EXISTS idx_broker_orders_option_group ON execution.broker_orders (option_group_id) WHERE option_group_id IS NOT NULL;
 CREATE INDEX IF NOT EXISTS idx_broker_orders_status ON execution.broker_orders (status) WHERE status IN ('submitting', 'pending');
+-- Migration 081: Dhan counts MCX orders in lots, the app in units. quantity/filled_quantity stay in units.
+ALTER TABLE execution.broker_orders ADD COLUMN IF NOT EXISTS quantity_multiplier INTEGER NOT NULL DEFAULT 1 CHECK (quantity_multiplier > 0);
 
 -- Live-broker-adapter P1 (see docs/architecture.md) - pre-existing volumes
 -- need these ALTERs even though the CREATE TABLE/accounts definitions

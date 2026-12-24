@@ -83,3 +83,4 @@
 078-review-reminders.sql|execution.settings|review_reminders
 079-watch-summary-day.sql|watcher.settings|mcx_summary_day
 080-oi-spread-shadow.sql|market_data.oi_spread_shadow|pnl_per_share
+081-broker-order-quantity-multiplier.sql|execution.broker_orders|quantity_multiplier

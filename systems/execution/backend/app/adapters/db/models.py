@@ -731,7 +731,9 @@ class BrokerOrder(Base):
     symbol = Column(Text, nullable=False)
     segment = Column(Text, nullable=False)  # 'NSE' | 'MCX'
     action = Column(Text, nullable=False)  # 'BUY' | 'SELL'
-    quantity = Column(Integer, nullable=False)
+    quantity = Column(Integer, nullable=False)  # in the app's units, as are filled_quantity and positions.quantity
+    # Units per unit Dhan counts in: the lot size on MCX (Dhan's quantity is lots there), 1 on NSE.
+    quantity_multiplier = Column(Integer, nullable=False, default=1)
     order_type = Column(Text, nullable=False)  # 'MARKET'|'LIMIT'|'STOP_LOSS'|'STOP_LOSS_MARKET'
     product_type = Column(Text, nullable=False)  # 'CNC'|'INTRADAY'|'MARGIN'|'MTF'
     price = Column(Numeric, nullable=True)

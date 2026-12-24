@@ -25,3 +25,6 @@ Thumbs.db
 
 # local dev seed-user credentials (never commit)
 .dev-seed-user.local
+
+# personal paper-trade logs
+journal/

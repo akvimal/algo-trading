@@ -92,12 +92,12 @@ def replay(row: dict, b: list) -> dict:
     trigger, stop = float(row["trigger"]), float(row["initial_stop"])
     out = dict(status="waiting", entry_date="", entry="", stop=stop, exit_date="", exit="", r="")
     start = next((i for i, x in enumerate(b) if x["day"] > row["signal_date"]), len(b))
-    if jumped(b[max(start - 1, 0):]):
-        return {**out, "status": "check: price jump (split/bonus?)"}
     entry = risk = None
     held = 0
     for i in range(start, len(b)):
         x = b[i]
+        if i and jumped(b[i - 1:i + 1]):  # only up to the exit: a later split must not void a finished trade
+            return {**out, "status": "check: price jump (split/bonus?)"}
         if entry is None:
             if i - start >= ENTRY_DAYS or x["o"] <= stop:
                 return {**out, "status": "not triggered"}

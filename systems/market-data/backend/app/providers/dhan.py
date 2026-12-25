@@ -108,6 +108,8 @@ INSTRUMENT_MASTER_URL = "https://images.dhan.co/api-data/api-scrip-master.csv"
 MISS_RESYNC_MIN_INTERVAL = timedelta(minutes=5)
 LTP_URL = "https://api.dhan.co/v2/marketfeed/ltp"
 CANDLE_URL = "https://api.dhan.co/v2/charts/intraday"
+QUOTE_URL = "https://api.dhan.co/v2/marketfeed/quote"
+QUOTE_BATCH_SIZE = 1000
 # Dhan's separate daily-bars endpoint (see the DHAN_CANDLE_INTERVAL_MINUTES
 # comment below for why interval='daily' can't go through CANDLE_URL) -
 # same auth/response-field shape as charts/intraday per Dhan's own docs,
@@ -1335,6 +1337,60 @@ class DhanProvider(QuoteProvider):
         self._store_quotes(fresh)
         result.update(fresh)
         return result
+
+    def get_today_bars(self, symbols: list[str]) -> dict[str, Candle]:
+        """Today's finished daily bar for many NSE stocks, from the bulk market quote (1000 per request). charts/historical does not
+        carry the day just ended for hours after the close, so the screener takes it from here. Empty before NSE_DAILY_BAR_FINAL_AFTER,
+        and a stock that did not trade today is left out. close is the last traded price, which for a thin stock can differ a little
+        from the official close; the next day's history replaces the bar."""
+        tz = ZoneInfo(settings.timezone)
+        now = _now(tz)
+        if (now.hour, now.minute) < NSE_DAILY_BAR_FINAL_AFTER:
+            return {}
+        today = now.strftime("%d/%m/%Y")
+
+        pending: list[tuple[str, str, str]] = []  # (security_id, symbol, segment_key)
+        for symbol in symbols:
+            security_id = self._security_id(symbol)
+            if security_id is not None:
+                pending.append((security_id, symbol, self._config_for(symbol).ltp_segment_key))
+
+        bars: dict[str, Candle] = {}
+        for start in range(0, len(pending), QUOTE_BATCH_SIZE):
+            batch = pending[start:start + QUOTE_BATCH_SIZE]
+            body: dict[str, list[int]] = {}
+            for security_id, _symbol, segment_key in batch:
+                body.setdefault(segment_key, []).append(int(security_id))
+            self._throttle(_ltp_throttle_lock, _last_ltp_call_at, None, MIN_LTP_CALL_INTERVAL_SECONDS, "quote")
+            resp = requests.post(
+                QUOTE_URL,
+                headers={
+                    "Accept": "application/json",
+                    "Content-Type": "application/json",
+                    "access-token": current_access_token(),
+                    "client-id": settings.dhan_client_id,
+                },
+                json=body,
+                timeout=30,
+            )
+            if resp.status_code == 429:
+                raise RuntimeError("Dhan API rate limit hit (429) on marketfeed/quote - retry shortly")
+            if resp.status_code != 200:
+                raise RuntimeError(f"Dhan API error ({resp.status_code}): {resp.text[:200]}")
+            data = resp.json().get("data", {})
+            for security_id, symbol, segment_key in batch:
+                entry = data.get(segment_key, {}).get(security_id)
+                if not entry or not str(entry.get("last_trade_time", "")).startswith(today):
+                    continue
+                ohlc = entry.get("ohlc") or {}
+                o, h, low, close = (float(v or 0) for v in (ohlc.get("open"), ohlc.get("high"), ohlc.get("low"), entry.get("last_price")))
+                if min(o, h, low, close) <= 0:
+                    continue
+                bars[symbol] = Candle(
+                    exchange=self._config_for(symbol).exchange, symbol=symbol, interval="daily", open=o, high=h, low=low, close=close,
+                    volume=float(entry.get("volume") or 0), timestamp=f"{now.date().isoformat()}T00:00:00", provider=self.name,
+                )
+        return bars
 
     def _cached_candle(self, symbol: str, interval: str) -> Optional[Candle]:
         with self._candle_cache_lock:

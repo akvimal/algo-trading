@@ -524,8 +524,14 @@ def _record_equity_screener_snapshot() -> None:
     from_date = today - timedelta(days=_RETENTION_DAYS)
     from_date_fno = today - timedelta(days=_RETENTION_DAYS_FNO)
     full_refresh = today.weekday() == 0
-    tally = {"written": 0, "too_little_history": 0, "failed": 0}
+    tally = {"written": 0, "too_little_history": 0, "failed": 0, "today_from_quote": 0}
     run.set_total(len(symbols))
+    # charts/historical does not have the day just ended yet, so today's bar comes from one bulk quote up front.
+    try:
+        today_bars = _retry_when_throttled(provider.get_today_bars, symbols)
+    except Exception:
+        logger.exception("scheduled equity screener snapshot: could not fetch today's bars - rows will stop at the last bar Dhan's history has")
+        today_bars = {}
     db = SessionLocal()
     try:
         for i, symbol in enumerate(symbols):
@@ -543,15 +549,21 @@ def _record_equity_screener_snapshot() -> None:
                     .order_by(EquityDailyBar.bar_date.asc())
                     .all()
                 )
-                existing_max = stored[-1].bar_date if stored else None
                 incremental, fetch_from = _plan_daily_fetch([b.bar_date for b in stored], today, sym_from, symbol in fno_symbols, full_refresh)
                 fetched = _retry_when_throttled(provider.get_candle_history, symbol, "daily", fetch_from, today)
+                bar = today_bars.get(symbol)
+                if bar is not None and fetched and fetched[-1].timestamp[:10] < bar.timestamp[:10]:
+                    fetched = fetched + [bar]
+                    tally["today_from_quote"] += 1
+                # A fetched day replaces the stored one: a bar taken from the quote gives way to the official bar.
+                first_fetched = date.fromisoformat(fetched[0].timestamp[:10]) if fetched else None
                 if incremental:
                     stored_candles = [
                         Candle(exchange=b.exchange, symbol=b.symbol, interval="daily", open=b.open, high=b.high, low=b.low, close=b.close, volume=b.volume, timestamp=f"{b.bar_date.isoformat()}T00:00:00", provider="cache")
                         for b in stored
+                        if first_fetched is None or b.bar_date < first_fetched
                     ]
-                    candles = stored_candles + [c for c in fetched if date.fromisoformat(c.timestamp[:10]) > existing_max]
+                    candles = stored_candles + fetched
                 else:
                     candles = fetched
 
@@ -566,11 +578,10 @@ def _record_equity_screener_snapshot() -> None:
                     # Replace, not append: a full fetch covers the whole window again, and adjusted history (a split, a bonus) differs from what
                     # was stored; appending only bars newer than the stored maximum would also skip the older ones a backfill fetched.
                     db.query(EquityDailyBar).filter(EquityDailyBar.symbol == symbol).delete()
-                    existing_max = None
+                elif first_fetched is not None:
+                    db.query(EquityDailyBar).filter(EquityDailyBar.symbol == symbol, EquityDailyBar.bar_date >= first_fetched).delete()
                 for c in fetched:
                     bar_date = date.fromisoformat(c.timestamp[:10])
-                    if existing_max is not None and bar_date <= existing_max:
-                        continue
                     db.add(EquityDailyBar(symbol=symbol, exchange=c.exchange, bar_date=bar_date, open=c.open, high=c.high, low=c.low, close=c.close, volume=c.volume))
                 db.query(EquityDailyBar).filter(EquityDailyBar.symbol == symbol, EquityDailyBar.bar_date < sym_from).delete()
 

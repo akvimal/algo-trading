@@ -53,6 +53,9 @@ class Settings(BaseSettings):
     equity_screener_snapshot_hour: int = 16
     equity_screener_snapshot_minute: int = 30
     # 17:30 IST: after the screener above has stored today's daily bars (a run of about half an hour from 16:30) - the zone scan only reads them.
+    # The mover scan (app/domain/mover_scan.py): after the screener (16:30, about half an hour) has stored the day's bars.
+    mover_scan_hour: int = 17
+    mover_scan_minute: int = 20
     zone_scan_hour: int = 17
     zone_scan_minute: int = 30
     # 17:45 IST: after the zone scan above, which it reads (the shadow log of the 1-3 day OI swing idea; it also settles earlier nights' outcomes).

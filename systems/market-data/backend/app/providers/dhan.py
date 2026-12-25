@@ -2408,3 +2408,26 @@ class DhanProvider(QuoteProvider):
         resp = requests.post(MARGIN_CALCULATOR_MULTI_URL, headers=self._order_headers(access_token, client_id), json=body, timeout=15)
         self._raise_for_order_response(resp, "margin-calculator-multi")
         return resp.json()
+
+
+COMPANY_INFO_URL = "https://api.dhan.co/v2/data/companyinfo"
+
+
+def fetch_company_info(symbol: str) -> dict:
+    """Dhan's overview (CO), ratios and shareholding (SHP) for one NSE stock, as Dhan sends them. Dhan has no statement history."""
+    from app.providers.router import get_provider
+
+    provider = get_provider("NSE")
+    security_id = provider._security_id(symbol)
+    access_token = current_access_token()
+    if security_id is None or not settings.dhan_client_id or not access_token:
+        raise RuntimeError(f"cannot ask Dhan about {symbol}: unknown symbol or no token")
+    provider._throttle(_ltp_throttle_lock, _last_ltp_call_at, None, MIN_LTP_CALL_INTERVAL_SECONDS, "quote")
+    resp = requests.post(
+        COMPANY_INFO_URL,
+        headers={"access-token": access_token, "client-id": settings.dhan_client_id, "Content-Type": "application/json"},
+        json={"securityId": security_id, "exchangeSegment": "NSE_EQ", "instrument": "EQUITY", "metrics": ["CO", "RATIOS", "SHP"]},
+        timeout=15,
+    )
+    resp.raise_for_status()
+    return resp.json()["data"]

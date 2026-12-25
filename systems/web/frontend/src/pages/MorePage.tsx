@@ -153,6 +153,7 @@ export function MorePage() {
         <LinkRow to="/more/notes" title="Notes" hint="Your thoughts and plans on each instrument, with snapshots" />
       </div>
       <div className="card">
+        <LinkRow to="/more/mover-plans" title="Mover plans" hint="Nifty 500 stocks that jumped 3% or more, with a business score, a price plan and a paper trade" />
         <LinkRow to="/more/swing-shadow" title="Swing shadow" hint="A paper log of what a 1-3 day open-interest swing bot would have done each night, and how it turned out" />
         <LinkRow to="/more/strategies" title="Strategies" hint="Rules, indicators, watchlists and signals for webhook and in-house strategies" />
       </div>

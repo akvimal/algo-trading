@@ -12,7 +12,8 @@ from sqlalchemy import func
 from app.adapters.db.models import EquityDailyBar, EquityScreenerSnapshot, OiEodSnapshot, OiSpreadShadow, OiStrikeSnapshot, OiSwingShadow, SentimentHistory, ZoneScan
 from app.adapters.db.session import SessionLocal
 from app.config import settings
-from app.domain import job_tracker
+from app.domain import job_tracker, mover_scan
+from app.domain.notify import send_telegram
 from app.domain.dhan_retry import dhan_retry_delay
 from app.domain.job_tracker import tracked
 from app.domain import market_calendar as mc
@@ -626,6 +627,59 @@ def _record_equity_screener_snapshot() -> None:
     _log_eod_summary("equity screener snapshot", len(symbols), tally)
 
 
+@tracked("mover-scan-record", "Mover scan")
+def _record_mover_scan() -> None:
+    """Nifty 500 stocks that closed 3% or more up: score the business (reused for 30 days), build a price plan, trail open paper stops -
+    see app/domain/mover_scan.py. Runs after the screener has stored the day's bars. Idempotent per stock and day."""
+    run = job_tracker.current()
+    now = datetime.now(ZoneInfo(settings.timezone))
+    if now.weekday() >= 5:
+        run.skip("weekend")
+        return
+    db = SessionLocal()
+    try:
+        try:
+            day, movers = mover_scan.find_movers(db, now.date())
+        except RuntimeError as exc:
+            run.fail(str(exc)[:300])
+            return
+        provider = get_provider("NSE")
+        changes = mover_scan.evening(db, day)
+        tally = {"armed": 0, "not_armed": 0, "kept": 0, "failed": 0}
+        armed: list[str] = []
+        run.set_total(len(movers))
+        for i, (symbol, change) in enumerate(movers):
+            run.tick(i, tally)
+            try:
+                outcome = _retry_when_throttled(mover_scan.scan_one, db, provider, symbol, change, day, now)
+                tally[outcome] += 1
+                if outcome == "armed":
+                    armed.append(f"{symbol} +{change:g}%: armed")
+            except Exception:
+                tally["failed"] += 1
+                logger.exception("mover scan failed for %s", symbol)
+                db.rollback()
+        run.tick(len(movers), tally)
+        # A re-run that found nothing new stays quiet.
+        if tally["armed"] or tally["not_armed"] or changes:
+            send_telegram(mover_scan.scan_message(day, len(movers), armed, changes, tally["failed"]))
+        logger.info("scheduled mover scan: %d movers for %s (%s)", len(movers), day, ", ".join(f"{k}={v}" for k, v in tally.items()))
+    finally:
+        db.close()
+
+
+def _check_mover_plans() -> None:
+    """Live mover plans against the latest completed 15-minute candles (not tracked: a run row per poll would bury the rest)."""
+    db = SessionLocal()
+    try:
+        mover_scan.watch(db, get_provider("NSE"), datetime.now(ZoneInfo(settings.timezone)))
+    except Exception:
+        logger.exception("scheduled price-watch check failed")
+        db.rollback()
+    finally:
+        db.close()
+
+
 @tracked("zone-scan-record", "Zone scan")
 def _record_zone_scan() -> None:
     """Writes one market_data.zone_scan row per NSE F&O stock for today: the daily and weekly market structure, whether price is at (or
@@ -1015,6 +1069,7 @@ def job_catalog() -> list[dict]:
         ("oi-eod-snapshot-record", "OI buildup snapshot", f"Weekdays {s.oi_eod_snapshot_hour:02d}:{s.oi_eod_snapshot_minute:02d}", "Stores each F&O stock's total call and put open interest for the day, which the OI buildup scan and its history read."),
         ("equity-screener-snapshot-record", "Equity screener snapshot", f"Weekdays {s.equity_screener_snapshot_hour:02d}:{s.equity_screener_snapshot_minute:02d}", "Fetches the new daily bars for every NSE stock (a full year only on Mondays or for a new stock) and stores the screener row, which the Screener and custom scans read."),
         ("zone-scan-record", "Zone scan", f"Weekdays {s.zone_scan_hour:02d}:{s.zone_scan_minute:02d}", "Reads each F&O stock's stored daily and weekly bars for an untested demand or supply zone at price, sets it against the day's open-interest read, and stores the tier for the OI scan page's At a zone filter."),
+        ("mover-scan-record", "Mover scan", f"Weekdays {s.mover_scan_hour:02d}:{s.mover_scan_minute:02d}", "Scores and plans every Nifty 500 stock that closed 3% or more up, and moves open paper stops. Paper log only: it places no orders."),
         ("oi-index-shift-check", "NIFTY / BANKNIFTY OI shift check", "Every 5 minutes on weekdays, alerts only 9:30 AM to 3:15 PM IST", "Looks for a hard shift in NIFTY's or BANKNIFTY's option picture over the last half hour and tells the people subscribed to it."),
         ("oi-swing-shadow-record", "OI swing shadow", f"Weekdays {s.oi_swing_shadow_hour:02d}:{s.oi_swing_shadow_minute:02d}", "Writes down what a rule-following 1-3 day OI swing bot would have done on each stock at a zone tonight, and settles earlier nights' outcomes. Paper log only: it places no orders."),
         ("oi-spread-shadow-record", "OI spread shadow", f"Weekdays {s.oi_spread_shadow_hour:02d}:{s.oi_spread_shadow_minute:02d}", "Records a paper bear call spread on any of fourteen stocks that had two days of short build-up, at live quotes, and settles it after 10 trading days. Paper log only: it places no orders."),
@@ -1041,6 +1096,7 @@ MANUAL_RUN_JOBS = {
     "oi-eod-snapshot-record": _record_oi_eod_snapshot,
     "equity-screener-snapshot-record": _record_equity_screener_snapshot,
     "zone-scan-record": _record_zone_scan,
+    "mover-scan-record": _record_mover_scan,
     "oi-swing-shadow-record": _record_oi_swing_shadow,
     "oi-spread-shadow-record": _record_oi_spread_shadow,
     "premarket-report-record": _record_premarket_report,
@@ -1122,6 +1178,17 @@ def start_scheduler() -> None:
         CronTrigger(day_of_week="mon-fri", hour=settings.zone_scan_hour, minute=settings.zone_scan_minute, timezone=settings.timezone),
         id="zone-scan-record",
         replace_existing=True,
+    )
+    _scheduler.add_job(
+        _record_mover_scan,
+        CronTrigger(day_of_week="mon-fri", hour=settings.mover_scan_hour, minute=settings.mover_scan_minute, timezone=settings.timezone),
+        id="mover-scan-record", replace_existing=True, max_instances=1, coalesce=True, misfire_grace_time=3600,
+    )
+    # A minute after each quarter-hour candle closes; the 15:46 run takes the day's last one.
+    _scheduler.add_job(
+        _check_mover_plans,
+        CronTrigger(day_of_week="mon-fri", hour="9-15", minute="1,16,31,46", timezone=settings.timezone),
+        id="mover-plan-watch", replace_existing=True, max_instances=1, coalesce=True,
     )
     _scheduler.add_job(
         _check_oi_index_shift,

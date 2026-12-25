@@ -52,3 +52,12 @@ A second, independent live feed does the same for Delta Exchange India (`app/pro
 - `GET /options/sentiment-history?symbol=NIFTY&limit=200` - that same read's history for one symbol, plus spot price at each recorded moment
 
 Mostly no database - this system is otherwise in-memory-cache-only (cached provider lookup, feed/token state, both cheap to rebuild on restart), with one exception: `market_data.sentiment_history` (Postgres), an append-only log the sentiment-history route above reads from, written every 5 minutes by a scheduled job (`app/scheduler.py`).
+
+## Mover scan and price watch
+
+Weekdays 17:20 IST (`app/domain/mover_scan.py`): every Nifty 500 stock that closed 3% or more up gets a fundamental score
+(`fundamentals.py`, fixed rules, Yahoo figures, reused for 30 days) and a price plan from weekly turning points (`price_plan.py`).
+Live plans are watched on completed 15-minute candles: entry, half off at the first target, then a 2 x daily ATR trailing stop.
+Everything is a paper record in `market_data.stock_plans` (migration 082); no order is placed, since `execution` squares off
+paper positions daily. Alerts go to the platform Telegram chat. Read side: `GET /stock-plans`, web app More > Mover plans.
+The zones are not backtested.

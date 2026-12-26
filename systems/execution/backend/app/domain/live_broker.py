@@ -34,6 +34,7 @@ from sqlalchemy.orm import Session
 from app.adapters.db import models as db_models
 from app.adapters.quotes.client import (
     cancel_broker_order_internal,
+    get_broker_net_position_internal,
     get_broker_order_book_internal,
     get_lot_size,
     modify_broker_order_internal,
@@ -192,6 +193,26 @@ def _write_broker_order(
     db.add(order)
     db.commit()  # written BEFORE calling Dhan - submit-then-crash safety, see broker_orders' own comment
     return order
+
+
+def held_order_quantity(user_id: uuid.UUID, exchange: str, symbol: str, closing_action: str) -> Optional[int]:
+    """How much Dhan says there is for a closing order to close, in the quantity Dhan is ordered in. None when it cannot be asked."""
+    try:
+        net = get_broker_net_position_internal(exchange, symbol, str(user_id))
+    except Exception:
+        logger.exception("could not read Dhan's positions for %s", symbol)
+        return None
+    return max(net if closing_action == "SELL" else -net, 0)
+
+
+def record_unsent_stop(db: Session, user_id: uuid.UUID, position_id: uuid.UUID, exchange: str, symbol: str, action: str, quantity: float,
+                       trigger_price: float, reason: str) -> None:
+    """A stop that was deliberately not placed, kept on record so that it is not tried again."""
+    order = _write_broker_order(db, user_id, position_id, "stop_loss", exchange, symbol, action, quantity,
+                                order_type="STOP_LOSS_MARKET", trigger_price=trigger_price)
+    order.status = "failed"
+    order.failure_reason = reason
+    db.commit()
 
 
 def _submit(db: Session, order: db_models.BrokerOrder, call: Callable[[], dict]) -> Optional[str]:

@@ -328,6 +328,18 @@ def internal_get_order_book(user_id: UUID, exchange: str):
     return {"orders": orders}
 
 
+@router.get("/internal/dhan/net-position", dependencies=[Depends(_require_internal_secret)])
+def internal_get_net_position(user_id: UUID, exchange: str, symbol: str):
+    """How much of `symbol` the user's Dhan account really holds intraday - execution asks before putting a stop-loss back."""
+    provider = _dhan_provider_for(exchange)
+    credentials = _strict_credentials(user_id)
+    try:
+        net_quantity = provider.get_net_position(symbol, credentials=credentials)
+    except RuntimeError as exc:
+        raise HTTPException(status_code=502, detail=str(exc)) from exc
+    return {"net_quantity": net_quantity}
+
+
 @router.post("/internal/dhan/orders", dependencies=[Depends(_require_internal_secret)])
 def internal_place_order(payload: InternalPlaceOrderRequest):
     """service-to-service counterpart to POST /dhan/orders above - live-

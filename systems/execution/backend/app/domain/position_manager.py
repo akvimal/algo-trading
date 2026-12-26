@@ -28,7 +28,10 @@ from app.domain import stop_rules
 from app.domain.slippage import slippage_cost
 from app.domain.delta_fees import compute_futures_liquidation_fee, compute_futures_trading_fee, compute_liquidation_price, compute_margin_posted
 from app.domain.exit_condition import evaluate_exit_condition, exit_condition_warmup
+from app.domain import inbox
 from app.domain.live_broker import (
+    held_order_quantity,
+    record_unsent_stop,
     OPEN_STATUSES,
     cancel_resting_order_scheduled,
     filled_quantity,
@@ -2751,11 +2754,6 @@ def square_off_position(
     if close_quantity <= 0 or close_quantity > held_quantity:
         return {"status": "invalid_quantity", "held_quantity": held_quantity}
 
-    quotes = get_ltp_batch(pos.exchange, [pos.symbol])
-    cmp_price = quotes.get(pos.symbol)
-    if cmp_price is None:
-        return {"status": "quote_unavailable"}
-
     if pos.is_live_broker_order:
         if close_quantity != held_quantity:
             return {"status": "live_partial_not_supported"}
@@ -2773,6 +2771,10 @@ def square_off_position(
             "closed_quantity": close_quantity,
             "remaining_quantity": 0.0,
         }
+
+    cmp_price = get_ltp_batch(pos.exchange, [pos.symbol]).get(pos.symbol)
+    if cmp_price is None:
+        return {"status": "quote_unavailable"}
 
     account = load_capital_account(db, user_id, pos.segment, pos.strategy_id, book_of(pos.horizon, pos.user_id))
     usdinr_rate = load_settings(db, user_id).usdinr_rate
@@ -3357,18 +3359,96 @@ def close_live_position(db: Session, pos: db_models.Position, reason: str) -> Op
             exit_order, error = submit_exit_order_scheduled(db, user_id, pos.id, pos.segment, pos.symbol, closing_action, remaining)
             if error is not None:
                 if cancelled_stop and pos.stop_loss_price is not None and exit_order.status in ("rejected", "failed"):
-                    _restore_resting_stop(db, pos, closing_action, remaining)
+                    _restore_resting_stop(db, pos, closing_action, remaining, exit_order)
                 return error
         return settle_from_fills(db, pos, reason)
 
 
-def _restore_resting_stop(db: Session, pos: db_models.Position, closing_action: str, quantity: float) -> None:
-    """The exit was refused after the resting stop had been pulled for it: put the stop back on the exchange."""
+def _restore_resting_stop(
+    db: Session, pos: db_models.Position, closing_action: str, quantity: float, exit_order: db_models.BrokerOrder,
+) -> None:
+    """The exit did not happen after the resting stop had been pulled for it: put the stop back, for no more than Dhan says is
+    still held. A stop for more than that could open a new position when it triggers."""
+    user_id = pos.live_trading_user_id
+    held = held_order_quantity(user_id, pos.segment, pos.symbol, closing_action)
+    if held is None:
+        # Nothing is written, so the next reconciliation pass tries again.
+        _alert_dead_exit(db, pos, f"dead-exit-unchecked-{exit_order.id}",
+                         "It has NO stop-loss at the exchange: Dhan's positions could not be read. It will be tried again.")
+        return
+
+    multiplier = int(exit_order.quantity_multiplier or 1)
+    B = db_models.BrokerOrder
+    working = (  # other positions' stops and exits on the same symbol already claim part of what Dhan holds
+        db.query(B)
+        .filter(B.user_id == user_id, B.exchange == pos.segment, B.symbol == pos.symbol, B.action == closing_action)
+        .filter(B.purpose.in_(("exit", "stop_loss")), B.status.in_(OPEN_STATUSES))
+        .all()
+    )
+    claimed = sum((int(o.quantity) - filled_quantity(o)) // multiplier for o in working)
+    wanted = int(quantity) // multiplier
+    allowed = min(wanted, max(held - claimed, 0))
+    key = f"dead-exit-{exit_order.id}"
+
+    if allowed <= 0:
+        record_unsent_stop(db, user_id, pos.id, pos.segment, pos.symbol, closing_action, quantity, float(pos.stop_loss_price),
+                           "not placed: Dhan shows nothing left for it to close")
+        _alert_dead_exit(db, pos, key, "Dhan shows nothing left of it to close, so no stop was placed. Check in Dhan: it may already be closed.")
+        return
+
     _order, error = submit_resting_stop_loss_scheduled(
-        db, pos.live_trading_user_id, pos.id, pos.segment, pos.symbol, closing_action, quantity, float(pos.stop_loss_price),
+        db, user_id, pos.id, pos.segment, pos.symbol, closing_action, allowed * multiplier, float(pos.stop_loss_price),
     )
     if error is not None:
         logger.error("position %s has NO stop-loss at the exchange: could not put it back (%s)", pos.id, error)
+        _alert_dead_exit(db, pos, key, "It has NO stop-loss at the exchange and one could not be put back. Set a new stop or close it in Dhan.")
+        return
+    body = f"The stop-loss was put back at the exchange at {num(float(pos.stop_loss_price))}."
+    if allowed < wanted:
+        body = (f"The stop-loss was put back at {num(float(pos.stop_loss_price))} for only {allowed * multiplier} of "
+                f"{wanted * multiplier} units, which is all Dhan shows. Check this position in Dhan.")
+    _alert_dead_exit(db, pos, key, body)
+
+
+def _alert_dead_exit(db: Session, pos: db_models.Position, key: str, body: str) -> None:
+    title = f"The exit for {pos.symbol} did not go through"
+    logger.error("%s - %s (position %s)", title, body, pos.id)
+    try:
+        inbox.post(db, pos.live_trading_user_id, "live-trading", title, body, severity="alert", dedupe_key=key)
+    except Exception:
+        logger.exception("could not post a live-trading warning to the inbox")
+        db.rollback()
+
+
+def _ist_date(moment: datetime) -> date:
+    if moment.tzinfo is None:
+        moment = moment.replace(tzinfo=dt_timezone.utc)
+    return moment.astimezone(ZoneInfo("Asia/Kolkata")).date()
+
+
+def restore_stop_after_dead_exit(db: Session, pos: db_models.Position) -> None:
+    """An exit can die after close_live_position has stopped waiting for it, leaving the stop it pulled still pulled. Puts that
+    stop back and says so in the inbox. One attempt per dead exit: it writes a newer stop_loss row, unless Dhan's positions
+    could not be read."""
+    with _position_lock(pos.id):
+        db.refresh(pos)
+        if pos.status != "OPEN" or pos.stop_loss_price is None:
+            return
+        orders = _closing_orders(db, pos.id)
+        if not orders or any(o.status in OPEN_STATUSES for o in orders):
+            return
+        last = orders[-1]
+        if last.purpose != "exit" or last.status not in ("rejected", "cancelled", "failed"):
+            return
+        remaining = int(float(pos.quantity)) - _filled_units(orders)
+        if remaining <= 0 or not any(o.purpose == "stop_loss" for o in orders):
+            return
+        # Dhan closes intraday positions itself at the end of the day, so a stop placed later could open a new one.
+        if _ist_date(last.requested_at) != _ist_date(datetime.now(dt_timezone.utc)):
+            _alert_dead_exit(db, pos, f"dead-exit-{last.id}",
+                             "The exit was from an earlier day, so no stop was placed. Check in Dhan whether you still hold this.")
+            return
+        _restore_resting_stop(db, pos, "SELL" if pos.action == "BUY" else "BUY", remaining, last)
 
 
 def _close_live_opposites(db: Session, positions_to_close: list) -> tuple[list, Optional[str]]:

@@ -16,7 +16,7 @@ from app.adapters.quotes.client import get_broker_order_book_internal
 from app.config import settings
 from app.domain import inbox
 from app.domain.live_broker import OPEN_STATUSES, apply_dhan_update, filled_quantity
-from app.domain.position_manager import settle_from_fills
+from app.domain.position_manager import restore_stop_after_dead_exit, settle_from_fills
 
 logger = logging.getLogger(__name__)
 
@@ -77,6 +77,7 @@ def reconcile_stuck_broker_orders(db: Session) -> dict:
                   f"Dhan reports the stop order as {order.status}. The position is watched by the app only until a new stop is set.")
 
     settled = _settle_filled_positions(db)
+    _protect_positions_with_dead_exits(db)
     _report_orphan_entries(db, cutoff, now)
     if resolved or still_stuck or settled:
         logger.info("broker-order reconciliation: resolved=%s still_stuck=%s settled=%s", resolved, still_stuck, settled)
@@ -100,6 +101,19 @@ def _settle_filled_positions(db: Session) -> int:
         else:
             logger.warning("reconciliation: position %s stays open: %s", pos.id, problem)
     return settled
+
+
+def _protect_positions_with_dead_exits(db: Session) -> None:
+    """Looks at the positions, not at what changed in this pass: a postback or a later close can also be what ended the exit."""
+    B, P = models.BrokerOrder, models.Position
+    rows = (
+        db.query(P)
+        .join(B, B.position_id == P.id)
+        .filter(P.status == "OPEN", P.stop_loss_price.isnot(None), B.purpose == "exit", B.status.in_(("rejected", "cancelled", "failed")))
+        .all()
+    )
+    for pos in {p.id: p for p in rows}.values():
+        restore_stop_after_dead_exit(db, pos)
 
 
 def _report_orphan_entries(db: Session, cutoff: datetime, now: datetime) -> None:

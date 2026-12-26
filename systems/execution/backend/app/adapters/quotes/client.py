@@ -381,6 +381,18 @@ def get_broker_order_book_internal(exchange: str, user_id: str) -> list[dict]:
     return resp.json()["orders"]
 
 
+def get_broker_net_position_internal(exchange: str, symbol: str, user_id: str) -> int:
+    """What Dhan says the user holds intraday in `symbol` (positive long, negative short), in Dhan's own quantity."""
+    resp = requests.get(
+        f"{settings.market_data_base_url}/internal/dhan/net-position",
+        params={"exchange": exchange, "symbol": symbol, "user_id": user_id},
+        headers={"X-Internal-Secret": settings.internal_service_secret},
+        timeout=settings.market_data_timeout_seconds,
+    )
+    resp.raise_for_status()
+    return int(resp.json()["net_quantity"])
+
+
 def place_broker_order_internal(
     exchange: str,
     symbol: str,

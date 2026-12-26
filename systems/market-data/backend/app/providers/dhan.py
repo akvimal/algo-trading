@@ -138,6 +138,7 @@ ROLLING_OPTION_URL = "https://api.dhan.co/v2/charts/rollingoption"
 # doing so.
 ORDERS_URL = "https://api.dhan.co/v2/orders"
 FUNDS_URL = "https://api.dhan.co/v2/fundlimit"
+POSITIONS_URL = "https://api.dhan.co/v2/positions"
 MARGIN_CALCULATOR_URL = "https://api.dhan.co/v2/margincalculator"
 MARGIN_CALCULATOR_MULTI_URL = "https://api.dhan.co/v2/margincalculator/multi"
 
@@ -2285,6 +2286,30 @@ class DhanProvider(QuoteProvider):
         self._raise_for_order_response(resp, "order-book")
         data = resp.json()
         return data if isinstance(data, list) else data.get("data", [])
+
+    def get_net_position(self, symbol: str, product_type: str = "INTRADAY", credentials: Optional["DhanCredentials"] = None) -> int:
+        """What the account really holds in `symbol`: positive long, negative short, 0 none, in Dhan's own netQty. Whether
+        that counts lots or units for MCX is NOT confirmed. A response that cannot be read raises: it is never taken as 0."""
+        target = self.resolve_feed_target(symbol)
+        if target is None:
+            raise RuntimeError(f"unknown symbol '{symbol}' ({self.name}) - instrument master may need a sync")
+        segment_key, security_id = target
+        access_token, client_id = self._order_credentials(credentials)
+        self._throttle(_order_throttle_lock, _last_order_call_at, credentials.throttle_key if credentials else None, MIN_ORDER_CALL_INTERVAL_SECONDS, "positions")
+
+        resp = requests.get(POSITIONS_URL, headers=self._order_headers(access_token, client_id), timeout=15)
+        self._raise_for_order_response(resp, "positions")
+        data = resp.json()
+        rows = data if isinstance(data, list) else data.get("data")
+        if not isinstance(rows, list):
+            raise RuntimeError("Dhan returned no list of positions")
+        try:
+            return sum(
+                int(row["netQty"]) for row in rows
+                if str(row["securityId"]) == str(security_id) and row["exchangeSegment"] == segment_key and row["productType"] == product_type
+            )
+        except (KeyError, TypeError, ValueError) as exc:
+            raise RuntimeError(f"Dhan's positions response was not in the expected shape: {exc!r}") from exc
 
     def get_funds(self, credentials: Optional["DhanCredentials"] = None) -> dict:
         """Real available funds/margin - replaces trusting the simulated

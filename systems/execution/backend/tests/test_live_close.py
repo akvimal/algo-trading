@@ -45,6 +45,7 @@ class FakeDhan:
         self.sent: list[dict] = []
         self.cancelled: list[str] = []
         self.refuse_cancel = self.refuse_modify = False
+        self.held = None  # what Dhan's positions show; None = whatever has filled
 
     def place(self, **kw):
         self.sent.append(kw)
@@ -81,6 +82,11 @@ class FakeDhan:
         self.row(kw["broker_order_id"])["modifiedQuantity"] = kw["quantity"]
         return {}
 
+    def net_position(self, *a):
+        if self.held is not None:
+            return self.held
+        return sum((1 if o["transaction_type"] == "BUY" else -1) * r.get("filledQty", 0) for o, r in zip(self.sent, self.book))
+
     def row(self, order_id):
         return next(r for r in self.book if r["orderId"] == order_id)
 
@@ -94,6 +100,7 @@ def dhan(monkeypatch):
     monkeypatch.setattr(live_broker, "FILL_WAIT_TIMEOUT_SECONDS", 0.02)
     monkeypatch.setattr(live_broker, "FILL_POLL_INTERVAL_SECONDS", 0.005)
     monkeypatch.setattr(live_broker, "place_broker_order", fake.place)
+    monkeypatch.setattr(live_broker, "get_broker_net_position_internal", fake.net_position)
     monkeypatch.setattr(live_broker, "place_broker_order_internal", fake.place)
     monkeypatch.setattr(live_broker, "cancel_broker_order_internal", fake.cancel)
     monkeypatch.setattr(live_broker, "modify_broker_order_internal", fake.modify)
@@ -475,3 +482,164 @@ def test_closing_uses_the_multiplier_the_position_was_opened_with(mcx, dhan, mon
     monkeypatch.setattr(live_broker, "get_lot_size", down)
     assert square_off(mcx, pos)["status"] == "closed"
     assert dhan.market_orders()[-1]["quantity"] == 2
+
+
+# --- an exit that dies after the request gave up -------------------------------------------------------------------------------------
+
+
+def stop_orders_sent(dhan):
+    return [o for o in dhan.sent if o["order_type"] == "STOP_LOSS_MARKET"]
+
+
+def pending_exit(db, dhan, pos):
+    dhan.market = "PENDING"
+    assert square_off(db, pos)["status"] == "live_order_failed"
+    return dhan.book[-1]
+
+
+@pytest.mark.parametrize("ending", ["REJECTED", "CANCELLED"])
+def test_an_exit_that_dies_later_gets_the_stop_put_back_once(db, dhan, ending):
+    pos = open_live(db, dhan)
+    pending_exit(db, dhan, pos)["orderStatus"] = ending
+    broker_reconciliation.reconcile_stuck_broker_orders(db)
+    broker_reconciliation.reconcile_stuck_broker_orders(db)
+    assert pos.status == "OPEN" and len(stop_orders_sent(dhan)) == 2
+    assert (dhan.sent[-1]["order_type"], dhan.sent[-1]["trigger_price"], dhan.sent[-1]["quantity"]) == ("STOP_LOSS_MARKET", 95.0, 10)
+    (note,) = db.query(m.InboxItem).all()
+    assert note.severity == "alert" and "RELIANCE" in note.title and "put back" in note.body
+
+
+def test_an_exit_rejected_by_postback_gets_the_stop_put_back(db, dhan):
+    pos = open_live(db, dhan)
+    row = pending_exit(db, dhan, pos)
+    row["orderStatus"] = "REJECTED"
+    dhan_order_update(dict(row), db)
+    broker_reconciliation.reconcile_stuck_broker_orders(db)
+    assert len(stop_orders_sent(dhan)) == 2
+
+
+def test_the_restored_stop_covers_only_what_is_still_held(db, dhan):
+    pos = open_live(db, dhan)
+    row = pending_exit(db, dhan, pos)
+    dhan.fill(row, 4)
+    row["orderStatus"] = "CANCELLED"
+    broker_reconciliation.reconcile_stuck_broker_orders(db)
+    assert dhan.sent[-1]["order_type"] == "STOP_LOSS_MARKET" and dhan.sent[-1]["quantity"] == 6
+
+
+def test_a_stop_that_cannot_be_put_back_is_alerted_and_not_retried(db, dhan, monkeypatch):
+    pos = open_live(db, dhan)
+    pending_exit(db, dhan, pos)["orderStatus"] = "REJECTED"
+
+    def refuse(**kw):
+        raise RuntimeError("trigger already crossed")
+
+    monkeypatch.setattr(live_broker, "place_broker_order_internal", refuse)
+    broker_reconciliation.reconcile_stuck_broker_orders(db)
+    broker_reconciliation.reconcile_stuck_broker_orders(db)
+    assert db.query(m.BrokerOrder).filter_by(purpose="stop_loss").count() == 2
+    (note,) = db.query(m.InboxItem).all()
+    assert "NO stop" in note.body
+
+
+def test_no_stop_is_placed_for_an_exit_from_an_earlier_day(db, dhan):
+    # Dhan squares off intraday positions itself: a stop placed the next day could open a new position.
+    pos = open_live(db, dhan)
+    pending_exit(db, dhan, pos)["orderStatus"] = "REJECTED"
+    age(db, 2 * 86_400, purpose="stop_loss")
+    age(db, 86_400 + 60, purpose="exit")
+    broker_reconciliation.reconcile_stuck_broker_orders(db)
+    assert len(stop_orders_sent(dhan)) == 1
+    (note,) = db.query(m.InboxItem).all()
+    assert "earlier day" in note.body
+
+
+def test_no_stop_is_added_while_an_exit_is_still_working(db, dhan):
+    pos = open_live(db, dhan)
+    pending_exit(db, dhan, pos)
+    broker_reconciliation.reconcile_stuck_broker_orders(db)
+    assert len(stop_orders_sent(dhan)) == 1
+
+
+def test_a_live_square_off_needs_no_quote(db, dhan):
+    pos = open_live(db, dhan)
+
+    def down(*a, **k):
+        raise RuntimeError("market-data down")
+
+    assert pm.square_off_position(db, USER, pos.id, down, token="tok")["status"] == "closed"
+    assert (pos.status, float(pos.exit_price)) == ("CLOSED", 110.0)
+
+
+# --- only what Dhan still holds gets a stop -----------------------------------------------------------------------------------------
+
+
+def test_no_stop_is_placed_when_dhan_no_longer_holds_it(db, dhan):
+    pos = open_live(db, dhan)
+    pending_exit(db, dhan, pos)["orderStatus"] = "REJECTED"
+    dhan.held = 0  # closed by hand in Dhan
+    broker_reconciliation.reconcile_stuck_broker_orders(db)
+    dhan.held = 10
+    broker_reconciliation.reconcile_stuck_broker_orders(db)
+    assert len(stop_orders_sent(dhan)) == 1
+    (note,) = db.query(m.InboxItem).all()
+    assert "nothing left" in note.body
+
+
+def test_an_immediately_rejected_exit_places_no_stop_for_what_is_not_held(db, dhan):
+    pos = open_live(db, dhan)
+    dhan.market, dhan.held = "REJECTED", 0
+    assert square_off(db, pos)["status"] == "live_order_failed"
+    assert len(stop_orders_sent(dhan)) == 1
+    (note,) = db.query(m.InboxItem).all()
+    assert "nothing left" in note.body
+
+
+def test_the_restored_stop_is_no_bigger_than_the_dhan_position(db, dhan):
+    pos = open_live(db, dhan)
+    pending_exit(db, dhan, pos)["orderStatus"] = "REJECTED"
+    dhan.held = 3
+    broker_reconciliation.reconcile_stuck_broker_orders(db)
+    assert stop_orders_sent(dhan)[-1]["quantity"] == 3
+    (note,) = db.query(m.InboxItem).all()
+    assert "only 3 of 10" in note.body
+
+
+def test_a_dhan_position_the_other_way_gets_no_stop(db, dhan):
+    pos = open_live(db, dhan)
+    pending_exit(db, dhan, pos)["orderStatus"] = "REJECTED"
+    dhan.held = -10
+    broker_reconciliation.reconcile_stuck_broker_orders(db)
+    assert len(stop_orders_sent(dhan)) == 1
+
+
+def test_another_positions_stop_already_claims_its_share(db, dhan):
+    first, second = open_live(db, dhan), open_live(db, dhan)
+    pending_exit(db, dhan, first)["orderStatus"] = "REJECTED"
+    dhan.held = 10  # only one of the two is really there, and the second's stop covers it
+    broker_reconciliation.reconcile_stuck_broker_orders(db)
+    assert second.status == "OPEN" and len(stop_orders_sent(dhan)) == 2
+
+
+def test_unreadable_dhan_positions_are_alerted_and_tried_again(db, dhan, monkeypatch):
+    pos = open_live(db, dhan)
+    pending_exit(db, dhan, pos)["orderStatus"] = "REJECTED"
+
+    def down(*a):
+        raise RuntimeError("positions unavailable")
+
+    monkeypatch.setattr(live_broker, "get_broker_net_position_internal", down)
+    broker_reconciliation.reconcile_stuck_broker_orders(db)
+    broker_reconciliation.reconcile_stuck_broker_orders(db)
+    assert len(stop_orders_sent(dhan)) == 1 and db.query(m.InboxItem).count() == 1
+    monkeypatch.setattr(live_broker, "get_broker_net_position_internal", dhan.net_position)
+    broker_reconciliation.reconcile_stuck_broker_orders(db)
+    assert len(stop_orders_sent(dhan)) == 2
+
+
+def test_an_mcx_restore_compares_in_lots(mcx, dhan):
+    pos = open_mcx(mcx, dhan, lots=3)
+    pending_exit(mcx, dhan, pos)["orderStatus"] = "REJECTED"
+    dhan.held = 1
+    broker_reconciliation.reconcile_stuck_broker_orders(mcx)
+    assert stop_orders_sent(dhan)[-1]["quantity"] == 1

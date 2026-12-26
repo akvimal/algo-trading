@@ -3640,3 +3640,104 @@ a.tape-dot {
     display: none;
   }
 }
+
+/* ---- status bar: one scrolling line on a phone, wrapping on a desktop ---- */
+.status-bar {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  overflow-x: auto;
+  white-space: nowrap;
+  font-size: 12px;
+  padding: 6px 0 10px;
+  margin-bottom: 10px;
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+}
+.status-item {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+}
+.status-gap {
+  flex: 1;
+}
+.status-warn {
+  color: var(--warn);
+}
+
+/* ---- trade history columns ---- */
+.trade-head {
+  display: none;
+}
+.list-row.trade-row {
+  flex-wrap: wrap;
+}
+.trade-figs {
+  order: 3;
+  flex-basis: 100%;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  font-size: 12px;
+  text-align: left;
+}
+.trade-fig {
+  display: inline-flex;
+  gap: 4px;
+}
+@media (min-width: 900px) {
+  .trade-head,
+  .list-row.trade-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 420px 96px;
+    gap: 12px;
+    align-items: baseline;
+  }
+  .trade-head {
+    font-size: 11px;
+    font-weight: 600;
+    padding: 6px 0;
+  }
+  .trade-figs {
+    order: 0;
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 8px;
+    text-align: right;
+  }
+  .trade-fig {
+    justify-content: flex-end;
+  }
+  .trade-fig-label {
+    display: none;
+  }
+  .trade-pnl {
+    text-align: right;
+  }
+}
+
+/* The Trade screen gives its height to the charts: the bar is one thin line there. */
+.app-main.wide .status-bar {
+  gap: 14px;
+  padding: 0 0 3px;
+  margin-bottom: 4px;
+  font-size: 11px;
+  line-height: 16px;
+}
+.app-main.wide .status-bar .pill {
+  padding: 0 6px;
+  font-size: 11px;
+  line-height: 14px;
+}
+@media (min-width: 900px) {
+  .app-main.wide .status-bar {
+    margin-top: -6px;
+  }
+}
+@media (min-width: 900px) {
+  /* 18px: the slim bar's own height, which the workstation gives up so the page still fits the window. */
+  .app-main.wide .workstation.wide {
+    height: calc(100vh - 42px);
+  }
+}

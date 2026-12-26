@@ -1,3 +1,4 @@
+import { groupDetail, positionDetail, type TradeDetail } from "../components/tradeDetail";
 import type { EquityPoint, EquityStats, LiveEligibility, OptionGroup, Position, Requirement, RootCause, Segment } from "../api/types";
 
 export type CurvePoint = { date: string; equity: number };
@@ -54,6 +55,7 @@ export type Trade = {
   /** Opened by hand (no strategy behind it): only these have a discipline review. */
   manual: boolean;
   reviewNotes: string | null;
+  detail?: TradeDetail;
 };
 
 /** Closed trades as a person thinks of them: an option group is ONE trade (its legs are
@@ -66,7 +68,7 @@ export function closedTrades(positions: Position[], groups: OptionGroup[], fallb
       id: p.id, kind: "position", symbol: p.symbol, action: p.action, pnl: p.pnl ?? 0, exitTime: p.exit_time,
       exitReason: p.exit_reason ?? null, setupTag: p.setup_tag ?? null, confidence: p.confidence ?? null, rootCause: p.root_cause ?? null, mistakeTags: p.mistake_tags ?? [], notes: p.notes ?? null,
       reviewed: p.reviewed_at != null, violation: p.review_violation ?? null, charges: p.charges ?? null, autoTraded: Boolean(p.auto_traded),
-      segment: p.segment, manual: p.strategy_id == null, reviewNotes: p.review_notes ?? null,
+      segment: p.segment, manual: p.strategy_id == null, reviewNotes: p.review_notes ?? null, detail: positionDetail(p),
     });
   }
   for (const g of groups) {
@@ -75,7 +77,7 @@ export function closedTrades(positions: Position[], groups: OptionGroup[], fallb
       id: g.id, kind: "group", symbol: g.underlying_symbol, action: g.action, pnl: g.pnl ?? 0, exitTime: g.exit_time,
       exitReason: g.exit_reason ?? null, setupTag: g.setup_tag ?? null, confidence: g.confidence ?? null, rootCause: g.root_cause ?? null, mistakeTags: g.mistake_tags ?? [], notes: g.notes ?? null,
       reviewed: g.reviewed_at != null, violation: g.review_violation ?? null, charges: g.charges ?? null, autoTraded: Boolean(g.auto_traded),
-      segment: g.segment ?? fallbackSegment, manual: g.strategy_id == null, reviewNotes: g.review_notes ?? null,
+      segment: g.segment ?? fallbackSegment, manual: g.strategy_id == null, reviewNotes: g.review_notes ?? null, detail: groupDetail(g),
     });
   }
   return trades.sort((a, b) => b.exitTime.localeCompare(a.exitTime));

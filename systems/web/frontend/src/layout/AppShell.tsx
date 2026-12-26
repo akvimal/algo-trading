@@ -5,6 +5,7 @@ import { InboxBell } from "../components/InboxBell";
 import { useProfile } from "../auth/ProfileContext";
 import { useBrowserWatcher } from "../watcher/useBrowserWatcher";
 import { loadSidebarChoice, saveSidebarChoice } from "./sidebarPrefs";
+import { StatusBar } from "./StatusBar";
 
 const stroke = { fill: "none", stroke: "currentColor", strokeWidth: 1.8, strokeLinecap: "round", strokeLinejoin: "round" } as const;
 
@@ -126,8 +127,8 @@ export function AppShell() {
   // The trading workstation needs the whole width: no reading-column limit on this one screen.
   const { pathname } = useLocation();
   const wide = pathname.startsWith("/trade");
-  // Today lays its account cards side by side, so it gets a wider column than the reading pages.
-  const dash = pathname === "/";
+  // Today lays its account cards side by side, and Portfolio's history has columns, so both get a wider column than the reading pages.
+  const dash = pathname === "/" || pathname === "/portfolio";
   return (
     <div className="app">
       <nav className={`nav ${collapsed ? "collapsed" : ""}`} aria-label="Main">
@@ -184,6 +185,7 @@ export function AppShell() {
         <div className="inbox-bar">
           <InboxBell />
         </div>
+        <StatusBar />
         <Outlet />
       </main>
     </div>

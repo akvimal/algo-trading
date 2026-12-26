@@ -105,6 +105,9 @@ def _position_to_out(row: db_models.Position, live_price: Optional[float] = None
         # infra/postgres/init/02-execution.sql's own comment on this column).
         "is_live_broker_order": row.is_live_broker_order,
         "stop_loss_price": float(row.stop_loss_price) if row.stop_loss_price is not None else None,
+        # The stop as set at open (the one above moves when trailed) - what the history's R multiple is worked from.
+        "initial_stop_loss_price": float(row.initial_stop_loss_price) if row.initial_stop_loss_price is not None else None,
+        "source": row.source,
         "target_price": float(row.target_price) if row.target_price is not None else None,
         "trailing_stop_enabled": row.trailing_stop_enabled,
         "stop_loss_method": row.stop_loss_method,

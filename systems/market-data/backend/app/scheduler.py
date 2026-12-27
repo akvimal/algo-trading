@@ -633,8 +633,8 @@ def _record_mover_scan() -> None:
     see app/domain/mover_scan.py. Runs after the screener has stored the day's bars. Idempotent per stock and day."""
     run = job_tracker.current()
     now = datetime.now(ZoneInfo(settings.timezone))
-    if now.weekday() >= 5:
-        run.skip("weekend")
+    if mc.is_nse_closed(now.date()):
+        run.skip("weekend or market holiday")
         return
     db = SessionLocal()
     try:

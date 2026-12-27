@@ -61,3 +61,7 @@ Live plans are watched on completed 15-minute candles: entry, half off at the fi
 Everything is a paper record in `market_data.stock_plans` (migration 082); no order is placed, since `execution` squares off
 paper positions daily. Alerts go to the platform Telegram chat. Read side: `GET /stock-plans`, web app More > Mover plans.
 The zones are not backtested.
+
+The scan fails rather than run without today's bars, and skips market holidays. A plan whose stock changed price scale (a close or
+open under 60% or over 160% of the price before, or the analysed day's stored close moved over 5%) is voided with no price result.
+A smaller bonus that Dhan has not restated yet (1:2 is 0.67) is not told apart from a real move.

@@ -29,6 +29,9 @@ CAPITAL = 1_000_000.0
 RISK_PER_TRADE = 0.01
 MAX_POSITION = 0.20  # of capital, so a very tight stop does not buy the whole account
 MAX_OPEN = 10
+# The same day's close as stored now, against the close the plan was built on. Past this the history has been restated; the
+# official close can differ a little from the price seen at scan time.
+RESTATED = 0.05
 
 LIVE = ("waiting", "open", "trailing")
 
@@ -55,12 +58,16 @@ class Plan:
     reward_risk: Optional[float] = None
 
 
+def is_break(before: float, after: float) -> bool:
+    """A jump that looks like an unadjusted split or bonus. A smaller one (a 1:2 bonus is 0.67) is not told apart from a move."""
+    return not 0.6 <= after / before <= 1.6
+
+
 def since_last_break(daily: list[Candle]) -> list[Candle]:
     """The history after the last jump that looks like an unadjusted split or bonus (a close under 60% or over 160% of the one before)."""
     start = 0
     for i in range(1, len(daily)):
-        ratio = daily[i].close / daily[i - 1].close
-        if ratio < 0.6 or ratio > 1.6:
+        if is_break(daily[i - 1].close, daily[i].close):
             start = i
     return daily[start:]
 
@@ -132,6 +139,19 @@ def _close_out(plan, price: float, when, reason: str) -> str:
     half = sold * (plan.half_exit_price - plan.entry_price) if sold else 0.0
     plan.pnl = round(half + (plan.quantity - sold) * (plan.exit_price - plan.entry_price), 2)
     return f"closed at {plan.exit_price:g} ({reason}), paper P&L {plan.pnl:+,.0f} before charges"
+
+
+def void(plan, when) -> tuple[str, str]:
+    """The stock's prices are no longer comparable with the plan's levels (a split or bonus): drop it, booking no price move. A
+    half already sold keeps its profit."""
+    plan.status_reason = "prices changed scale (a split or bonus), so the plan's levels no longer apply"
+    if plan.status == "waiting":
+        plan.status = "cancelled"
+        return "cancelled", plan.status_reason
+    if plan.half_exit_price:
+        plan.pnl = round(plan.quantity // 2 * (plan.half_exit_price - plan.entry_price), 2)
+    plan.status, plan.exit_at, plan.exit_reason = "closed", when, "price_adjusted"
+    return "void", f"{plan.status_reason}; the trade was voided, check the stock yourself"
 
 
 def step(plan, bar: Candle, when) -> Optional[tuple[str, str]]:

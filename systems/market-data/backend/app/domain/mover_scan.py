@@ -58,6 +58,8 @@ def find_movers(db: Session, today: date) -> tuple[date, list[tuple[str, float]]
         raise RuntimeError("no recent daily bars are stored")
     day = max(series[-1][0] for series in bars.values())
     covered = {s: series for s, series in bars.items() if series[-1][0] == day}
+    if day != today:
+        raise RuntimeError(f"no bar for today ({today}) is stored, the latest is {day}: did the screener run?")
     if len(covered) < MIN_COVERED * len(members):
         raise RuntimeError(f"only {len(covered)} of {len(members)} stocks have the bar for {day}: the screener has not finished")
     movers = []
@@ -126,11 +128,27 @@ def scan_one(db: Session, provider, symbol: str, change: float, day: date, now: 
     return row.status if row.status == "not_armed" else "armed"
 
 
+def _adjusted(db: Session, plan: StockPlan) -> bool:
+    """True when the stored daily bars show the stock's prices changed scale since the plan was made."""
+    bars = _stored(db, plan.symbol, plan.analysed_on)
+    if bars and bars[0].timestamp[:10] == plan.analysed_on.isoformat():
+        if abs(bars[0].close / plan.close - 1) > price_plan.RESTATED:
+            return True
+        bars = bars[1:]
+    closes = [plan.close] + [b.close for b in bars]
+    return any(price_plan.is_break(a, b) for a, b in zip(closes, closes[1:]))
+
+
 def evening(db: Session, day: date) -> list[str]:
     """Trails stops and drops stale waiting plans using the day's bar. Returns the alert lines; commits."""
     lines = []
     for plan in db.query(StockPlan).filter(StockPlan.status.in_(price_plan.LIVE), StockPlan.analysed_on < day).all():
-        history = _stored(db, plan.symbol, day - timedelta(days=60))
+        if _adjusted(db, plan):
+            happened = price_plan.void(plan, datetime.combine(day, datetime.min.time(), _tz()))
+            _event(db, plan, *happened)
+            lines.append(f"{plan.symbol}: {happened[1]}")
+            continue
+        history = price_plan.since_last_break(_stored(db, plan.symbol, day - timedelta(days=60)))
         if not history or history[-1].timestamp[:10] != day.isoformat():
             continue
         atr = _atr([c.high for c in history], [c.low for c in history], [c.close for c in history], 14) if len(history) > 15 else 0.0
@@ -159,11 +177,20 @@ def watch(db: Session, provider, now: datetime, send=send_telegram) -> dict:
             start = max(seen.astimezone(_tz()).date(), now.date() - timedelta(days=60))
             bars = provider.get_candle_history(symbol, WATCH_INTERVAL, start, now.date())
             lines = []
+            adjusted = _adjusted(db, plan)
+            before = [c for c in _stored(db, symbol, plan.analysed_on) if c.timestamp[:10] < start.isoformat()]
+            price = before[-1].close if before else plan.close
             for bar in bars:
                 at = _when(bar)
+                broke, price = price_plan.is_break(price, bar.open), bar.close
                 if at <= seen or plan.status not in price_plan.LIVE:
                     continue
                 plan.last_bar_at = at
+                if adjusted or broke:
+                    happened = price_plan.void(plan, at)
+                    _event(db, plan, *happened)
+                    lines.append(f"{symbol}: {happened[1]}")
+                    continue
                 if plan.status == "waiting" and bar.low <= plan.entry:
                     held = db.query(StockPlan.id).filter(StockPlan.status.in_(("open", "trailing"))).count()
                     if held >= price_plan.MAX_OPEN:

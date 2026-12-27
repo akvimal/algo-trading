@@ -125,7 +125,7 @@ def test_the_scheduled_job_runs_to_the_end(monkeypatch):
     class Friday(datetime):
         @classmethod
         def now(cls, tz=None):
-            return datetime(2026, 12, 25, 17, 20, tzinfo=tz)
+            return datetime(2026, 12, 24, 17, 20, tzinfo=tz)
 
     sent = []
     monkeypatch.setattr(scheduler, "datetime", Friday)
@@ -138,3 +138,19 @@ def test_the_scheduled_job_runs_to_the_end(monkeypatch):
     scheduler._record_mover_scan.__wrapped__()
     assert "X +5%: armed" in sent[0]
 
+
+
+def test_the_scheduled_job_skips_a_market_holiday(monkeypatch):
+    from app import scheduler
+
+    class Christmas(datetime):
+        @classmethod
+        def now(cls, tz=None):
+            return datetime(2026, 12, 25, 17, 20, tzinfo=tz)
+
+    def unexpected(*args):
+        raise AssertionError("the scan ran on a holiday")
+
+    monkeypatch.setattr(scheduler, "datetime", Christmas)
+    monkeypatch.setattr(scheduler.mover_scan, "find_movers", unexpected)
+    scheduler._record_mover_scan.__wrapped__()

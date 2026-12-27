@@ -11,12 +11,12 @@ const BAND_VAR: Record<ReturnType<typeof disciplineBand>, string> = {
  * is faster than reading "78". Same visual idiom as the loss-budget `.meter` bar elsewhere on
  * Today, just radial: one glance says whether the habit is being kept, not only the tally.
  * `size` scales the whole thing (a small badge-sized use vs. the full card on Review). */
-export function DisciplineGauge({ score, size = 96 }: { score: number | null; size?: number }) {
+export function DisciplineGauge({ score, size = 96, name = "Discipline score" }: { score: number | null; size?: number; name?: string }) {
   const r = 46;
   const circumference = 2 * Math.PI * r;
   const pct = score == null ? 0 : Math.max(0, Math.min(100, score)) / 100;
   const color = BAND_VAR[disciplineBand(score)];
-  const label = score == null ? "Not enough trades yet for a discipline score" : `Discipline score ${score} out of 100`;
+  const label = score == null ? `Not enough trades yet for a ${name.toLowerCase()}` : `${name} ${score} out of 100`;
   return (
     <svg viewBox="0 0 108 108" width={size} height={size} role="img" aria-label={label}>
       <circle cx="54" cy="54" r={r} stroke="var(--surface-2)" strokeWidth="9" fill="none" />

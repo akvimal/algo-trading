@@ -567,7 +567,7 @@ def session_message(segment: str, day: date, market: dict, trader: Optional[dict
         if trader and trader.get("open_now"):
             extras.append(f"Still open: {trader['open_now']}")
         if trader and trader.get("discipline_score") is not None:
-            extras.append(f"Discipline (30 days): {trader['discipline_score']}/100")
+            extras.append(f"Discipline (last 20 trades): {trader['discipline_score']}/100")
         if extras:
             lines.append(" · ".join(extras))
         owed = trader.get("unreviewed") if trader else None

@@ -348,7 +348,7 @@ def _footer(trader: Optional[dict]) -> Block:
     def draw(d, y):
         score = trader.get("discipline_score") if trader else None
         if score is not None:
-            _text(d, (PAD + 4, y), "DISCIPLINE · 30 DAYS", 18, DIM, True)
+            _text(d, (PAD + 4, y), "DISCIPLINE · LAST 20 TRADES", 18, DIM, True)
             d.rounded_rectangle([PAD + 4, y + 30, PAD + 4 + 420, y + 42], radius=6, fill=EDGE)
             d.rounded_rectangle([PAD + 4, y + 30, PAD + 4 + max(12, int(420 * score / 100)), y + 42], radius=6, fill=UP if score >= 60 else WARN if score >= 40 else DN)
             _text(d, (PAD + 450, y + 22), f"{score}/100", 26, TEXT, True)

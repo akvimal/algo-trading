@@ -3,6 +3,7 @@ import { Link, useSearchParams } from "react-router-dom";
 import { api, ApiError } from "../api/http";
 import { AnalysisPanel } from "../components/AnalysisPanel";
 import { SavedReads } from "../components/SavedReads";
+import { PresetBar } from "../components/PresetBar";
 import { StockActions } from "../components/StockActions";
 import { WatchlistView } from "../components/WatchlistView";
 import { createCustomScreen, deleteCustomScreen, listCustomScreens, previewCustomScreen, runCustomScreen, updateCustomScreen } from "../api/customScreens";
@@ -22,6 +23,7 @@ import {
 import {
   EMPTY_FORM, EXAMPLE_CONDITIONS, INDEX_OPTIONS, defToForm, filterSummary, formToDef, sortScreens, usesIntraday, validateForm, type CustomScreenForm,
 } from "./customScreenModel";
+import { downloadCsv, matchesCsv, oiCsv, screenerCsv } from "./scanExtras";
 
 const TABS = [
   { id: "oi", label: "OI buildup" },
@@ -238,6 +240,7 @@ function OiScan() {
           ]}
         />
       </div>
+      <PresetBar storageKey="scan.presets.oi" defaults={OI_DEFAULTS} filters={f} trade={tradeFilter} onApply={(filters, trade) => { setF(filters); setTradeFilter(trade); }} />
       {f.zone !== "all" && (
         <p className="faint" style={{ margin: 0, fontSize: 12 }} data-testid="zone-help">
           {zoneScan.error
@@ -298,6 +301,7 @@ function OiScan() {
                 <button aria-pressed={table} onClick={() => chooseView(true)}>
                   Table
                 </button>
+                <button onClick={() => downloadCsv(`oi-scan-${data.data!.snapshot_date}.csv`, oiCsv(rows, zones, data.data!.snapshot_date))}>Export CSV ({rows.length})</button>
               </div>
               {table ? (
                 <OiTable rows={visible(rows, shown)} sort={f.sort} onSort={(sort) => setF({ ...f, sort })} />
@@ -610,6 +614,7 @@ function ScreenerScan() {
           ]}
         />
       </div>
+      <PresetBar storageKey="scan.presets.screener" defaults={SCREENER_DEFAULTS} filters={f} trade={tradeFilter} onApply={(filters, trade) => { setF(filters); setTradeFilter(trade); }} />
       {data.loading && <Skeleton lines={6} />}
       {data.error && <ErrorNotice error={data.error} onRetry={data.reload} />}
       {data.data && (
@@ -635,6 +640,9 @@ function ScreenerScan() {
             <Empty title="No stocks match">Try clearing a filter.</Empty>
           ) : (
             <>
+              <div className="chips">
+                <button onClick={() => downloadCsv(`screener-${data.data!.snapshot_date}.csv`, screenerCsv(rows, data.data!.snapshot_date ?? ""))}>Export CSV ({rows.length})</button>
+              </div>
               <div className="stack" data-testid="screener-list">
                 {visible(rows, shown).map((r) => (
                   <ScreenerCard
@@ -926,6 +934,13 @@ function CustomScreenScan() {
           <div className="filters" style={{ marginTop: 8 }}>
             <Select<TradeFilter> label="My trades" value={tradeFilter} onChange={setTradeFilter} options={TRADE_FILTER_OPTIONS} />
           </div>
+          {result.matches.length > 0 && (
+            <div className="chips" style={{ marginBottom: 8 }}>
+              <button onClick={() => downloadCsv(`screen-${result.snapshot_date ?? "latest"}.csv`, matchesCsv(result.matches.filter((m) => matchesTradeFilter(statusOf(trades.map, m.symbol), tradeFilter)), result.snapshot_date))}>
+                Export CSV
+              </button>
+            </div>
+          )}
           {result.snapshot_date && result.matches.length === 0 ? (
             <Empty title="No matches">Try a different condition, or loosen the filters.</Empty>
           ) : (

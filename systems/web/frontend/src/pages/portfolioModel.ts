@@ -147,7 +147,7 @@ export function filterTrades(trades: Trade[], f: HistoryFilter): Trade[] {
 }
 
 /** A spreadsheet reads a cell starting with = + - @ as a formula, so typed text is prefixed with a quote. Numbers are left as numbers. */
-function csvCell(value: string | number | null | undefined): string {
+export function csvCell(value: string | number | null | undefined): string {
   if (value == null) return "";
   if (typeof value === "number") return String(value);
   const safe = /^[=+\-@\t\r]/.test(value) ? `'${value}` : value;

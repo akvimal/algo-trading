@@ -927,3 +927,41 @@ describe("early reversal", () => {
   });
 });
 
+
+describe("saved filters and export", () => {
+  it("saves the filters on screen, brings them back, deletes them, and exports what matches", async () => {
+    setToken(jwt({ sub: "u1", email: "me@x.com", exp: Math.floor(Date.now() / 1000) + 3600 }));
+    const user = userEvent.setup();
+    render(
+      <MemoryRouter initialEntries={["/scan"]}>
+        <AuthProvider>
+          <App />
+        </AuthProvider>
+      </MemoryRouter>,
+    );
+    const search = await screen.findByRole("searchbox", { name: "Search a symbol" });
+    await screen.findByRole("button", { name: "Export CSV (2)" });
+    await user.type(search, "TCS");
+    await user.click(screen.getByRole("button", { name: "Save these filters" }));
+    await user.type(screen.getByRole("textbox", { name: "Preset name" }), "Just TCS");
+    await user.click(screen.getByRole("button", { name: "Save" }));
+
+    await user.clear(search);
+    const preset = screen.getByRole("button", { name: "Just TCS" });
+    expect(preset).toHaveAttribute("aria-pressed", "false");
+    await user.click(preset);
+    expect(search).toHaveValue("TCS");
+
+    let saved: Blob | null = null;
+    URL.createObjectURL = vi.fn((b: Blob) => ((saved = b), "blob:x"));
+    URL.revokeObjectURL = vi.fn();
+    const click = vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(() => undefined);
+    await user.click(screen.getByRole("button", { name: "Export CSV (1)" }));
+    expect(click).toHaveBeenCalledTimes(1);
+    expect(saved).not.toBeNull();
+    click.mockRestore();
+
+    await user.click(screen.getByRole("button", { name: "Delete “Just TCS”" }));
+    expect(screen.queryByRole("button", { name: "Just TCS" })).not.toBeInTheDocument();
+  });
+});

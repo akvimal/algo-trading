@@ -450,7 +450,7 @@ export type OiSummary = {
   strikes: { strike: number; call: OiLeg | null; put: OiLeg | null }[];
 };
 
-export type OptionLegPreviewLeg = { action: "BUY" | "SELL"; option_type: "CE" | "PE"; strike: number; expiry: string; premium: number | null };
+export type OptionLegPreviewLeg = { action: "BUY" | "SELL"; option_type: "CE" | "PE"; strike: number; expiry: string; premium: number | null; security_id?: string | null };
 export type OptionLegPreview = { strategy_type: string; expiry: string; legs: OptionLegPreviewLeg[] };
 
 /** One CE or PE leg's live quote at one strike (market-data's GET /options/chain) - the same

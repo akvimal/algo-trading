@@ -7,6 +7,7 @@ import functools
 import uuid
 from typing import Literal, Optional
 
+import requests
 from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy.orm import Session
 
@@ -367,6 +368,9 @@ def preview_legs(
         )
     except OptionLegPreviewError as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
+    except requests.RequestException as exc:
+        # An unhandled error would reach the browser without CORS headers and read as the person's own connection failing.
+        raise HTTPException(status_code=502, detail="the broker's option data is unavailable right now, try again shortly") from exc
 
 
 @router.post("/option-groups/manual")

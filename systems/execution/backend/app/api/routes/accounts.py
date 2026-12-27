@@ -630,7 +630,7 @@ def reset_strategy_account(strategy_id: str, user: User = Depends(get_current_us
 @router.get("/order-charges")
 def order_charges(
     segment: str = Query(pattern="^(NSE|MCX)$"),
-    instrument_type: str = Query(pattern="^(spot|future)$"),
+    instrument_type: str = Query(pattern="^(spot|future|option)$"),
     horizon: str = Query(default="intraday", pattern="^(intraday|positional)$"),
     side: str = Query(pattern="^(BUY|SELL)$"),
     price: float = Query(gt=0),

@@ -1,4 +1,5 @@
 import { AnalysisPanel } from "./AnalysisPanel";
+import { OptionCosts } from "./OptionCosts";
 import { OrderCosts } from "./OrderCosts";
 import { StockActions } from "./StockActions";
 import { isStockSymbol } from "./analysisModel";
@@ -613,6 +614,11 @@ export function TradeTicket({ ticket: raw, onChange, ctx, meta, regime, budget, 
           </div>
           {ctx.segment !== "CRYPTO" && !isOption && a.lots != null && a.lots > 0 && a.entry != null && a.entry > 0 && (
             <OrderCosts segment={ctx.segment} instrument={stock ? "spot" : "future"} symbol={tradeSymbol ?? null} side={t.action} units={a.lots * ctx.lotSize} price={a.entry} holdOvernight={t.holdOvernight} />
+          )}
+          {ctx.segment !== "CRYPTO" && isOption && !hideStrategyChips && !hideOptionExtras && (
+            <OptionCosts segment={ctx.segment} symbol={ctx.symbol} side={t.action} style={t.strategy as "naked" | "spread" | "credit_spread"} moneyness={t.moneyness}
+              spreadWidth={t.spreadWidth} expiry={t.expiry ?? null} primaryStrike={t.primaryStrike ?? null} secondStrike={t.secondStrike ?? null}
+              lots={a.lots} price={ctx.price} holdOvernight={t.holdOvernight} />
           )}
           {ctx.segment === "CRYPTO" && !isOption && (
             <div className="faint" style={{ fontSize: 12, marginTop: 4 }} data-testid="crypto-note">

@@ -174,3 +174,10 @@ def test_order_charges_estimate_is_a_round_trip_at_the_entry_price():
 
     out = order_charges(segment="NSE", instrument_type="spot", horizon="intraday", side="BUY", price=500, quantity=100, _user=None)
     assert out["total"] == round(round_trip_charges(NSE_EQUITY_INTRADAY, "BUY", 500, 500, 100).total, 2)
+
+
+def test_order_charges_estimate_covers_an_option_leg():
+    from app.api.routes.accounts import order_charges
+
+    out = order_charges(segment="NSE", instrument_type="option", horizon="intraday", side="SELL", price=60, quantity=65, _user=None)
+    assert out["total"] == round(round_trip_charges(NSE_OPTIONS, "SELL", 60, 60, 65).total, 2)

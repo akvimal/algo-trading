@@ -1168,6 +1168,35 @@ table.t th {
   color: var(--text);
   font: inherit;
 }
+/* A phone: the instrument and the search share one row and the three menus another, so the chart starts higher up the screen. */
+.workstation:not(.wide) .ws-bar {
+  gap: 6px;
+}
+.workstation:not(.wide) .ws-bar > .ws-select {
+  flex: 0 1 132px;
+  min-width: 0;
+}
+.workstation:not(.wide) .ws-search {
+  flex: 1 1 0;
+  min-width: 0;
+}
+.workstation:not(.wide) .ws-search input {
+  flex: 1;
+  width: 0;
+  min-width: 0;
+}
+.workstation:not(.wide) .ws-tools {
+  flex: 1 1 100%;
+  margin-left: 0;
+  gap: 6px;
+}
+.workstation:not(.wide) .ws-tools > .popover > button {
+  padding-inline: 8px;
+  font-size: 13px;
+}
+.workstation:not(.wide) .ws-tools > .popover > button > svg:first-child {
+  display: none;
+}
 .pane-header .ws-select {
   min-height: 30px;
   padding: 0 6px;

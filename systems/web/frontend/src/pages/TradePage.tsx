@@ -55,6 +55,7 @@ import { usePaneData } from "../workstation/usePaneData";
 import { WORKSTATION_QUERY, useMediaQuery } from "../workstation/useMediaQuery";
 import { dayPnl } from "./todayModel";
 import { PRESETS, analyzeTicket, defaultLevel, EMPTY_TICKET, emptyTicketFor, instrumentFor, isFresh, type Ticket } from "./tradeModel";
+import { suggestLevel, type Suggestion } from "./levelSuggestion";
 import { groupsApi, positionsApi } from "../api/rupees";
 
 // The chart library is large and only this screen needs it, so it loads on demand.
@@ -395,14 +396,18 @@ export function TradePage() {
       setLevelPick(field ? { kind, tradeId, long, field } : null);
     },
   });
-  // One click fills the stop and target that are still empty from the chart's typical move and the person's minimum reward-to-risk.
-  // The price "Suggest" first put on each field, so the ticket can offer a way back to it after the person has dragged or typed over it.
-  const [suggested, setSuggested] = useState<Partial<Record<PriceField, number>>>({});
+  // "Suggest" on the ticket: a price from the chart's zones, else its typical move. Kept with its reason, so the ticket can say where it came
+  // from and offer a way back to it after the person has dragged or typed over it.
+  const [suggested, setSuggested] = useState<Partial<Record<PriceField, Suggestion>>>({});
   function addLine(field: PriceField) {
-    const level = defaultLevel(field, ticket.action, activePrice, paneRefs[active].current?.typicalMove() ?? null, ctx?.minRR);
-    if (level != null) {
-      setSuggested((cur) => ({ ...cur, [field]: level }));
-      setLevel(field, level);
+    const pane = paneRefs[active].current;
+    const suggestion = suggestLevel({
+      field, action: ticket.action, price: activePrice, entry: ticket.orderType === "limit" ? analysis?.entry : null, stop: analysis?.stop,
+      typicalMove: pane?.typicalMove() ?? null, minRR: ctx?.minRR, zones: pane?.zones() ?? [],
+    });
+    if (suggestion) {
+      setSuggested((cur) => ({ ...cur, [field]: suggestion }));
+      setLevel(field, suggestion.price);
     }
   }
 

@@ -3,6 +3,7 @@ import { ActionType, OverlayMode, dispose, init, type Chart, type Crosshair, typ
 import { candleAtOrBefore, levelWithOtherEnd, snapZoneCorner, zoneOnWick, type Wick } from "./snap";
 import { getCandles } from "../api/trade";
 import type { ChartStructure } from "../api/types";
+import type { SuggestZone } from "../pages/levelSuggestion";
 import { formatPrice } from "../format";
 import { ALERTABLE, SERVER_WATCHED, checkAlert, levelText, sideOf, alertZone, type ArmedAlert, type SelectionInfo, type Side, type Trigger } from "./alerts";
 import { toChartPoint, pointTimestamp, type BarAnchor } from "./anchor";
@@ -43,6 +44,8 @@ export type ChartPaneHandle = {
   /** How far the instrument typically moves in one bar of this chart (null until enough bars have loaded) -
    * what a starting stop or target line is measured in, so it lands inside the part of the chart on screen. */
   typicalMove: () => number | null;
+  /** The order blocks and breakers loaded on this chart, for suggesting a stop and a target (none while Structure is off). */
+  zones: () => SuggestZone[];
   /** Change the selected drawing's look (colour, thickness, dash, fill, text size). A field set to undefined goes back to the chart's own. */
   setSelectedStyle: (patch: DrawingStyle) => void;
   /** Put the selected drawing back to the chart's own look. */
@@ -190,6 +193,7 @@ export const ChartPane = forwardRef<ChartPaneHandle, Props>(function ChartPane(p
   const propsRef = useRef(props);
   propsRef.current = props;
   const barsRef = useRef<Bar[]>([]);
+  const zonesRef = useRef<SuggestZone[]>([]);
   const anchorRef = useRef<BarAnchor>({ timestamps: [] });
   const drawnRef = useRef<Map<string, StoredDrawing>>(new Map());
   // The default look a drawing being drawn right now was started with (it has no saved entry until it is finished).
@@ -1280,6 +1284,9 @@ export const ChartPane = forwardRef<ChartPaneHandle, Props>(function ChartPane(p
     typicalMove() {
       return averageTrueRange(barsRef.current);
     },
+    zones() {
+      return zonesRef.current;
+    },
     snapshot(opts?: { withoutTrades?: boolean }): ChartImage {
       const chart = chartRef.current;
       if (!chart) return { problem: "the chart is not on screen" };
@@ -1365,6 +1372,7 @@ export const ChartPane = forwardRef<ChartPaneHandle, Props>(function ChartPane(p
     const chart = chartRef.current;
     if (!chart || status !== "ready") return;
     let cancelled = false;
+    zonesRef.current = []; // another symbol's zones must never price this one's stop
     if (!structureIsOn(structure)) {
       chart.removeOverlay({ groupId: STRUCTURE_GROUP });
       propsRef.current.onStructure?.({ trendByTf: {}, setups: [] });
@@ -1385,6 +1393,7 @@ export const ChartPane = forwardRef<ChartPaneHandle, Props>(function ChartPane(p
       }
       if (cancelled) return false;
       chart!.removeOverlay({ groupId: STRUCTURE_GROUP });
+      zonesRef.current = batches.flatMap((b) => b.data.order_blocks.map((z) => ({ tf: b.label, kind: z.kind, proximal: z.proximal, distal: z.distal, mitigated: z.mitigated })));
       for (const b of batches) {
         for (const spec of structureOverlays(b.label, b.data, structure)) {
           chart!.createOverlay({ name: spec.name, groupId: STRUCTURE_GROUP, lock: true, points: spec.points, extendData: spec.extendData });

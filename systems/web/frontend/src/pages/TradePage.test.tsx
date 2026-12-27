@@ -2794,10 +2794,29 @@ describe("dragging the plan lines", () => {
     await user.click(t.getByRole("button", { name: "Add stop line" }));
     expect(t.getByLabelText("Stop-loss")).toHaveValue("988.29"); // one typical bar-move (11.71 on these candles) against the trade
     await user.click(t.getByRole("button", { name: "Add target line" }));
-    expect(t.getByLabelText("Target")).toHaveValue("1023.43"); // two in its favour
+    expect(t.getByLabelText("Target")).toHaveValue("1023.42"); // twice the stop distance shown on the form
     await waitFor(() => expect(c.overlaysNamed("planLine").map((o) => o.extendData.label).sort()).toEqual(["Stop", "Target"]));
     // the button goes away once the field has a value: there is a line to drag
     expect(t.queryByRole("button", { name: "Add stop line" })).not.toBeInTheDocument();
+  });
+
+  it("takes the suggested stop and target from the zones on the chart, and says which", async () => {
+    localStorage.setItem("web.chart.structure", JSON.stringify({ tfs: ["15min"] }));
+    const zone = (kind: string, proximal: number, distal: number) => ({ kind, role: "orderblock", proximal, distal, origin_timestamp: "2026-09-01T09:15:00+05:30", mitigated: false, counter_trend: false });
+    structure = { ...structure, order_blocks: [zone("demand", 984, 980), zone("supply", 1060, 1070)] };
+    const user = userEvent.setup();
+    renderAt("/trade?symbol=RELIANCE");
+    const t = await ticket();
+    const c = await loaded();
+    await waitFor(() => expect(c.overlaysNamed("htfOrderBlock")).toHaveLength(2));
+    await user.click(t.getByRole("button", { name: "Add stop line" }));
+    expect(t.getByLabelText("Stop-loss")).toHaveValue("977.07"); // a quarter of a bar-move past the zone's far edge
+    expect(t.getByTestId("suggest-why-stop")).toHaveTextContent("below the 15m demand zone");
+    await user.click(t.getByRole("button", { name: "Add target line" }));
+    expect(t.getByLabelText("Target")).toHaveValue("1057.07");
+    expect(t.getByTestId("suggest-why-target")).toHaveTextContent("short of the 15m supply zone");
+    await user.clear(t.getByLabelText("Stop-loss"));
+    expect(t.queryByTestId("suggest-why-stop")).not.toBeInTheDocument(); // the reason belongs to the suggested price only
   });
 
   it("puts the starting line the other side of the price for a sell, and for a waiting entry", async () => {

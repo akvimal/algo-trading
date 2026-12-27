@@ -17,6 +17,7 @@ import {
 import type { PriceField } from "../chart/ChartPane";
 import { CrosshairIcon, SparkIcon } from "../chart/icons";
 import type { Pretrade } from "../api/types";
+import type { Suggestion } from "../pages/levelSuggestion";
 import { TextField, type FieldStatus } from "./Field";
 import { BoltIcon, BreakoutIcon, BuyIcon, ClockIcon, FutureIcon, OptionIcon, PullbackIcon, RangingIcon, ReversalIcon, SellIcon, SpreadIcon, TrendDownIcon, TrendUpIcon } from "./BadgeIcons";
 
@@ -46,8 +47,8 @@ type Props = {
   onAddLine?: (f: PriceField) => void;
   /** What today looks like (a cooldown running, trades so far against the cap, room under the loss limit); left out where the page does not load it. */
   today?: Pretrade | null;
-  /** The price "Suggest" first put on each field: once the person has changed it, a way back to that suggestion. */
-  suggested?: Partial<Record<PriceField, number>>;
+  /** What "Suggest" first put on each field and why: the reason shows while the price is unchanged, then a way back to it. */
+  suggested?: Partial<Record<PriceField, Suggestion>>;
   /** What the person already holds open on this instrument (e.g. "1 open NIFTY position"), if anything:
    * the ticket warns before a second order is placed on top of it. */
   holding?: string | null;
@@ -179,17 +180,23 @@ export function TradeTicket({ ticket: raw, onChange, ctx, meta, regime, budget, 
   const lev = ctx.segment === "CRYPTO" ? cryptoLeverage(a.entry, t.action === "BUY", ctx.leverage ?? 1) : null;
   const checks = checkList(t, a, ctx, regime, budget);
   const fieldValue: Record<PriceField, string> = { entry: t.entry, stop: t.stop, target: t.target };
+  // A suggestion belongs to the side it was worked out for: after Buy <-> Sell it is neither offered back nor explained.
+  const suggestionFor = (f: PriceField) => (suggested[f]?.action === t.action ? suggested[f] : undefined);
+  const suggestionNotes = (["stop", "target"] as const).flatMap((f) => {
+    const s = suggestionFor(f);
+    return s && fieldValue[f] === String(s.price) ? [{ field: f, text: s.why }] : [];
+  });
   const pickAction = (f: PriceField) =>
     onPickField ? (
       <span className="field-actions">
         {onAddLine && fieldValue[f].trim() === "" && ctx.price != null && (
-          <button className="link-btn with-icon" aria-label={`Add ${f} line`} title="Suggest a price from the chart's typical move and put its line on the chart, then drag it" onClick={() => onAddLine(f)}>
+          <button className="link-btn with-icon" aria-label={`Add ${f} line`} title="Suggest a price from the nearest zone on the chart (with Structure on), else its typical move, then drag its line" onClick={() => onAddLine(f)}>
             <SparkIcon />
             Suggest
           </button>
         )}
-        {suggested[f] != null && fieldValue[f].trim() !== "" && fieldValue[f] !== String(suggested[f]) && pickField !== f && (
-          <button className="link-btn" aria-label={`Back to suggested ${f}`} title={`Put it back to the price first suggested (${formatPrice(suggested[f]!)})`} onClick={() => set(f, String(suggested[f]))}>
+        {suggestionFor(f) && fieldValue[f].trim() !== "" && fieldValue[f] !== String(suggestionFor(f)!.price) && pickField !== f && (
+          <button className="link-btn" aria-label={`Back to suggested ${f}`} title={`Put it back to the price first suggested (${formatPrice(suggestionFor(f)!.price)})`} onClick={() => set(f, String(suggestionFor(f)!.price))}>
             Revert
           </button>
         )}
@@ -578,6 +585,11 @@ export function TradeTicket({ ticket: raw, onChange, ctx, meta, regime, budget, 
           <TextField id="t-target" label="Target" action={pickAction("target")} status={fieldStatus("reward")} value={t.target} onChange={(v) => set("target", v)} />
         </div>
       )}
+      {(!simplifiedOption || limit) && suggestionNotes.map((n) => (
+        <p key={n.field} className="faint" style={{ fontSize: 12, margin: "-4px 0 8px" }} data-testid={`suggest-why-${n.field}`}>
+          <b>{n.field === "stop" ? "Stop" : "Target"}:</b> {n.text}
+        </p>
+      ))}
       {!simplifiedOption && !(isOption && !hideMoneynessField) && lotsField}
 
       {!simplifiedOption && (

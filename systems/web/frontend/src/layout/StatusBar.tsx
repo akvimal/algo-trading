@@ -1,3 +1,5 @@
+import { useEffect, useRef, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { api } from "../api/http";
 import { groupsApi, positionsApi } from "../api/rupees";
 import type { Account } from "../api/types";
@@ -35,6 +37,41 @@ async function loadBook() {
   return { accounts, positions, groups };
 }
 
+const SEGMENT_OF: Record<string, string> = { GOLDM: "MCX", CRUDEOILM: "MCX", GOLD: "MCX", CRUDEOIL: "MCX", BTCUSD: "CRYPTO", ETHUSD: "CRYPTO" };
+
+/** Ctrl K (or Cmd K) from anywhere, type a symbol, Enter: its chart opens. */
+function SymbolSearch() {
+  const navigate = useNavigate();
+  const input = useRef<HTMLInputElement>(null);
+  const [text, setText] = useState("");
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        input.current?.focus();
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
+  return (
+    <form
+      role="search"
+      className="status-search"
+      onSubmit={(e) => {
+        e.preventDefault();
+        const symbol = text.trim().toUpperCase();
+        if (!symbol) return;
+        navigate(`/trade?symbol=${encodeURIComponent(symbol)}&segment=${SEGMENT_OF[symbol] ?? "NSE"}`);
+        setText("");
+        input.current?.blur();
+      }}
+    >
+      <input ref={input} aria-label="Open a symbol's chart" placeholder="Symbol  Ctrl K" value={text} onChange={(e) => setText(e.target.value)} />
+    </form>
+  );
+}
+
 /** Index prices, today's money and risk, and whether the data feed is working, on every page. */
 export function StatusBar() {
   const { markets } = useProfile();
@@ -57,8 +94,11 @@ export function StatusBar() {
   return (
     <div className="status-bar" role="group" aria-label="Market and account status">
       {INDICES.map((s) => {
-        const ltp = prices.data?.prices?.[s];
-        const change = ltp == null ? null : dayChangePct(ltp, previousClose(daily.data?.[s] ?? [], ltp, now));
+        const bars = daily.data?.[s] ?? [];
+        const live = prices.data?.prices?.[s];
+        // No live price: show the last day's close, and say that is what it is.
+        const ltp = live ?? bars[bars.length - 1]?.close;
+        const change = ltp == null ? null : dayChangePct(ltp, live == null ? bars[bars.length - 2]?.close ?? null : previousClose(bars, live, now));
         return (
           <span key={s} className="status-item">
             <span className="faint">{NAMES[s] ?? s}</span>
@@ -69,6 +109,7 @@ export function StatusBar() {
       })}
       <span className="status-item dim">{left ? `NSE open · ${left} left` : "NSE closed"}</span>
       <span className="status-gap" />
+      <SymbolSearch />
       <span className="status-item">
         <span className="faint">Day P&amp;L</span>
         {pnl == null ? <span className="num">–</span> : <Signed className="num" value={pnl} text={formatPnl(pnl)} />}
@@ -82,7 +123,7 @@ export function StatusBar() {
         <span className="faint">Loss limit</span>
         <span className={`num${loss && loss.fraction >= 0.8 ? " status-warn" : ""}`}>{loss ? `${Math.round(loss.fraction * 100)}%` : book.data ? "not set" : "–"}</span>
       </span>
-      {prices.error ? <span className="status-item dn">Prices unavailable</span> : <span className="status-item dim">{prices.data ? "Prices ok" : "Prices –"}</span>}
+      {prices.error ? <span className="status-item status-warn">{daily.data?.NIFTY?.length ? "Showing last close" : "Prices unavailable"}</span> : <span className="status-item dim">{prices.data ? "Prices ok" : "Prices –"}</span>}
       {tokenInfo && <span className={`status-item ${tokenInfo.tone === "bad" ? "dn" : tokenInfo.tone === "warn" ? "status-warn" : "dim"}`}>{tokenInfo.label}</span>}
       {book.data && <span className={`pill${live ? " dn" : ""}`}>{live ? "LIVE" : "PAPER"}</span>}
     </div>

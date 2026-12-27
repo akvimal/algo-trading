@@ -3741,3 +3741,126 @@ a.tape-dot {
     height: calc(100vh - 42px);
   }
 }
+
+.history-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  margin-bottom: 8px;
+}
+.history-filters input,
+.history-filters select {
+  padding: 6px 10px;
+  background: var(--surface-2);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  font: inherit;
+  font-size: 13px;
+  min-width: 0;
+}
+.history-total {
+  margin-left: auto;
+  font-size: 13px;
+}
+
+/* With the daily tools in the sidebar a short window needs tighter rows, and scrolling as a last resort. */
+@media (min-width: 900px) and (max-height: 900px) {
+  .nav {
+    overflow-y: auto;
+  }
+  .nav a,
+  .nav-signout {
+    min-height: 36px;
+    flex-shrink: 0;
+  }
+}
+
+.inbox-body {
+  display: block;
+  font-size: 13px;
+  white-space: pre-wrap;
+}
+.inbox-body.clamped {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+
+@media (min-width: 900px) {
+  /* A narrow page column cannot hold the whole bar on one line. The wide (chart) bar keeps one line: the workstation's height counts on it. */
+  .app-main:not(.wide) .status-bar {
+    flex-wrap: wrap;
+    row-gap: 4px;
+  }
+}
+.status-search {
+  display: none;
+}
+@media (min-width: 900px) {
+  .status-search {
+    display: block;
+  }
+}
+.status-search input {
+  width: 130px;
+  padding: 2px 8px;
+  background: var(--surface-2);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  font: inherit;
+  line-height: 14px;
+}
+/* The place-order button stays in reach however long the ticket is. */
+.ticket > .btn-primary {
+  position: sticky;
+  bottom: 8px;
+  z-index: 2;
+  box-shadow: 0 0 0 8px var(--bg);
+}
+
+.pnl-calendar {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 3px;
+  font-size: 11px;
+}
+.pnl-day {
+  min-height: 38px;
+  padding: 3px 5px;
+  border-radius: 4px;
+  background: var(--surface-2);
+}
+.pnl-day.up {
+  box-shadow: inset 0 0 0 1px var(--up);
+}
+.pnl-day.dn {
+  box-shadow: inset 0 0 0 1px var(--dn);
+}
+.breakdowns {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 16px;
+}
+
+.option-chain table.t {
+  font-size: 12px;
+}
+.option-chain table.t th,
+.option-chain table.t td {
+  padding: 3px 4px;
+  text-align: right;
+}
+.option-chain table.t tr.atm {
+  background: var(--surface-2);
+}
+.option-chain select {
+  padding: 4px 8px;
+  background: var(--surface-2);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+}

@@ -146,10 +146,10 @@ export function MorePage() {
       <div className="card">
         <LinkRow to="/scan?tab=reads" title="Saved stock reads" hint="The AI business read of every stock you have analysed, to look up again" />
       </div>
-      <div className="card">
+      <div className="card more-phone-only">
         <LinkRow to="/more/alerts" title="Price alerts" hint="Price alerts and daily Telegram messages: the pre-market bias and strong OI buildups, even with the app closed" />
       </div>
-      <div className="card">
+      <div className="card more-phone-only">
         <LinkRow to="/more/notes" title="Notes" hint="Your thoughts and plans on each instrument, with snapshots" />
       </div>
       <div className="card">

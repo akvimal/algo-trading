@@ -22,6 +22,9 @@ export const EXIT_REASONS: Record<string, string> = {
   spot_target: "target hit",
 };
 
+/** An option trade's action is its direction on the underlying, not whether an option was bought or sold, so it is named that way. */
+export const DIRECTION = { BUY: "Bullish", SELL: "Bearish" } as const;
+
 /** One closed trade as a row that opens into its journal. The whole header is the button, so
  * the tap target is the row (a phone thumb), and aria-expanded tells a screen reader. */
 export function TradeListItem({ trade, onSaved, cta }: { trade: Trade; onSaved: () => void; cta?: string }) {
@@ -35,7 +38,7 @@ export function TradeListItem({ trade, onSaved, cta }: { trade: Trade; onSaved: 
       <button className="list-row list-button trade-row" aria-expanded={open} onClick={() => setOpen(!open)}>
         <div className="trade-name" style={{ textAlign: "left" }}>
           <strong>
-            {d?.contract ?? trade.symbol} <span className={`pill ${trade.action === "BUY" ? "up" : "dn"}`}>{trade.action}</span>
+            {d?.contract ?? trade.symbol} <span className={`pill ${trade.action === "BUY" ? "up" : "dn"}`}>{trade.kind === "group" ? DIRECTION[trade.action] : trade.action}</span>
             {trade.kind === "group" && <span className="pill"> options</span>}
             {trade.setupTag && <span className="pill"> {trade.setupTag}</span>}
             {trade.rootCause && <span className={`pill ${trade.rootCause === "clean" ? "up" : "dn"}`}> {LEVEL_LABEL[trade.rootCause]}</span>}

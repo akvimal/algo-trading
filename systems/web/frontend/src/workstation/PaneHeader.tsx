@@ -114,7 +114,7 @@ export function PaneHeader({ index, symbol, interval, onInterval, price, priceSh
       {optionExpiry && <ExpiryPill kind="opt" index={index} symbol={symbol} contract={null} expiry={optionExpiry} />}
       {expiry && <ExpiryPill kind={optionExpiry ? "fut" : "exp"} index={index} symbol={symbol} contract={contract} expiry={expiry} />}
       {regime && (
-        <span className={`pill ${dir === "up" ? "up" : dir === "down" ? "dn" : ""}`} data-testid={`regime-${index}`}>
+        <span className={`pill ${dir === "up" ? "up" : dir === "down" ? "dn" : ""}`} data-testid={`regime-${index}`} title="How strongly the price is trending, and which way. ADX measures strength: under about 20 is weak, over 25 is a clear trend.">
           {REGIME_WORD[regime.regime]} · ADX {regime.adx.toFixed(0)}
         </span>
       )}

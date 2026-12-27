@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { Fragment, useEffect, useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { api, ApiError } from "../api/http";
 import { AnalysisPanel } from "../components/AnalysisPanel";
@@ -88,6 +88,56 @@ function useShown(resetKey: string): [number, () => void] {
 
 const sideOptions = [{ value: "all" as const, label: "All" }, ...ACTIVITY_ORDER.map((a) => ({ value: a, label: ACTIVITY_LABEL[a] }))];
 
+const SCAN_VIEW = "scan.oi.view";
+const OI_COLUMNS: { label: string; sort: OiSort; value: (r: OiRow) => number | null }[] = [
+  { label: "Price chg", sort: "price", value: (r) => r.price_change_pct },
+  { label: "Call OI chg", sort: "call_oi", value: (r) => r.call_oi_change_pct },
+  { label: "Put OI chg", sort: "put_oi", value: (r) => r.put_oi_change_pct },
+];
+
+function OiTable({ rows, sort, onSort }: { rows: OiRow[]; sort: OiSort; onSort: (s: OiSort) => void }) {
+  const head = (label: string, key: OiSort) => (
+    <th aria-sort={sort === key ? (key === "symbol" ? "ascending" : "descending") : undefined}>
+      <button className="link-btn" onClick={() => onSort(key)}>
+        {label}
+        {sort === key ? (key === "symbol" ? " ↑" : " ↓") : ""}
+      </button>
+    </th>
+  );
+  return (
+    <div className="card table-scroll" data-testid="oi-table">
+      <table className="t">
+        <thead>
+          <tr>
+            {head("Symbol", "symbol")}
+            <th>Price</th>
+            {OI_COLUMNS.map((c) => (
+              <Fragment key={c.sort}>{head(c.label, c.sort)}</Fragment>
+            ))}
+            {head("Put/call", "pcr")}
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((r) => (
+            <tr key={r.symbol}>
+              <td>
+                <Link to={`/trade?symbol=${encodeURIComponent(r.symbol)}&segment=NSE`}>{r.symbol}</Link>
+              </td>
+              <td className="num">{formatPrice(r.spot_price)}</td>
+              {OI_COLUMNS.map((c) => (
+                <td key={c.sort}>
+                  <Signed value={c.value(r)} text={formatPct(c.value(r), 1, true)} />
+                </td>
+              ))}
+              <td className="num">{r.pcr == null ? "–" : r.pcr.toFixed(2)}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
 function OiScan() {
   const data = useResource(() => api<OiBuildup>("marketData", "/oi-buildup?history_days=10"), []);
   const [f, setF] = useState<OiFilters>(OI_DEFAULTS);
@@ -101,6 +151,13 @@ function OiScan() {
   // Only one card's chart is open at a time - it is a live quote socket, so this bounds the page to one.
   // Placing a trade is the Trade page's job: a card's trade icon links there.
   const [expanded, setExpanded] = useState<string | null>(null);
+
+  // A table shows many stocks at once; cards carry the history and chart. The choice is remembered.
+  const [table, setTable] = useState(() => localStorage.getItem(SCAN_VIEW) === "table");
+  const chooseView = (next: boolean) => {
+    localStorage.setItem(SCAN_VIEW, next ? "table" : "cards");
+    setTable(next);
+  };
 
   return (
     <div className="stack">
@@ -234,6 +291,17 @@ function OiScan() {
             <Empty title="No stocks match">Try clearing a filter.</Empty>
           ) : (
             <>
+              <div className="chips" role="group" aria-label="Layout">
+                <button aria-pressed={!table} onClick={() => chooseView(false)}>
+                  Cards
+                </button>
+                <button aria-pressed={table} onClick={() => chooseView(true)}>
+                  Table
+                </button>
+              </div>
+              {table ? (
+                <OiTable rows={visible(rows, shown)} sort={f.sort} onSort={(sort) => setF({ ...f, sort })} />
+              ) : (
               <div className="stack" data-testid="oi-list">
                 {visible(rows, shown).map((r) => (
                   <OiCard
@@ -247,6 +315,7 @@ function OiScan() {
                   />
                 ))}
               </div>
+              )}
               {shown < rows.length && (
                 <button className="btn" onClick={more}>
                   Show more ({rows.length - shown} left)

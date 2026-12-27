@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom";
 import { listWaitingOrders } from "../../api/trade";
 import type { OptionGroup, PendingOrder, Position } from "../../api/types";
 import { useResource } from "../../hooks/useResource";
@@ -27,7 +28,9 @@ export function PositionsTab({ open, positions: livePositions, live = false }: {
       )}
       {open.error && <ErrorNotice error={open.error} onRetry={open.reload} />}
       {positions.length + groups.length === 0 ? (
-        <Empty title="Nothing open on this account">Trades you place appear here with their live profit or loss.</Empty>
+        <Empty title="Nothing open on this account">
+          Trades you place appear here with their live profit or loss. <Link to="/trade">Open the chart to trade</Link>
+        </Empty>
       ) : (
         <>
           {positions.map((p) => (

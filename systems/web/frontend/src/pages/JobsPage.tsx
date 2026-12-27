@@ -15,6 +15,7 @@ export function JobsPage() {
   const data = useResource(() => api<Jobs>("marketData", "/jobs?recent=8").then((r) => (setBusy(anyRunning(r.jobs)), r)), [], { pollMs: busy ? POLL_BUSY_MS : POLL_IDLE_MS });
   const jobs = data.data?.jobs ?? [];
   const attention = jobs.filter(needsAttention);
+  const ordered = [...attention, ...jobs.filter((j) => !needsAttention(j))];
 
   return (
     <div className="stack">
@@ -28,11 +29,12 @@ export function JobsPage() {
       {data.error && <ErrorNotice error={data.error} onRetry={data.reload} />}
       {attention.length > 0 && (
         <div className="notice" role="status">
-          {attention.length === 1 ? `${attention[0].label} needs a look: its last run ${attention[0].last_run?.status === "interrupted" ? "was cut off" : "failed"}.` : `${attention.length} jobs need a look: ${attention.map((j) => j.label).join(", ")}.`}
+          {attention.length === 1 ? `${attention[0].label} needs a look: its last run ${attention[0].last_run?.status === "interrupted" ? "was cut off" : "failed"}.` : `${attention.length} jobs need a look: ${attention.map((j) => j.label).join(", ")}.`}{" "}
+          <a href={`#job-${attention[0].job_id}`}>See why</a>
         </div>
       )}
       <div className="stack" data-testid="job-list">
-        {jobs.map((job) => (
+        {ordered.map((job) => (
           <JobCard key={job.job_id} job={job} onStarted={data.reload} />
         ))}
       </div>
@@ -102,7 +104,7 @@ function JobCard({ job, onStarted }: { job: Job; onStarted: () => void }) {
   const pct = running ? progressPct(running) : null;
   const last = job.last_run;
   return (
-    <div className="card job-card" data-testid="job-card">
+    <div className="card job-card" id={`job-${job.job_id}`} data-testid="job-card">
       <div className="row">
         <strong>{job.label}</strong>
         {top ? <StatusPill run={top} /> : <span className="pill">No runs yet</span>}

@@ -6,11 +6,23 @@ import { MarketsPanel, SEGMENT_LABEL, type MarketSegment } from "../components/M
 import { useResource } from "../hooks/useResource";
 import { defaultMarket } from "./premarketModel";
 
+const LAST_MARKET = "markets.last";
+
+/** The market last looked at, when it is still one the person practises; otherwise the one trading now. */
+function startingMarket(markets: Parameters<typeof defaultMarket>[0]): MarketSegment {
+  const last = localStorage.getItem(LAST_MARKET);
+  return markets.find((m) => m === last) ?? defaultMarket(markets);
+}
+
 /** Markets: the same reports as the Trade page's Markets chip (pre-market bias, headlines, calendar, open interest), opening on the market that is
  * trading now, with the open-interest read for the chosen market beside the heading. Context, never a recommendation. */
 export function MarketsPage() {
   const { markets } = useProfile();
-  const [view, setView] = useState<MarketSegment>(() => defaultMarket(markets));
+  const [view, setView] = useState<MarketSegment>(() => startingMarket(markets));
+  const choose = (next: MarketSegment) => {
+    localStorage.setItem(LAST_MARKET, next);
+    setView(next);
+  };
   // The OI read loads on its own: its failure never blocks (or replaces) anything else on the page.
   const pulse = useResource(() => api<MarketSentiment>("marketData", "/options/sentiment"), [], { pollMs: 60_000 });
   const read = pulse.data?.exchanges[view];
@@ -29,7 +41,7 @@ export function MarketsPage() {
       </div>
       {markets.length > 0 ? (
         <section className="card stack markets-card" aria-label="Markets">
-          <MarketsPanel segment={view} markets={markets} onViewChange={setView} />
+          <MarketsPanel segment={view} markets={markets} onViewChange={choose} />
           <span className="faint" style={{ fontSize: 12 }}>Context only, not a recommendation.</span>
         </section>
       ) : (

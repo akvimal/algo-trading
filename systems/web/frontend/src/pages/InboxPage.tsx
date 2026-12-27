@@ -9,9 +9,14 @@ import { SEVERITY_TONE, arrange, categoryLabel, itemTime, safeLink } from "./inb
 
 const POLL_MS = 30_000;
 
+/** A report runs to many lines; it shows its first two until asked for the rest. */
+const isLong = (body: string) => body.length > 180 || body.split("\n").length > 2;
+
 /** Every warning, alert and to-do in one list, unread in bold. Open a line and it is marked read and takes you to where it can be dealt with.
  * To-dos ("3 trades not reviewed") clear themselves when the condition is fixed; events stay until read or dismissed. */
 export function InboxPage() {
+  const [expanded, setExpanded] = useState<ReadonlySet<string>>(new Set());
+  const toggle = (id: string) => setExpanded((all) => { const next = new Set(all); if (!next.delete(id)) next.add(id); return next; });
   const [unreadOnly, setUnreadOnly] = useState(false);
   const [category, setCategory] = useState<string | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
@@ -79,10 +84,13 @@ export function InboxPage() {
                 {!item.read && <span aria-hidden="true" className={SEVERITY_TONE[item.severity] === "dim" ? "faint" : SEVERITY_TONE[item.severity]}>● </span>}
                 {item.title}
               </span>
-              {item.body && <span className="dim" style={{ display: "block", fontSize: 13, whiteSpace: "pre-wrap" }}>{item.body}</span>}
+              {item.body && <span className={`dim inbox-body${isLong(item.body) && !expanded.has(item.id) ? " clamped" : ""}`}>{item.body}</span>}
               <span className="faint" style={{ display: "block", fontSize: 12 }}>{categoryLabel(item.category)} · {itemTime(item)}</span>
             </button>
             <span className="row" style={{ gap: 4 }}>
+              {item.body && isLong(item.body) && (
+                <button className="btn btn-small" aria-expanded={expanded.has(item.id)} onClick={() => toggle(item.id)}>{expanded.has(item.id) ? "Show less" : "Show more"}</button>
+              )}
               <button className="btn btn-small" onClick={() => void act(() => (item.read ? markUnread(item.id) : markRead(item.id)))}>{item.read ? "Mark unread" : "Mark read"}</button>
               <button className="btn btn-small" aria-label={`Dismiss ${item.title}`} onClick={() => void act(() => dismissItem(item.id))}>×</button>
             </span>

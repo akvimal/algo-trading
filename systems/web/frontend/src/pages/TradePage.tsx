@@ -21,6 +21,7 @@ import { IndicatorMenu } from "../chart/IndicatorMenu";
 import { ViewToggles } from "../chart/ViewToggles";
 import { announceAlert, prepareAlertChannel } from "../chart/notify";
 import { StructureMenu } from "../chart/StructureMenu";
+import { OptionChainPanel } from "../components/OptionChainPanel";
 import { AutoTrader } from "../components/AutoTrader";
 import { loadAutoTraderVisible } from "../autotrader/model";
 import { ErrorNotice, Signed, Skeleton } from "../components/bits";
@@ -966,7 +967,12 @@ export function TradePage() {
             {autoTraderVisible && asideTab === "auto" ? (
               <AutoTrader segment={activeSpec.segment} symbol={activeSpec.symbol} contracts={instrumentFor(activeSpec.symbol, activeSpec.segment) === "future"} />
             ) : !ticketOpen ? (
-              <p className="dim">The ticket is hidden - turn it back on from Layers ▾.</p>
+              <p className="dim">
+                The ticket is hidden.{" "}
+                <button className="btn btn-small" onClick={() => setWs((cur) => ({ ...cur, ticketOpen: true }))}>
+                  Show the ticket
+                </button>
+              </p>
             ) : (
               <>
             <h1 className="ws-h1">Trade {activeSpec.symbol}</h1>
@@ -1041,6 +1047,7 @@ export function TradePage() {
             )}
               </>
             )}
+            {ticketOpen && activeSpec.segment === "NSE" && <OptionChainPanel exchange="NSE" symbol={activeSpec.symbol} />}
           </aside>
         )}
       </div>

@@ -11,7 +11,7 @@ import { TextField } from "../../components/Field";
 import { SEGMENTS } from "../../config";
 import { formatDay, formatTime } from "../../format";
 import type { Resource } from "../../hooks/useResource";
-import { STOP_LOSS_METHOD_LABEL, WEEKDAYS, isInHouse, strategySummary, validateStopLoss, validateStrategyCore, validateWindows } from "../../strategies/model";
+import { INTERVALS, STOP_LOSS_METHOD_LABEL, WEEKDAYS, isInHouse, strategySummary, validateStopLoss, validateStrategyCore, validateWindows } from "../../strategies/model";
 
 const STOP_LOSS_METHODS: NonNullable<Strategy["stop_loss_method"]>[] = ["previous_candle", "percent", "indicator", "breakeven"];
 const STOP_LOSS_INTERVALS = ["1min", "3min", "5min", "15min", "25min", "30min", "60min"] as const;
@@ -22,6 +22,14 @@ type Draft = {
   optionSlScope: OptionSlScope; fixedLots: string; useMargin: boolean; contractDayFilter: ContractDayFilter; duplicatePolicy: DuplicateSignalPolicy;
   counterPolicy: CounterSignalPolicy; windows: ActiveWindow[]; weekdays: Weekday[]; seedOnActivation: boolean;
 };
+
+/** The rule's name and the candle size it reads: two strategies on one instrument often differ only in that. */
+function ruleLine(s: Strategy, rules: Rule[]): string {
+  if (!s.rule) return "no rule";
+  const interval = rules.find((r) => r.id === s.rule_id)?.interval;
+  const label = INTERVALS.find((i) => i.value === interval)?.label;
+  return label ? `${s.rule.name} · ${label} candles` : s.rule.name;
+}
 
 function blankDraft(): Draft {
   return {
@@ -429,10 +437,11 @@ export function StrategiesTab({ strategies, rules }: { strategies: Resource<Stra
           ) : (
             <>
               <p className="faint" style={{ margin: "6px 0 2px" }}>
-                {isInHouse(s) ? (s.rule?.name ?? "no rule") : `${s.source_type}${s.source_rule_name ? ` · ${s.source_rule_name}` : ""}`}
+                {isInHouse(s) ? ruleLine(s, rules.data ?? []) : `${s.source_type}${s.source_rule_name ? ` · ${s.source_rule_name}` : ""}`}
               </p>
               <p className="faint" style={{ margin: "0 0 6px" }}>
                 {strategySummary(s)}
+                {strategies.data!.filter((o) => o.name === s.name).length > 1 ? ` · created ${formatDay(s.created_at)} ${formatTime(s.created_at)}` : ""}
               </p>
               <p className="faint" style={{ margin: "0 0 6px", fontSize: 12 }}>
                 {s.last_scan_at ? `Last scanned ${formatDay(s.last_scan_at)} ${formatTime(s.last_scan_at)}` : s.last_signal_at ? `Last signal ${formatDay(s.last_signal_at)} ${formatTime(s.last_signal_at)}` : "No activity yet"}

@@ -184,7 +184,7 @@ describe("AlertsPage", () => {
     await userEvent.click(await screen.findByRole("button", { name: /Remove alert: NIFTY goes above 23,100/ }));
     await waitFor(() => expect(writes("DELETE")).toHaveLength(1));
     await waitFor(() => expect(screen.queryAllByTestId("alert-row")).toHaveLength(0));
-    expect(screen.getByText("No alerts yet. Add one above.")).toBeInTheDocument();
+    expect(screen.getByText("No alerts yet. Add one below.")).toBeInTheDocument();
   });
 
   it("says when the test message could not be sent, and why", async () => {

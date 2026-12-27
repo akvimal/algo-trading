@@ -395,7 +395,7 @@ describe("navigating between tabs", () => {
   it("is reached from More", async () => {
     const user = userEvent.setup();
     renderAt("/more");
-    await user.click(await screen.findByRole("link", { name: /Strategies/ }));
+    await user.click(await within(await screen.findByRole("main")).findByRole("link", { name: /Strategies/ }));
     expect(await screen.findByRole("heading", { name: "Strategies" })).toBeInTheDocument();
   });
 });

@@ -5,6 +5,7 @@ import type { Account, PendingOrder } from "../api/types";
 import { useProfile } from "../auth/ProfileContext";
 import { ErrorNotice, Signed, Skeleton } from "../components/bits";
 import { FirstWeekCard } from "../components/FirstWeekCard";
+import { NeedsAttention } from "../components/NeedsAttention";
 import { AccountCard } from "../components/AccountCard";
 import { hasSessions, SessionGrids, useSessionGrids } from "../components/SessionGrid";
 import { Sheet } from "../components/Sheet";
@@ -81,6 +82,8 @@ export function TodayPage() {
 
   return (
     <div className="stack">
+      <NeedsAttention sessions={grids.data?.manual ?? []} />
+
       <div className="tabs" role="group" aria-label="Account">
         {BOOKS.map((b) => (
           <button key={b.id} aria-pressed={book === b.id} onClick={() => setBook(b.id)}>

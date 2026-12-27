@@ -84,11 +84,25 @@ function Figures({ inputs }: { inputs: Inputs }) {
 const num = (v: number | null) => (v == null ? "–" : v.toLocaleString("en-IN", { maximumFractionDigits: 2 }));
 const scoreText = (s: Score | null) => (!s ? "not read" : s.total == null ? "not scored" : `${Math.round(s.total)}/100`);
 
+/** Where the price is now, and for a plan still waiting, how far that is from its entry. */
+function priceLine(p: Plan, price: number | undefined): string {
+  if (price == null || !["waiting", "open", "trailing"].includes(p.status)) return "";
+  const away = p.status === "waiting" && p.entry ? ` (${((price / p.entry - 1) * 100).toFixed(1)}% from entry)` : "";
+  return ` · now ${num(price)}${away}`;
+}
+
 /** The mover scan's price watch: each Nifty 500 stock that jumped, the business score, the price plan and the paper trade. Nothing here places an order. */
 export function MoverPlansPage() {
   const [show, setShow] = useState<Show>("live");
   const [open, setOpen] = useState<number | null>(null);
   const plans = useResource(() => api<Plan[]>("marketData", `/stock-plans?show=${show}`), [show]);
+
+  const symbols = [...new Set((plans.data ?? []).filter((p) => ["waiting", "open", "trailing"].includes(p.status)).map((p) => p.symbol))];
+  const quotes = useResource(
+    () => api<{ prices: Record<string, number> }>("marketData", "/quotes/ltp/batch", { method: "POST", json: { exchange: "NSE", symbols } }),
+    [symbols.join(",")],
+    { pollMs: 60_000, enabled: symbols.length > 0 },
+  );
 
   return (
     <div className="stack">
@@ -114,6 +128,7 @@ export function MoverPlansPage() {
             <div className="faint" style={{ fontSize: 12 }}>
               +{p.day_change_pct}% on {formatDay(p.analysed_on)} · entry {num(p.entry_price ?? p.entry)} · stop {num(p.stop)} · target {num(p.target1)}
               {p.pnl != null && ` · P&L ${num(p.pnl)}`}
+              {priceLine(p, quotes.data?.prices?.[p.symbol])}
             </div>
           </button>
           {open === p.id && (

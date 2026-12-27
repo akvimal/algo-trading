@@ -1,6 +1,6 @@
 import type { OptionGroup, Position } from "../api/types";
 
-export type TradeDetail = { contract: string; qty: number | null; entry: number | null; exit: number | null; held: string | null; r: number | null };
+export type TradeDetail = { contract: string; qty: number | null; entry: number | null; exit: number | null; held: string | null; r: number | null; entryTime?: string; minutes?: number | null };
 
 const EXPIRY = /^(\d{2})([A-Za-z]{3})\d{4}$/;
 
@@ -25,6 +25,9 @@ export function heldFor(from: string | null | undefined, to: string | null | und
   return `${Math.floor(minutes / (24 * 60))}d ${Math.floor((minutes % (24 * 60)) / 60)}h`;
 }
 
+const minutesHeld = (from: string | null | undefined, to: string | null | undefined): number | null =>
+  from && to ? Math.max(0, (Date.parse(to) - Date.parse(from)) / 60_000) : null;
+
 /** Profit in units of what was risked at entry. Worked in the trade's own currency, so a crypto trade needs no rate. */
 function rMultiple(pnl: number | null | undefined, entry: number, stop: number | null | undefined, quantity: number): number | null {
   if (pnl == null || stop == null) return null;
@@ -39,6 +42,8 @@ export function positionDetail(p: Position): TradeDetail {
     entry: p.entry_price,
     exit: p.exit_price,
     held: heldFor(p.entry_time, p.exit_time),
+    entryTime: p.entry_time,
+    minutes: minutesHeld(p.entry_time, p.exit_time),
     r: rMultiple(p.pnl_native ?? p.pnl, p.entry_price, p.initial_stop_loss_price, p.quantity),
   };
 }
@@ -56,6 +61,8 @@ export function groupDetail(g: OptionGroup): TradeDetail {
     entry: net((l) => l.entry_price),
     exit: net((l) => l.exit_price),
     held: heldFor(g.entry_time, g.exit_time),
+    entryTime: g.entry_time,
+    minutes: minutesHeld(g.entry_time, g.exit_time),
     r: rMultiple(g.pnl_native ?? g.pnl, g.net_debit ?? 0, stop, qty),
   };
 }

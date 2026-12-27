@@ -32,6 +32,18 @@ export function AlertsPage() {
         missed. Lines you draw on a chart alert only while that chart is open; zones and horizontal levels are watched by the server too (below).
       </p>
 
+      <h2 className="section-title">Your alerts</h2>
+      {alerts.loading && <Skeleton lines={3} />}
+      {alerts.error && <ErrorNotice error={alerts.error} onRetry={alerts.reload} />}
+      {alerts.data && alerts.data.length === 0 && (
+        <div className="card">
+          <p className="dim" style={{ margin: 0 }}>
+            No alerts yet. Add one below.
+          </p>
+        </div>
+      )}
+      {alerts.data && sortAlerts(alerts.data).map((a) => <AlertRow key={a.id} alert={a} onDeleted={alerts.reload} />)}
+
       {channel.loading && <Skeleton lines={3} />}
       {channel.error && <ErrorNotice error={channel.error} onRetry={channel.reload} />}
       {channel.data && <TelegramCard channel={channel.data} onChanged={channel.reload} />}
@@ -39,17 +51,6 @@ export function AlertsPage() {
       {channel.data && <DailyMessages />}
       {channel.data && <ZonesCard />}
 
-      <h2 className="section-title">Your alerts</h2>
-      {alerts.loading && <Skeleton lines={3} />}
-      {alerts.error && <ErrorNotice error={alerts.error} onRetry={alerts.reload} />}
-      {alerts.data && alerts.data.length === 0 && (
-        <div className="card">
-          <p className="dim" style={{ margin: 0 }}>
-            No alerts yet. Add one above.
-          </p>
-        </div>
-      )}
-      {alerts.data && sortAlerts(alerts.data).map((a) => <AlertRow key={a.id} alert={a} onDeleted={alerts.reload} />)}
     </div>
   );
 }

@@ -1,4 +1,6 @@
 import { render, screen, waitFor } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { MemoryRouter, Route, Routes, useLocation } from "react-router-dom";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { StatusBar } from "./StatusBar";
 
@@ -23,7 +25,7 @@ describe("status bar", () => {
       if (url.includes("/dhan/token-expiry")) return { token_expires_at: null };
       return [];
     });
-    render(<StatusBar />);
+    render(<StatusBar />, { wrapper: MemoryRouter });
     await waitFor(() => expect(screen.getAllByText("+2.00%").length).toBeGreaterThan(0));
     await waitFor(() => expect(screen.getByText("PAPER")).toBeInTheDocument());
     expect(screen.getByText("0%")).toBeInTheDocument();
@@ -32,10 +34,30 @@ describe("status bar", () => {
 
   it("stays up when the answers are not the shape it expects", async () => {
     stub(() => ({}));
-    render(<StatusBar />);
+    render(<StatusBar />, { wrapper: MemoryRouter });
     await waitFor(() => expect(screen.getByText("Prices ok")).toBeInTheDocument());
     // Nothing made up: with no readable trades it claims neither paper nor live.
     expect(screen.queryByText("PAPER")).not.toBeInTheDocument();
     expect(screen.queryByText("LIVE")).not.toBeInTheDocument();
+  });
+});
+
+describe("symbol search", () => {
+  it("is reached with Ctrl K and opens that symbol's chart", async () => {
+    stub(() => []);
+    const user = userEvent.setup();
+    const Where = () => <output data-testid="where">{useLocation().search}</output>;
+    render(
+      <MemoryRouter>
+        <StatusBar />
+        <Routes>
+          <Route path="*" element={<Where />} />
+        </Routes>
+      </MemoryRouter>,
+    );
+    await user.keyboard("{Control>}k{/Control}");
+    expect(screen.getByRole("textbox", { name: "Open a symbol's chart" })).toHaveFocus();
+    await user.keyboard("goldm{Enter}");
+    expect(screen.getByTestId("where")).toHaveTextContent("?symbol=GOLDM&segment=MCX");
   });
 });

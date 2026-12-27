@@ -10,6 +10,7 @@ import type { ChartPaneHandle, DrawTool, PlanLine, PriceField, RangeMsg, Structu
 import { STRUCTURE_TIMEFRAMES, loadIndicatorParams, loadIndicators, loadStructures, loadTools, resetStructureForInterval, saveIndicatorParams, saveIndicators, saveStructure, STRUCTURE_KEY_B, saveTools, structureIsOn, toggleStructureOn, type StructureConfig } from "../chart/config";
 import { ACCENT, BUY, SELL } from "../chart/colors";
 import { AlertBar } from "../chart/AlertBar";
+import { PriceAlertBar } from "../chart/PriceAlertBar";
 import { AnalysisTools } from "../chart/AnalysisTools";
 import type { AiReadHandle } from "../chart/AiReadPanel";
 import { OiTools } from "../chart/OiTools";
@@ -367,7 +368,21 @@ export function TradePage() {
     return lines;
   }, [analysis?.entry, analysis?.stop, analysis?.target, ticket.orderType]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  // A price alert being set from one chart's bell. It belongs to that instrument: a chart that now shows another one closes it.
+  const [alertDraft, setAlertDraft] = useState<{ pane: 0 | 1; exchange: string; symbol: string; value: string; picking: boolean } | null>(null);
+  const alerting = alertDraft && datas[alertDraft.pane].symbol === alertDraft.symbol && datas[alertDraft.pane].exchange === alertDraft.exchange ? alertDraft : null;
+  function openPriceAlert(i: 0 | 1) {
+    const { exchange, symbol } = datas[i];
+    if (!exchange || !symbol) return;
+    const price = priceOf(i);
+    setAlertDraft({ pane: i, exchange, symbol, value: price == null ? "" : String(Number(price.toFixed(2))), picking: false });
+  }
+
   function onPick(price: number) {
+    if (alerting?.picking) {
+      setAlertDraft({ ...alerting, value: String(price), picking: false });
+      return;
+    }
     if (levelPick) {
       const level = levelPick;
       setLevelPick(null);
@@ -392,6 +407,7 @@ export function TradePage() {
     pickingField: levelPick && levelPick.tradeId === tradeId ? levelPick.field : null,
     onAddLine: (field: "stop" | "target") => addOpenLevel(kind, tradeId, long, field),
     onPick: (field: "stop" | "target" | null) => {
+      setAlertDraft((d) => (d ? { ...d, picking: false } : d));
       setPickField(null);
       setLevelPick(field ? { kind, tradeId, long, field } : null);
     },
@@ -611,6 +627,7 @@ export function TradePage() {
         budget={account?.max_daily_loss != null && today.data ? { limit: account.max_daily_loss, lostToday: Math.max(0, -today.data.realized) } : null}
         pickField={pickField}
         onPickField={(f) => {
+          setAlertDraft((d) => (d ? { ...d, picking: false } : d));
           setLevelPick(null);
           setPickField(f);
         }}
@@ -770,6 +787,25 @@ export function TradePage() {
             getAlerts={() => shown.flatMap((i) => (paneRefs[i].current?.listAlerts() ?? []).map((a) => ({ ...a, ...(shown.length > 1 ? { where: ws.panes[i].symbol } : {}), pane: i })))}
             onDisarm={(a) => paneRefs[(a as ArmedAlert & { pane?: number }).pane ?? active].current?.disarmAlert(a.id)}
           />
+          {alerting && (
+            <PriceAlertBar
+              key={`${alerting.exchange}:${alerting.symbol}`}
+              exchange={alerting.exchange}
+              symbol={alerting.symbol}
+              price={priceOf(alerting.pane)}
+              value={alerting.value}
+              onValue={(value) => setAlertDraft({ ...alerting, value })}
+              picking={alerting.picking}
+              onPicking={(picking) => {
+                if (picking) {
+                  setPickField(null);
+                  setLevelPick(null);
+                }
+                setAlertDraft({ ...alerting, picking });
+              }}
+              onClose={() => setAlertDraft(null)}
+            />
+          )}
           {levelNote && (
             <div className={`ws-flash ${levelNote.error ? "error" : ""}`} role={levelNote.error ? "alert" : "status"} data-testid="level-note">
               {levelNote.text}
@@ -826,6 +862,7 @@ export function TradePage() {
                   active={active === i}
                   showActive={twoUp}
                   maximized={focus === i}
+                  onPriceAlert={d.exchange && d.symbol ? () => openPriceAlert(i) : undefined}
                   onToggleMaximize={twoUp ? () => setMaximized((m) => (m === i ? null : i)) : undefined}
                 />
                 {d.error && !d.exchange && <ErrorNotice error={d.error as never} onRetry={d.reloadResolve} />}
@@ -860,7 +897,7 @@ export function TradePage() {
                       pricePan={!wide && pricePanOn}
                       zoneAlert={tools.zoneAlert}
                       drawingsHidden={tools.drawingsHidden}
-                      pickField={active === i ? (levelPick?.field ?? pickField) : null}
+                      pickField={alerting?.picking ? (alerting.pane === i ? "alert" : null) : active === i ? (levelPick?.field ?? pickField) : null}
                       onPick={onPick}
                       onPlanMove={setLevel}
                       onDrawingChange={(s) => {

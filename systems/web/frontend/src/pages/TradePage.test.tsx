@@ -2164,6 +2164,23 @@ describe("picking a price on the chart", () => {
     expect(c.overlaysNamed("planLine").map((o) => o.extendData.label)).toEqual(["Stop"]);
   });
 
+  it("sets a price alert from the chart's bell, at a level picked on the chart", async () => {
+    const user = userEvent.setup();
+    renderAt("/trade?symbol=NIFTY");
+    const t = await ticket();
+    const c = await loaded();
+    await user.click(screen.getByRole("button", { name: "Price alert on NIFTY" }));
+    const bar = within(screen.getByRole("form", { name: "Price alert on NIFTY" }));
+    await waitFor(() => expect(bar.getByLabelText("Alert price")).not.toHaveValue(""));
+    await user.click(bar.getByRole("button", { name: "Pick on chart" }));
+    act(() => c.emit("onCrosshairChange", { paneId: "candle_pane", y: 40 }));
+    await user.click(screen.getAllByTestId("chart-pane")[0].querySelector(".chart-canvas")!);
+    await waitFor(() => expect(bar.getByLabelText("Alert price")).toHaveValue("960"));
+    expect(t.getByLabelText("Stop-loss")).toHaveValue(""); // the click was for the alert, not the ticket
+    await user.click(bar.getByRole("button", { name: "Add alert" }));
+    await waitFor(() => expect(calls.find((x) => x.method === "POST" && x.url.endsWith("/price-alerts"))?.body).toEqual({ exchange: "NSE", symbol: "NIFTY", target_price: 960, direction: "below", repeat: false }));
+  });
+
   it("ignores a click when the pointer is not over the price pane", async () => {
     const user = userEvent.setup();
     renderAt("/trade?symbol=NIFTY");

@@ -135,7 +135,7 @@ type Props = {
   zoneAlert?: boolean;
   drawingsHidden: boolean;
   /** Set while the person is choosing a price on the chart for a ticket field. */
-  pickField: PriceField | null;
+  pickField: PriceField | "alert" | null;
   onPick: (price: number) => void;
   /** The person dragged a plan line to a new price (reported once, when they let go). */
   onPlanMove?: (key: PriceField, price: number) => void;

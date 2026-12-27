@@ -17,7 +17,7 @@ import logging
 from uuid import UUID
 
 import requests
-from fastapi import APIRouter, Depends, Header, HTTPException, status
+from fastapi import APIRouter, Depends, Header, HTTPException, Query, status
 
 from app.adapters.accounts_client import forget_user_credentials, get_user_dhan_credentials_strict
 from app.auth import require_operator, require_user_id
@@ -157,6 +157,31 @@ def get_lot_size_for_contract(security_id: str, exchange: str = "NSE"):
     if lot_size is None:
         raise HTTPException(status_code=404, detail=f"no lot size found for security_id '{security_id}' on {exchange}")
     return {"lot_size": lot_size}
+
+
+@router.get("/dhan/margin/order", response_model=MarginResponse)
+def get_order_margin(
+    symbol: str,
+    action: str = Query(pattern="^(BUY|SELL)$"),
+    quantity: int = Query(gt=0),
+    price: float = Query(gt=0),
+    carry: bool = False,
+    _user_id: UUID = Depends(require_user_id),
+):
+    """Margin Dhan would ask for one NSE stock or futures order, looked up by symbol. Read-only: nothing is placed.
+    NSE only - the quantity Dhan expects for MCX is not confirmed. `carry` = held overnight (CNC / MARGIN)."""
+    provider = _dhan_provider_for("NSE")
+    # as given: a futures contract's name is mixed case (NIFTY-Dec2026-FUT)
+    target = provider.resolve_feed_target(symbol.strip())
+    if target is None or target[0] not in ("NSE_EQ", "NSE_FNO"):
+        raise HTTPException(status_code=404, detail=f"No margin for '{symbol}': it is not an NSE stock or futures contract.")
+    segment_key, security_id = target
+    product = ("CNC" if segment_key == "NSE_EQ" else "MARGIN") if carry else "INTRADAY"
+    try:
+        raw = provider.get_margin(security_id, segment_key, action, quantity, product, price)
+    except (RuntimeError, requests.RequestException) as exc:
+        raise HTTPException(status_code=502, detail=str(exc)) from exc
+    return MarginResponse(raw=raw)
 
 
 @router.post("/dhan/margin/combo", response_model=MarginResponse)

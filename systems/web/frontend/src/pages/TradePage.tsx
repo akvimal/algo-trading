@@ -632,6 +632,7 @@ export function TradePage() {
           setPickField(f);
         }}
         onAddLine={addLine}
+        tradeSymbol={activeData.resolved?.trade_symbol ?? null}
         today={pretrade.data ?? null}
         waitingHere={
           mine.length > 0

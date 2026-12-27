@@ -11,7 +11,9 @@ confirmed shapes, not a guess."""
 import json
 from datetime import datetime, timedelta, timezone
 
+import pytest
 import responses
+from fastapi import HTTPException
 
 from app.config import settings
 from app.providers import dhan
@@ -187,3 +189,25 @@ def test_get_lot_size_for_security_id_does_not_retry_a_sync_on_miss_when_recent(
     monkeypatch.setattr(provider, "sync_instruments", lambda: (_ for _ in ()).throw(AssertionError("should not resync - throttled")))
 
     assert provider.get_lot_size_for_security_id("144394") is None
+
+
+def test_order_margin_route_looks_the_symbol_up(monkeypatch):
+    from app.api.routes import dhan as routes
+
+    class Fake:
+        def resolve_feed_target(self, symbol):
+            return {"SBIN": ("NSE_EQ", "3045"), "NIFTY": ("IDX_I", "13"), "NIFTY-Dec2026-FUT": ("NSE_FNO", "58875")}.get(symbol)
+
+        def get_margin(self, *args):
+            self.sent = args
+            return {"totalMargin": 100.0}
+
+    fake = Fake()
+    monkeypatch.setattr(routes, "_dhan_provider_for", lambda exchange: fake)
+    out = routes.get_order_margin(symbol="SBIN", action="BUY", quantity=10, price=800, carry=True, _user_id=None)
+    assert out.raw["totalMargin"] == 100.0
+    assert fake.sent == ("3045", "NSE_EQ", "BUY", 10, "CNC", 800)
+    with pytest.raises(HTTPException):
+        routes.get_order_margin(symbol="NIFTY", action="BUY", quantity=1, price=1, carry=False, _user_id=None)
+    routes.get_order_margin(symbol="NIFTY-Dec2026-FUT", action="SELL", quantity=65, price=25300, carry=False, _user_id=None)
+    assert fake.sent == ("58875", "NSE_FNO", "SELL", 65, "INTRADAY", 25300)

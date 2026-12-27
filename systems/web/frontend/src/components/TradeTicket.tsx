@@ -1,4 +1,5 @@
 import { AnalysisPanel } from "./AnalysisPanel";
+import { OrderCosts } from "./OrderCosts";
 import { StockActions } from "./StockActions";
 import { isStockSymbol } from "./analysisModel";
 import { NextStep } from "./nav";
@@ -71,6 +72,8 @@ type Props = {
    * Scan page's bias-driven leg table) already exposes a strike stepper wired to the same
    * ticket.moneyness field, so the two controls never fight for the same line. */
   hideMoneynessField?: boolean;
+  /** The stock or futures contract the order goes to, for Dhan's margin. Left out, no margin is shown. */
+  tradeSymbol?: string | null;
   /** Drops Stop-loss and Target (except for a "Wait for a price" order, which needs them as levels of the underlying), Lots, the Entry/Size/risk
    * summary, "Before you place" and Confidence for an OPTION order only. Order type (Market/"Wait for a price") stays: a waiting order is how an
    * option is queued while the market is closed (a plain spot/future
@@ -117,7 +120,7 @@ export function TicketStep({ n, title, summary, tone, open, onToggle, children, 
 /** The guided ticket: plan first (side, entry, stop, target), see the risk in rupees and what the
  * setup has going for it, then place. Everything here is a paper order: a live account never
  * reaches this component. */
-export function TradeTicket({ ticket: raw, onChange, ctx, meta, regime, budget, pickField = null, onPickField, onAddLine, today = null, suggested = {}, holding = null, waitingHere = null, onPlaced, optionsForced, hideStrategyChips, hideMoneynessField, hideOptionExtras, hideSideChips, capturePlan, studyTop, planTop }: Props) {
+export function TradeTicket({ ticket: raw, onChange, ctx, meta, regime, budget, pickField = null, onPickField, onAddLine, today = null, suggested = {}, holding = null, waitingHere = null, onPlaced, optionsForced, hideStrategyChips, hideMoneynessField, hideOptionExtras, hideSideChips, capturePlan, studyTop, planTop, tradeSymbol }: Props) {
   const { guided } = useProfile();
   const [busy, setBusy] = useState(false);
   const [result, setResult] = useState<PlaceResult | null>(null);
@@ -608,6 +611,9 @@ export function TradeTicket({ ticket: raw, onChange, ctx, meta, regime, budget, 
           <div className="faint" style={{ fontSize: 12, marginTop: 6 }}>
             Entry at <span className="num">{a.entry == null ? "–" : formatPrice(a.entry)}</span> · Size <span className="num">{a.lots == null ? "by the server" : `${a.lots}${a.lotsAuto ? " (auto)" : ""}`}</span>
           </div>
+          {ctx.segment !== "CRYPTO" && !isOption && a.lots != null && a.lots > 0 && a.entry != null && a.entry > 0 && (
+            <OrderCosts segment={ctx.segment} instrument={stock ? "spot" : "future"} symbol={tradeSymbol ?? null} side={t.action} units={a.lots * ctx.lotSize} price={a.entry} holdOvernight={t.holdOvernight} />
+          )}
           {ctx.segment === "CRYPTO" && !isOption && (
             <div className="faint" style={{ fontSize: 12, marginTop: 4 }} data-testid="crypto-note">
               {ctx.usdinr == null ? (

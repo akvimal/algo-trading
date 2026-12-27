@@ -104,6 +104,15 @@ export const getOiSummary = (exchange: string, symbol: string, expiry: string) =
 export const getLotSizeForSecurity = (securityId: string, exchange: string) =>
   api<{ lot_size: number }>("marketData", `/dhan/lot-size?security_id=${encodeURIComponent(securityId)}&exchange=${exchange}`).then((r) => r.lot_size);
 
+export type OrderCharges = { brokerage: number; tax: number; exchange: number; sebi: number; stamp: number; gst: number; dp: number; total: number };
+/** What an order not yet placed would cost to get into and out of (NSE and MCX stocks and futures). */
+export const getOrderCharges = (q: { segment: string; instrument_type: "spot" | "future"; horizon: "intraday" | "positional"; side: "BUY" | "SELL"; price: number; quantity: number }) =>
+  api<OrderCharges>("execution", `/order-charges?${new URLSearchParams(Object.entries(q).map(([k, v]) => [k, String(v)]))}`);
+
+/** Dhan's margin for one NSE stock or futures order (read-only). */
+export const getOrderMargin = (q: { symbol: string; action: "BUY" | "SELL"; quantity: number; price: number; carry: boolean }) =>
+  api<{ raw: { totalMargin?: number } }>("marketData", `/dhan/margin/order?${new URLSearchParams(Object.entries(q).map(([k, v]) => [k, String(v)]))}`);
+
 export type ComboMarginLeg = { security_id: string; action: "BUY" | "SELL"; price: number; quantity: number };
 /** Real Dhan margin for a set of legs (read-only "what if" - nothing is placed). NSE_FNO/
  * INTRADAY are hardcoded: the Scan page's OI-buildup panel is NSE stocks only, and every option

@@ -17,6 +17,7 @@ from app.api.routes.positions import _query_positions
 from app.auth import User, get_current_user, require_admin
 from app.config import settings
 from app.domain.equity_history import record_reset_point
+from app.domain.india_charges import kind_for, round_trip_charges
 from app.domain.live_gate import CONSENT_VERSION, LIVE_SEGMENTS, format_problems, unmet_requirements
 from app.domain.models import AccountUpdate, AdminResetAllConfirm, StrategyAccountCreate, StrategyAccountUpdate
 from app.domain.track_record import evaluate_for_account, evaluate_for_user_segment, unmet_messages
@@ -624,3 +625,19 @@ def reset_strategy_account(strategy_id: str, user: User = Depends(get_current_us
     db.commit()
     db.refresh(row)
     return _strategy_account_to_out(db, row)
+
+
+@router.get("/order-charges")
+def order_charges(
+    segment: str = Query(pattern="^(NSE|MCX)$"),
+    instrument_type: str = Query(pattern="^(spot|future)$"),
+    horizon: str = Query(default="intraday", pattern="^(intraday|positional)$"),
+    side: str = Query(pattern="^(BUY|SELL)$"),
+    price: float = Query(gt=0),
+    quantity: float = Query(gt=0),
+    _user: User = Depends(get_current_user),
+):
+    """Estimated charges for an order not yet placed: getting in and out at the same price (app/domain/india_charges.py).
+    Reads and writes nothing, and ignores whether the paper account nets charges - a real order would pay them."""
+    kind = kind_for(segment, instrument_type, horizon)
+    return round_trip_charges(kind, side, price, price, quantity).as_dict()

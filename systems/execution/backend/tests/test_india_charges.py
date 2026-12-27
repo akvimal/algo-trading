@@ -167,3 +167,10 @@ def test_a_delivery_round_trip_includes_one_dp_charge():
 
 def test_the_schedule_version_moved_with_the_rates():
     assert ic.SCHEDULE_VERSION == "2026-09-25.1"
+
+
+def test_order_charges_estimate_is_a_round_trip_at_the_entry_price():
+    from app.api.routes.accounts import order_charges
+
+    out = order_charges(segment="NSE", instrument_type="spot", horizon="intraday", side="BUY", price=500, quantity=100, _user=None)
+    assert out["total"] == round(round_trip_charges(NSE_EQUITY_INTRADAY, "BUY", 500, 500, 100).total, 2)

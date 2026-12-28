@@ -982,7 +982,7 @@ export function TradePage() {
           </p>
         </div>
 
-        {(autoTraderVisible || ticketOpen) && wide && (
+        {ticketOpen && wide && (
           <div
             className="ws-resize"
             role="separator"
@@ -1003,7 +1003,7 @@ export function TradePage() {
             }}
           />
         )}
-        {(autoTraderVisible || ticketOpen) && (
+        {ticketOpen && (
           <aside className="ws-ticket" aria-label={autoTraderVisible ? "Trade panel" : "Order ticket"} style={wide ? { width: ticketW } : undefined}>
             {autoTraderVisible && (
               <div className="chips" role="tablist" aria-label="Trade panel" style={{ marginBottom: 12 }}>
@@ -1017,13 +1017,6 @@ export function TradePage() {
             )}
             {autoTraderVisible && asideTab === "auto" ? (
               <AutoTrader segment={activeSpec.segment} symbol={activeSpec.symbol} contracts={instrumentFor(activeSpec.symbol, activeSpec.segment) === "future"} />
-            ) : !ticketOpen ? (
-              <p className="dim">
-                The ticket is hidden.{" "}
-                <button className="btn btn-small" onClick={() => setWs((cur) => ({ ...cur, ticketOpen: true }))}>
-                  Show the ticket
-                </button>
-              </p>
             ) : (
               <>
             <h1 className="ws-h1">Trade {activeSpec.symbol}</h1>

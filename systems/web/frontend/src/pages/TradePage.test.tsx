@@ -2235,6 +2235,19 @@ describe("layout and the ticket panel", () => {
     expect(screen.getByTestId("ticket")).toBeInTheDocument();
   });
 
+  it("takes the whole panel away with the auto-trader on too, not just the ticket inside it", async () => {
+    localStorage.setItem("web.autotrader.visible", "true");
+    const user = userEvent.setup();
+    renderAt("/trade?symbol=NIFTY");
+    await loaded();
+    expect(screen.getByRole("complementary", { name: "Trade panel" })).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Show ticket" }));
+    expect(screen.queryByRole("complementary", { name: "Trade panel" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("separator", { name: "Resize the order ticket" })).not.toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Show ticket" }));
+    expect(screen.getByRole("complementary", { name: "Trade panel" })).toBeInTheDocument();
+  });
+
   it("goes full screen and back", async () => {
     const user = userEvent.setup();
     const request = vi.fn();

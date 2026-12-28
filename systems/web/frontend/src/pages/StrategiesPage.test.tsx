@@ -21,6 +21,7 @@ let indicators: any[];
 let rules: any[];
 let strategies: any[];
 let signals: any[];
+let performance: any[];
 let seq: number;
 
 const sent = (method: string, part: string) => calls.filter((c) => c.method === method && c.url.includes(part));
@@ -32,6 +33,7 @@ beforeEach(() => {
   rules = [];
   strategies = [];
   signals = [];
+  performance = [];
   seq = 0;
   vi.stubGlobal(
     "fetch",
@@ -84,6 +86,7 @@ beforeEach(() => {
           return json(null, 204);
         }
       }
+      if (url.includes("/strategies/performance")) return json(performance);
       if (url.includes("/strategies")) {
         if (method === "GET") return json(strategies);
         if (method === "POST") {
@@ -353,6 +356,28 @@ describe("Strategies", () => {
     await user.click(row.getByRole("button", { name: "Pause" }));
     await waitFor(() => expect(sent("PATCH", "/strategies/s1")).toHaveLength(2));
     expect(sent("PATCH", "/strategies/s1")[1].body).toEqual({ status: "paused" });
+  });
+});
+
+describe("Strategy performance", () => {
+  const card = (id: string, segment: string, instrument_type: string) => ({
+    id, name: id, source_type: "chartink", source_rule_name: null, horizon: "intraday", instrument_type, segment, status: "live", rule_id: null, rule: null,
+    stop_loss_method: null, target_percent: null, fixed_lots: null, active_windows: [], active_weekdays: [], contract_day_filter: "any",
+    option_position_style: "spread", option_strike_moneyness: "ATM", option_sl_scope: "combined", last_scan_at: null, last_signal_at: null, created_at: "",
+  });
+
+  it("shows P&L and win rate from closed trades, in dollars for crypto", async () => {
+    strategies = [card("nse", "NSE", "future"), card("btc", "CRYPTO", "future"), card("new", "NSE", "option")];
+    performance = [
+      { strategy_id: "nse", trades_open: 1, trades_closed: 4, win_rate: 75, total_realized_pnl: 1710 },
+      { strategy_id: "btc", trades_open: 0, trades_closed: 1, win_rate: 0, total_realized_pnl: -12.5 },
+    ];
+    renderAt("/more/strategies");
+    await screen.findByText("+₹1,710");
+    const [nse, btc, fresh] = screen.getAllByTestId("strategy-row");
+    expect(nse).toHaveTextContent("Win rate 75% · 4 closed trades · 1 open");
+    expect(btc).toHaveTextContent("P&L −$12.50 · Win rate 0% · 1 closed trade");
+    expect(fresh).toHaveTextContent("No closed trades yet");
   });
 });
 

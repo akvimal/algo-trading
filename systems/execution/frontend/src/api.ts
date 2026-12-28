@@ -656,8 +656,7 @@ export async function fetchSignalCounts(): Promise<SignalCount[]> {
 
 // Per-strategy trade performance from execution's own Position data - see
 // position_manager.compute_strategy_performance's own docstring for
-// exactly what's counted (each Position row independently, option legs
-// not netted at the group level) and why win_rate/max_drawdown are
+// exactly what's counted (an option spread's legs count as one trade) and why win_rate/max_drawdown are
 // null/0 for a strategy with no CLOSED trades yet.
 export type StrategyPerformance = {
   strategy_id: string;

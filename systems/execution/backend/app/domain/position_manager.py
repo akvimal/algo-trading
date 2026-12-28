@@ -2589,44 +2589,52 @@ def compute_strategy_performance(positions: list) -> dict:
     """One entry per distinct strategy_id found in `positions` (a
     Strategy-driven position always has one; a manual/no-strategy
     position has strategy_id=None and is skipped entirely - this is
-    per-Strategy performance, not a platform-wide figure). Every OPEN/
-    CLOSED/REJECTED position counts toward its own bucket - trades_closed/
-    wins/win_rate/total_realized_pnl/max_drawdown are derived from CLOSED
-    positions only, ordered by exit_time so the drawdown curve is built
-    correctly. Same simplification as accounts.py's own _unrealized_pnl:
-    each Position row (spot/future, or one option leg) counts
-    independently, not netted at the OptionPositionGroup/combined-premium
-    level - a reasonable approximation for a strategy-level summary, not
-    the position-level display. Returns {strategy_id: {...}}, win_rate/
-    max_drawdown are None/0.0 respectively when there are no closed
-    trades yet (not an error - a draft/paused strategy with only OPEN or
-    REJECTED positions is a normal, valid state)."""
-    with_strategy = [pos for pos in positions if pos.strategy_id is not None]
-    by_strategy: dict[str, dict] = {}
-    for pos in with_strategy:
-        key = str(pos.strategy_id)
-        entry = by_strategy.setdefault(
-            key,
-            {"trades_open": 0, "trades_closed": 0, "trades_rejected": 0, "wins": 0, "total_realized_pnl": 0.0, "_closed": []},
-        )
-        if pos.status == "OPEN":
-            entry["trades_open"] += 1
-        elif pos.status == "REJECTED":
-            entry["trades_rejected"] += 1
-        elif pos.status == "CLOSED":
-            entry["_closed"].append(pos)
+    per-Strategy performance, not a platform-wide figure).
 
+    A trade is one spot/future Position row, or all the legs sharing one
+    option_group_id, so a spread counts once and wins or loses on its
+    combined P&L. A trade with any leg still OPEN counts as open, not
+    closed; it is rejected only if no leg is OPEN or CLOSED.
+    trades_closed/wins/win_rate cover fully closed trades. total_realized_pnl
+    and max_drawdown also include the closed legs of a still-open trade,
+    since that money is already booked. The drawdown curve is ordered by
+    each trade's last exit_time.
+
+    Returns {strategy_id: {...}}, win_rate/max_drawdown are None/0.0
+    respectively when there is nothing closed yet (not an error - a
+    draft/paused strategy with only OPEN or REJECTED positions is a normal,
+    valid state)."""
+    by_strategy: dict[str, dict] = {}
+    for pos in positions:
+        if pos.strategy_id is None:
+            continue
+        trades = by_strategy.setdefault(str(pos.strategy_id), {})
+        trades.setdefault(pos.option_group_id or pos.id, []).append(pos)
+
+    earliest = datetime.min.replace(tzinfo=dt_timezone.utc)
     result: dict = {}
-    for key, entry in by_strategy.items():
-        closed = sorted(entry["_closed"], key=lambda p: p.exit_time or datetime.min.replace(tzinfo=dt_timezone.utc))
-        pnls = [float(p.pnl) if p.pnl is not None else 0.0 for p in closed]
-        wins = sum(1 for p in pnls if p > 0)
+    for key, trades in by_strategy.items():
+        trades_open = trades_closed = trades_rejected = wins = 0
+        booked = []  # (last exit time, realized P&L) per trade with anything closed
+        for legs in trades.values():
+            closed = [p for p in legs if p.status == "CLOSED"]
+            pnl = sum(float(p.pnl) for p in closed if p.pnl is not None)
+            if closed:
+                booked.append((max(p.exit_time or earliest for p in closed), pnl))
+            if any(p.status == "OPEN" for p in legs):
+                trades_open += 1
+            elif closed:
+                trades_closed += 1
+                wins += pnl > 0
+            elif any(p.status == "REJECTED" for p in legs):
+                trades_rejected += 1
+        pnls = [pnl for _, pnl in sorted(booked, key=lambda b: b[0])]
         result[key] = {
-            "trades_open": entry["trades_open"],
-            "trades_closed": len(closed),
-            "trades_rejected": entry["trades_rejected"],
+            "trades_open": trades_open,
+            "trades_closed": trades_closed,
+            "trades_rejected": trades_rejected,
             "wins": wins,
-            "win_rate": (wins / len(closed) * 100) if closed else None,
+            "win_rate": (wins / trades_closed * 100) if trades_closed else None,
             "total_realized_pnl": sum(pnls),
             "max_drawdown": compute_max_drawdown(pnls),
         }

@@ -290,8 +290,7 @@ def strategies_performance(db: Session = Depends(get_db)):
     see any strategy's own performance, matching that this is a
     single-operator platform today, not per-tenant private data). See
     compute_strategy_performance's own docstring for exactly what's
-    counted and its one simplification (each Position row counts
-    independently, option legs not netted at the group level)."""
+    counted (an option spread's legs count as one trade)."""
     positions = db.query(db_models.Position).filter(db_models.Position.strategy_id.isnot(None)).all()
     performance = compute_strategy_performance(positions)
     return [{"strategy_id": strategy_id, **stats} for strategy_id, stats in performance.items()]

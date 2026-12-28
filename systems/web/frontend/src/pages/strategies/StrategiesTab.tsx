@@ -11,6 +11,7 @@ import { TextField } from "../../components/Field";
 import { SEGMENTS } from "../../config";
 import { formatDay, formatPct, formatPnl, formatTime, tone } from "../../format";
 import { useResource, type Resource } from "../../hooks/useResource";
+import { GoLiveDialog } from "./GoLiveDialog";
 import { INTERVALS, STOP_LOSS_METHOD_LABEL, WEEKDAYS, isInHouse, strategySummary, validateStopLoss, validateStrategyCore, validateWindows } from "../../strategies/model";
 
 const STOP_LOSS_METHODS: NonNullable<Strategy["stop_loss_method"]>[] = ["previous_candle", "percent", "indicator", "breakeven"];
@@ -305,7 +306,7 @@ function DraftForm({ draft, onChange, rules, prefix }: { draft: Draft; onChange:
 }
 
 function StatusControls({ s, onSet, busy }: { s: Strategy; onSet: (status: StrategyStatus, resetEngineRun: boolean) => void; busy: boolean }) {
-  const [reseed, setReseed] = useState(false);
+  const [confirming, setConfirming] = useState(false);
   if (s.status === "live") {
     return (
       <button className="btn btn-small" disabled={busy} onClick={() => onSet("paused", false)}>
@@ -315,17 +316,20 @@ function StatusControls({ s, onSet, busy }: { s: Strategy; onSet: (status: Strat
   }
   return (
     <>
-      {isInHouse(s) && (
-        <label className="check" style={{ display: "inline-flex", marginRight: 8 }}>
-          <input type="checkbox" checked={reseed} onChange={(e) => setReseed(e.target.checked)} />
-          <span className="faint" style={{ fontSize: 12 }}>
-            Re-enter now
-          </span>
-        </label>
-      )}
-      <button className="btn btn-small btn-primary" disabled={busy} onClick={() => onSet("live", reseed)}>
+      <button className="btn btn-small btn-primary" disabled={busy} onClick={() => setConfirming(true)}>
         Go live
       </button>
+      {confirming && (
+        <GoLiveDialog
+          s={s}
+          busy={busy}
+          onCancel={() => setConfirming(false)}
+          onConfirm={(reset) => {
+            setConfirming(false);
+            onSet("live", reset);
+          }}
+        />
+      )}
     </>
   );
 }

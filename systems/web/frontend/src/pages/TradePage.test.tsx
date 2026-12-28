@@ -3418,6 +3418,9 @@ describe("alerts on drawings", () => {
   }
   const bar = () => screen.getByRole("group", { name: "Alerts on drawings" });
   const flash = () => screen.queryByTestId("alert-flash");
+  // For the tests that jump 16 minutes to the next candle: 10:31 IST on a Monday. From the real clock they failed late in a quarter
+  // hour (the jumps land two candles ahead, which reads as stale data) and outside market hours.
+  const MID_SESSION = new Date("2026-12-28T05:01:00Z");
 
   it("offers an alert on a selected line, reading out its level, and says what only works while the page is open", async () => {
     const { select } = await open([level(1015)]);
@@ -3494,7 +3497,7 @@ describe("alerts on drawings", () => {
   });
 
   it("on a candle close waits for the candle to finish across the line, and a wick through it does not count", async () => {
-    vi.useFakeTimers({ shouldAdvanceTime: true });
+    vi.useFakeTimers({ shouldAdvanceTime: true, now: MID_SESSION });
     try {
       const user = userEvent.setup();
       const { select, tick } = await open([level(1015)]);
@@ -3518,7 +3521,7 @@ describe("alerts on drawings", () => {
   });
 
   it("a restored on-a-close alert already knows which side the price was on, so the first close across the line counts", async () => {
-    vi.useFakeTimers({ shouldAdvanceTime: true });
+    vi.useFakeTimers({ shouldAdvanceTime: true, now: MID_SESSION });
     try {
       const { tick } = await open([level(1015, { alert: { trigger: "close" } })]); // the price is 1,000: below
       tick(1020);

@@ -223,7 +223,13 @@ def test_a_fetch_right_after_a_close_is_only_trusted_briefly(monkeypatch):
         def now(cls, tz=None):
             return fixed
 
+    class Today(date):
+        @classmethod
+        def today(cls):
+            return date(2026, 12, 16)
+
     monkeypatch.setattr(candles_route, "datetime", Clock)
+    monkeypatch.setattr(candles_route, "date", Today)  # a range up to today is the live one this is about
     early = fixed.replace(minute=0, second=3)  # 3s after the 10:00 close of a 3min bar
     later = fixed.replace(minute=0, second=45)
     old = time.monotonic() - 60

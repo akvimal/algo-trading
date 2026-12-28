@@ -314,6 +314,17 @@ def me(uid=ALICE):
     return User(id=uid, token="t", is_admin=False)
 
 
+@pytest.fixture(autouse=True)
+def _the_read_route_is_on_the_25th(monkeypatch):
+    """The snapshots here are dated September 2026: without this they age out of the read window."""
+    class Clock(datetime):
+        @classmethod
+        def now(cls, tz=None):
+            return NOON
+
+    monkeypatch.setattr(history_route, "datetime", Clock)
+
+
 def read(db, segment="NSE", days=90, uid=ALICE):
     return history_route.get_equity_history(segment, days=days, user=me(uid), db=db)
 

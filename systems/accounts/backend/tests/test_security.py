@@ -50,7 +50,9 @@ def test_access_token_carries_is_admin_claim():
 
 def test_access_token_rejects_tampered_signature():
     token = create_access_token(user_id="abc-123", email="trader@example.com")
-    tampered = token[:-1] + ("A" if token[-1] != "A" else "B")
+    head, signature = token.rsplit(".", 1)
+    # The first character, not the last: the last one carries padding bits, so changing it can leave the signature the same.
+    tampered = f"{head}.{'A' if signature[0] != 'A' else 'B'}{signature[1:]}"
     with pytest.raises(jwt.PyJWTError):
         decode_access_token(tampered)
 

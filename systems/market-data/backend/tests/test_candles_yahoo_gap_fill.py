@@ -14,7 +14,15 @@ DHAN_DAILY = [_c("2026-10-09", 3015, 3165, 3010, 3130, 600, provider="dhan"), _c
 YAHOO_WEEKLY = [_c("2026-10-12", 3256, 3429, 3245, 3426.7, 2000, interval="weekly")]
 
 
+class _Today(date):
+    """The bars here end on 2026-10-13, and gaps are only filled in a range that ended recently."""
+    @classmethod
+    def today(cls):
+        return date(2026, 10, 13)
+
+
 def _patch(monkeypatch, dhan_error=False):
+    monkeypatch.setattr(mod, "date", _Today)
     def fake(provider, exchange, symbol, interval, f, t, creds=None, source=None):
         if source == "yahoo":
             return YAHOO_DAILY

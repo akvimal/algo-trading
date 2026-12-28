@@ -136,7 +136,7 @@ def test_the_positional_account_list_has_no_commodities_and_creates_none_for_the
 
     asked = []
     monkeypatch.setattr(route, "load_account", lambda db, uid, seg, book="intraday": asked.append((seg, book)) or SimpleNamespace(segment=seg, book=book))
-    monkeypatch.setattr(route, "_to_out", lambda db, row, token=None: {"segment": row.segment, "book": row.book})
+    monkeypatch.setattr(route, "_to_out", lambda db, row, token=None, live=True: {"segment": row.segment, "book": row.book})
     user = SimpleNamespace(id=ME, token="t")
     assert [a["segment"] for a in route.list_accounts(book="positional", user=user, db=None)] == ["NSE", "CRYPTO"]
     assert ("MCX", "positional") not in asked

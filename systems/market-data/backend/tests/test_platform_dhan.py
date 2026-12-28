@@ -35,6 +35,7 @@ def tok(hours_from_now: float, tag: str = "a") -> str:
 @pytest.fixture
 def state(monkeypatch):
     """The in-memory token the platform uses, a fake accounts service, and a capture of what gets saved where."""
+    monkeypatch.setattr(platform_dhan, "_now", lambda: NOW)  # the tokens here expire relative to NOW, not to the day the tests run
     monkeypatch.setattr(dhan, "_renewed_token", None)
     monkeypatch.setattr(dhan, "_last_renewal_response", None)
     monkeypatch.setattr(settings, "dhan_access_token", "")

@@ -22,7 +22,7 @@ import { IndicatorMenu } from "../chart/IndicatorMenu";
 import { ViewToggles } from "../chart/ViewToggles";
 import { announceAlert, prepareAlertChannel } from "../chart/notify";
 import { StructureMenu } from "../chart/StructureMenu";
-import { OptionChainPanel } from "../components/OptionChainPanel";
+import { OptionChainPanel, type ChainPick } from "../components/OptionChainPanel";
 import { AutoTrader } from "../components/AutoTrader";
 import { loadAutoTraderVisible } from "../autotrader/model";
 import { ErrorNotice, Signed, Skeleton } from "../components/bits";
@@ -328,6 +328,14 @@ export function TradePage() {
     // intentionally excluded: changing the preference mid-session (e.g. from another tab) should
     // not yank a ticket already in progress here; it takes effect on the next instrument change.
   }, [activeSpec.symbol, activeSpec.segment]);
+
+  // A price tapped in the option chain: that option goes on the ticket, to be placed from there. The platform only buys single options, so a
+  // call is a bullish order and a put a bearish one. Entry, stop and target belong to a side, so they are dropped when the side changes.
+  function pickFromChain({ optionType, strike, expiry }: ChainPick) {
+    const action = optionType === "CE" ? "BUY" : "SELL";
+    setTicket((t) => ({ ...t, ...(t.action === action ? {} : { entry: "", stop: "", target: "" }), action, strategy: "naked", primaryStrike: strike, secondStrike: null, expiry }));
+    document.querySelector('[data-testid="ticket"]')?.scrollIntoView?.({ block: "start" });
+  }
 
   const activeData = datas[active];
   const activePrice = priceOf(active);
@@ -1090,7 +1098,14 @@ export function TradePage() {
             )}
               </>
             )}
-            {ticketOpen && activeSpec.segment === "NSE" && <OptionChainPanel exchange="NSE" symbol={activeSpec.symbol} />}
+            {ticketOpen && activeSpec.segment === "NSE" && (
+              <OptionChainPanel
+                exchange="NSE"
+                symbol={activeSpec.symbol}
+                // Only where there is an ordinary order form to take it: not with a trade already open, real money on, the auto-trader up or Scan's option form.
+                onPick={ctx && !live && !hasOpenForInstrument && tradesKnown && !optionFormHere && !(autoTraderVisible && asideTab === "auto") ? pickFromChain : undefined}
+              />
+            )}
           </aside>
         )}
       </div>

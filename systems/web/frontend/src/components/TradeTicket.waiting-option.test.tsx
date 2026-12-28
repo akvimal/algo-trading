@@ -91,3 +91,29 @@ describe("a waiting order on the F&O option ticket", () => {
     expect(screen.getByRole("button", { name: "Wait for a price" })).toBeDisabled();
   });
 });
+
+describe("a strike picked from the option chain, on the ordinary ticket", () => {
+  function Ordinary() {
+    const [t, setT] = useState<Ticket>({ ...EMPTY_TICKET, strategy: "naked", primaryStrike: 23200, expiry: "2026-10-27" });
+    return (
+      <MemoryRouter>
+        <ProfileProvider>
+          <TradeTicket ticket={t} onChange={setT} ctx={ctx} meta={{ instrument: "future", interval: "15min", trendFollowed: false }} regime={null} budget={null} onPlaced={() => {}} optionsForced />
+        </ProfileProvider>
+      </MemoryRouter>
+    );
+  }
+
+  it("is shown, and dropped when the side changes because a call is not a put", async () => {
+    render(<Ordinary />);
+    expect(screen.getByTestId("picked-strike").textContent).toContain("23200 CE");
+    await userEvent.click(screen.getByRole("button", { name: /Sell/, pressed: false }));
+    expect(screen.queryByTestId("picked-strike")).toBeNull();
+  });
+
+  it("can be dropped to choose by strike type again", async () => {
+    render(<Ordinary />);
+    await userEvent.click(screen.getByRole("button", { name: "Choose by strike type instead" }));
+    expect(screen.queryByTestId("picked-strike")).toBeNull();
+  });
+});

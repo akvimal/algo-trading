@@ -136,10 +136,12 @@ export function TradeTicket({ ticket: raw, onChange, ctx, meta, regime, budget, 
 
   // The stored ticket is what the person typed; the one everything below works from has its label derived from the plan (see effectiveTicket).
   const t = effectiveTicket(raw, regime);
+  // Drops the strikes picked from the option chain. A host with its own leg editor (hideMoneynessField) looks after its strikes itself.
+  const unpicked: Partial<Ticket> = hideMoneynessField ? {} : { primaryStrike: null, secondStrike: null, expiry: null };
   const set = <K extends keyof Ticket>(key: K, value: Ticket[K]) => {
     setResult(null);
     setCleared(null);
-    onChange({ ...raw, [key]: value });
+    onChange({ ...raw, [key]: value, ...(key === "strategy" && value !== raw.strategy ? unpicked : {}) });
   };
   // Buy <-> Sell: an entry, stop and target belong to one side (a buy's stop is below its entry, a sell's above), so on the other side they are
   // wrong, and a stop left on the wrong side is refused or, worse, closes the trade at once. Changing the side takes them off the form and says so;
@@ -155,7 +157,7 @@ export function TradeTicket({ ticket: raw, onChange, ctx, meta, regime, budget, 
       raw.stop.trim() !== "" ? "the stop-loss" : null,
       raw.target.trim() !== "" ? "the target" : null,
     ].filter((x): x is string => x != null);
-    onChange({ ...raw, ...extra, action: side, entry: "", stop: "", target: "" });
+    onChange({ ...raw, ...unpicked, ...extra, action: side, entry: "", stop: "", target: "" });
     setCleared(had.length ? `Cleared ${had.length === 1 ? had[0] : `${had.slice(0, -1).join(", ")} and ${had[had.length - 1]}`}: ${had.length === 1 ? "it was" : "they were"} set for a ${raw.action === "BUY" ? "buy" : "sell"}.` : null);
   };
   const read = marketStateOf(regime); // what the regime badge says; null while it is changing or unavailable
@@ -495,11 +497,20 @@ export function TradeTicket({ ticket: raw, onChange, ctx, meta, regime, budget, 
       )}
       {planTop}
       <div className="ticket-opts">
+      {isOption && !hideMoneynessField && t.primaryStrike != null && (
+        <p className="faint" role="status" style={{ fontSize: 12, margin: "0 0 4px" }} data-testid="picked-strike">
+          From the option chain: <b>{t.primaryStrike} {t.action === "BUY" ? "CE" : "PE"}</b>
+          {t.expiry ? `, expiry ${t.expiry}` : ""}.{" "}
+          <button className="link-btn" onClick={() => onChange({ ...raw, ...unpicked })}>
+            Choose by strike type instead
+          </button>
+        </p>
+      )}
       {isOption && !hideMoneynessField && (
         <div className="strike-row">
           <label className="select-field" style={{ marginBottom: 0 }}>
             <span className="dim">Strike</span>
-            <select value={t.moneyness} onChange={(e) => set("moneyness", e.target.value as Moneyness)}>
+            <select value={t.moneyness} disabled={t.primaryStrike != null} onChange={(e) => set("moneyness", e.target.value as Moneyness)}>
               {MONEYNESS.map((m) => (
                 <option key={m.value} value={m.value}>
                   {m.label}

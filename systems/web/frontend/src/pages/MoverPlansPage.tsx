@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { api } from "../api/http";
 import { Empty, ErrorNotice, Skeleton } from "../components/bits";
-import { formatDay } from "../format";
+import { formatDay, istDayKey } from "../format";
 import { useResource } from "../hooks/useResource";
 
 type Item = { key: string; value: number | null; points: number | null; weight: number; rule: string };
@@ -91,6 +91,22 @@ function priceLine(p: Plan, price: number | undefined): string {
   return ` · now ${num(price)}${away}`;
 }
 
+/** Calendar days since the plan was made, counted in India. */
+function ageText(analysedOn: string): string {
+  const days = Math.round((Date.parse(istDayKey(new Date())) - Date.parse(analysedOn)) / 86_400_000);
+  return days <= 0 ? "made today" : `${days} day${days === 1 ? "" : "s"} old`;
+}
+
+/** Bought plans first (they are held), then waiting plans with the nearest entry on either side; one with no price goes last. */
+function byCloseness(plans: Plan[], prices: Record<string, number>): Plan[] {
+  const rank = (p: Plan) => {
+    if (p.status !== "waiting") return -1;
+    const price = prices[p.symbol];
+    return price != null && p.entry ? Math.abs(price / p.entry - 1) : Number.MAX_VALUE;
+  };
+  return [...plans].sort((a, b) => rank(a) - rank(b));
+}
+
 /** The mover scan's price watch: each Nifty 500 stock that jumped, the business score, the price plan and the paper trade. Nothing here places an order. */
 export function MoverPlansPage() {
   const [show, setShow] = useState<Show>("live");
@@ -103,6 +119,8 @@ export function MoverPlansPage() {
     [symbols.join(",")],
     { pollMs: 60_000, enabled: symbols.length > 0 },
   );
+
+  const listed = show === "live" ? byCloseness(plans.data ?? [], quotes.data?.prices ?? {}) : (plans.data ?? []);
 
   return (
     <div className="stack">
@@ -118,23 +136,27 @@ export function MoverPlansPage() {
         ))}
       </div>
 
+      {show === "live" && listed.length > 1 && <p className="faint" style={{ margin: 0, fontSize: 12 }}>Bought plans first, then waiting plans nearest their entry.</p>}
+
       {plans.loading && <Skeleton lines={4} />}
       {plans.error && !plans.data && <ErrorNotice error={plans.error} onRetry={plans.reload} />}
       {plans.data && plans.data.length === 0 && <Empty title="Nothing here yet">The scan runs on weekdays at about 17:20 IST.</Empty>}
-      {plans.data?.map((p) => (
+      {listed.map((p) => (
         <div className="card" key={p.id}>
           <button className="btn" style={{ width: "100%", textAlign: "left" }} aria-expanded={open === p.id} onClick={() => setOpen(open === p.id ? null : p.id)}>
             <strong>{p.symbol}</strong> · {STATUS[p.status] ?? p.status} · score {scoreText(p.fundamentals)}
             <div className="faint" style={{ fontSize: 12 }}>
               +{p.day_change_pct}% on {formatDay(p.analysed_on)} · entry {num(p.entry_price ?? p.entry)} · stop {num(p.stop)} · target {num(p.target1)}
               {p.pnl != null && ` · P&L ${num(p.pnl)}`}
+              {p.reward_risk != null && ` · reward to risk ${num(p.reward_risk)}`}
+              {["waiting", "open", "trailing"].includes(p.status) && ` · ${ageText(p.analysed_on)}`}
               {priceLine(p, quotes.data?.prices?.[p.symbol])}
             </div>
           </button>
           {open === p.id && (
             <div style={{ marginTop: 8, fontSize: 13 }}>
               <div>
-                Entry zone {num(p.entry_lo)}–{num(p.entry_hi)} · next target {num(p.target2)} · reward to risk {num(p.reward_risk)} · close then {num(p.close)}
+                Entry zone {num(p.entry_lo)}–{num(p.entry_hi)} · next target {num(p.target2)} · close then {num(p.close)}
               </div>
               {p.status_reason && <div className="faint">{p.status_reason}</div>}
               {p.status === "waiting" && <div className="faint">Lapses on {formatDay(p.expires_on)} if not entered.</div>}

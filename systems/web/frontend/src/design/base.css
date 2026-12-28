@@ -3893,3 +3893,40 @@ a.tape-dot {
   border: 1px solid var(--border);
   border-radius: var(--radius-sm);
 }
+
+/* Open trades under the Trade charts. Scrolls past about four rows so the charts keep their height. */
+.pos-strip {
+  flex: none;
+  max-height: 150px;
+  overflow-y: auto;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 4px 8px;
+  font-size: 13px;
+}
+.pos-strip-head,
+.pos-strip-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.pos-strip-head {
+  justify-content: space-between;
+}
+.pos-strip-row {
+  flex-wrap: wrap;
+  padding: 3px 0;
+}
+.pos-strip-name {
+  flex: 1;
+  min-width: 120px;
+}
+.pos-strip-error {
+  flex-basis: 100%;
+  color: var(--warn);
+}
+@media (max-width: 760px) {
+  .pos-strip {
+    max-height: none;
+  }
+}

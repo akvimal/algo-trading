@@ -32,6 +32,7 @@ import { NotesPanel } from "../components/NotesPanel";
 import { buildNoteContext } from "../components/notesModel";
 import { loadAiRead } from "../chart/aiReadStore";
 import { PositionCard } from "../components/PositionCard";
+import { PositionStrip } from "../components/PositionStrip";
 import { composeTradePicture, type PictureLevels } from "../chart/tradePicture";
 import { TradeStages } from "../components/TradeStages";
 import { TICKET_WIDTH, clampTicketWidth, loadTicketWidth, saveTicketWidth } from "../workstation/ticketWidth";
@@ -175,10 +176,8 @@ export function TradePage() {
   // ---- the person's own trades, drawn on the charts and listed in the ticket ----
   const ticketOpen = ws.ticketOpen || !wide;
   const segmentKey = (twoUp ? [ws.panes[0].segment, ws.panes[1].segment] : [ws.panes[0].segment]).filter((s, i, a) => a.indexOf(s) === i).join(",");
-  // Needed whenever the "My trades" chart overlay is on OR the ticket is open (which shows the
-  // active instrument's own open positions/groups beneath the order form) - either on its own
-  // already justifies the fetch, so this is not gated behind both.
-  const tradeRows = useResource(() => loadChartTrades(segmentKey.split(",") as Segment[]), [segmentKey], { pollMs: 5_000, enabled: tools.tradesOn || ticketOpen });
+  // Always read: the positions strip under the charts shows open trades whether or not the overlay or the ticket is on.
+  const tradeRows = useResource(() => loadChartTrades(segmentKey.split(",") as Segment[]), [segmentKey], { pollMs: 5_000 });
   const chartTrades = useMemo(
     () => [0, 1].map((i) => (tools.tradesOn && tradeRows.data ? toChartTrades(ws.panes[i].symbol, tradeRows.data.positions, tradeRows.data.groups, 0) : [])),
     [tools.tradesOn, tradeRows.data, ws.panes[0].symbol, ws.panes[1].symbol], // eslint-disable-line react-hooks/exhaustive-deps
@@ -948,6 +947,7 @@ export function TradePage() {
             />
           )}
           </div>
+          <PositionStrip positions={tradeRows.data?.positions ?? []} groups={tradeRows.data?.groups ?? []} onChanged={tradeRows.reload} />
           {!wide && drawBar}
           {/* No key on the instrument: it remounted the panel (folding it shut) whenever a click made the other chart active. The panel
               clears its own draft when the segment or symbol changes. */}

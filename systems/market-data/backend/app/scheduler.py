@@ -627,15 +627,32 @@ def _record_equity_screener_snapshot() -> None:
     _log_eod_summary("equity screener snapshot", len(symbols), tally)
 
 
+_MOVER_WAIT_POLL_SECONDS = 60
+# Long enough for a slow screener run; past this the scan goes ahead and fails on the missing bars if they are not all in.
+_MOVER_WAIT_MAX_SECONDS = 3 * 3600
+
+
+def _wait_for_screener() -> None:
+    """Holds the caller while an equity screener run is in progress, up to _MOVER_WAIT_MAX_SECONDS."""
+    waited = 0
+    while waited < _MOVER_WAIT_MAX_SECONDS and job_tracker.any_running(["equity-screener-snapshot-record"]):
+        time.sleep(_MOVER_WAIT_POLL_SECONDS)
+        waited += _MOVER_WAIT_POLL_SECONDS
+    if waited:
+        logger.info("scheduled mover scan: waited %d min for the equity screener", waited // 60)
+
+
 @tracked("mover-scan-record", "Mover scan")
 def _record_mover_scan() -> None:
     """Nifty 500 stocks that closed 3% or more up: score the business (reused for 30 days), build a price plan, trail open paper stops -
-    see app/domain/mover_scan.py. Runs after the screener has stored the day's bars. Idempotent per stock and day."""
+    see app/domain/mover_scan.py. Waits for a screener run still in progress, since it needs the day's bars. Idempotent per stock and day."""
     run = job_tracker.current()
     now = datetime.now(ZoneInfo(settings.timezone))
     if mc.is_nse_closed(now.date()):
         run.skip("weekend or market holiday")
         return
+    _wait_for_screener()
+    now = datetime.now(ZoneInfo(settings.timezone))
     db = SessionLocal()
     try:
         try:

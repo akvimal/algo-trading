@@ -3930,3 +3930,32 @@ a.tape-dot {
     max-height: none;
   }
 }
+
+/* Scan: the folded filters and the chips for the ones in use. Opened, the dropdowns take their own row. */
+.filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.filter-more summary {
+  display: inline-flex;
+  list-style: none;
+  cursor: pointer;
+}
+.filter-more[open] {
+  flex-basis: 100%;
+}
+.filter-more[open] .filters {
+  margin-top: 8px;
+}
+.filter-chip {
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface-2);
+  color: var(--text);
+  font: inherit;
+  font-size: 12px;
+  padding: 3px 10px;
+  cursor: pointer;
+}

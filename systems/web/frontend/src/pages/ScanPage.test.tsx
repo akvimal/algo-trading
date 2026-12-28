@@ -180,6 +180,18 @@ describe("OI buildup", () => {
     expect(await screen.findByText("No stocks match")).toBeInTheDocument();
   });
 
+  it("shows a filter in use as a chip, and removing the chip undoes it", async () => {
+    const user = userEvent.setup();
+    renderAt("/scan");
+    await screen.findByTestId("oi-list");
+    const all = within(screen.getByTestId("oi-list")).getAllByTestId("oi-card").length;
+    expect(screen.queryByRole("button", { name: "Remove filter Call side" })).toBeNull();
+    await user.selectOptions(screen.getByLabelText("Call side"), "buying");
+    await user.click(screen.getByRole("button", { name: "Remove filter Call side" }));
+    expect(screen.getByLabelText("Call side")).toHaveValue("all");
+    expect(within(screen.getByTestId("oi-list")).getAllByTestId("oi-card")).toHaveLength(all);
+  });
+
   describe("At a zone (the nightly zone scan)", () => {
     const zoneRow = (symbol: string, over: object = {}) => ({
       symbol, exchange: "NSE", close: 2500, daily_trend: "down", weekly_trend: "down", tier: "A", zone_kind: "supply", zone_position: "approaching", zone_proximal: 2560, zone_distal: 2600,

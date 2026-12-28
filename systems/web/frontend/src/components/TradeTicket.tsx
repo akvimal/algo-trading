@@ -13,7 +13,7 @@ import { formatInr, formatPrice } from "../format";
 import { NOTES_MAX } from "../pages/journalModel";
 import {
   ACTION_WORD, PLAN_KINDS, analyzeTicket, buildOrder, checkList, cryptoLeverage, effectiveTicket, marketStateOf, optionsAvailable, planAvailable, planHint, planNudges, planRows,
-  planSide, planStatus,
+  orderName, planSide, planStatus,
   type Action, type BuildMeta, type DayBudget, type MarketState, type Moneyness, type PlanKind, type RegimeRead, type Ticket, type TicketContext,
 } from "../pages/tradeModel";
 import type { PriceField } from "../chart/ChartPane";
@@ -250,7 +250,7 @@ export function TradeTicket({ ticket: raw, onChange, ctx, meta, regime, budget, 
   const legsText = t.primaryStrike != null ? `${t.primaryStrike}${t.secondStrike != null && t.strategy !== "naked" ? ` / ${t.secondStrike}` : ""}` : null;
   const planSummary = simplifiedOption ? [instrumentLabel, legsText, limit ? "waits for a price" : "at the market"].filter(Boolean).join(" · ") : planNow?.text ?? "Set a stop and a target";
   const planTone: StepTone = simplifiedOption ? "na" : planNow?.tone === "ready" ? "good" : planNow?.tone === "warn" ? "warn" : "na";
-  const tradeSummary = `${ACTION_WORD(t.action)} ${ctx.symbol} · ${limit ? (t.entry.trim() ? `wait at ${t.entry}` : "wait for a price") : "at the market"}${a.riskAmount != null && !simplifiedOption ? ` · risk ${formatInr(a.riskAmount)}` : ""}`;
+  const tradeSummary = `${orderName(t, ctx.symbol)} · ${limit ? (t.entry.trim() ? `wait at ${t.entry}` : "wait for a price") : "at the market"}${a.riskAmount != null && !simplifiedOption ? ` · risk ${formatInr(a.riskAmount)}` : ""}`;
 
   async function submit() {
     // Re-derive from the current ticket: nothing captured from an earlier render is ever sent.
@@ -729,7 +729,7 @@ export function TradeTicket({ ticket: raw, onChange, ctx, meta, regime, budget, 
         </div>
       )}
       <button className="btn btn-primary" style={{ width: "100%" }} disabled={busy || a.errors.length > 0} onClick={() => void submit()}>
-        {busy ? "Placing…" : `${ACTION_WORD(t.action)} ${ctx.symbol}${limit ? ", wait for price" : ", paper order"}`}
+        {busy ? "Placing…" : `${orderName(t, ctx.symbol)}${limit ? ", wait for price" : ", paper order"}`}
       </button>
     </div>
   );

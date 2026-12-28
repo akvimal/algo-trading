@@ -387,7 +387,7 @@ describe("the page", () => {
     let t = await ticket();
     await waitFor(() => expect(within(t.getByRole("group", { name: "What to trade" })).getByRole("button", { name: "Option", pressed: true })).toBeInTheDocument());
     await user.type(t.getByLabelText("Stop-loss"), "900");
-    await user.click(t.getByRole("button", { name: /Buy NIFTY, paper order/ }));
+    await user.click(t.getByRole("button", { name: /Buy NIFTY call, paper order/ }));
     await waitFor(() => expect(posts("/option-groups/manual")).toHaveLength(1));
     t = within(await screen.findByTestId("ticket"));
     expect(within(t.getByRole("group", { name: "What to trade" })).getByRole("button", { name: "Option", pressed: true })).toBeInTheDocument();
@@ -1214,7 +1214,7 @@ describe("options", () => {
     await user.selectOptions(t.getByLabelText("Strike"), "OTM1");
     await user.type(t.getByLabelText("Stop-loss"), "990");
     await user.type(t.getByLabelText("Target"), "1030");
-    await user.click(t.getByRole("button", { name: /Buy NIFTY/ }));
+    await user.click(t.getByRole("button", { name: /Open NIFTY bull call spread/ }));
     return { user, t };
   };
 

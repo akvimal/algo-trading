@@ -116,4 +116,11 @@ describe("a strike picked from the option chain, on the ordinary ticket", () => 
     await userEvent.click(screen.getByRole("button", { name: "Choose by strike type instead" }));
     expect(screen.queryByTestId("picked-strike")).toBeNull();
   });
+
+  it("names the option on the order button, so a bearish view does not read as selling", async () => {
+    render(<Ordinary />);
+    expect(screen.getByRole("button", { name: "Buy NIFTY 23200 CE, paper order" })).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: /Sell/, pressed: false }));
+    expect(screen.getByRole("button", { name: "Buy NIFTY put, paper order" })).toBeInTheDocument();
+  });
 });

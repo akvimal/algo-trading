@@ -624,7 +624,8 @@ def token_message(expires_at: datetime, now: datetime, tz) -> Optional[tuple[str
     stamp = f"{local.day} {local.strftime('%b %H:%M')} IST"
     if now >= expires_at:
         return f"token-expired:{expires_at.isoformat()}", f"🔴 The Dhan access token expired ({stamp}). NSE and MCX live data and the end-of-day scans will fail until a new token is set."
-    if expires_at - now <= timedelta(hours=6):
+    # 5 hours, not 6: a day-old token is at 6 hours left just as the renewal window opens (00:00 IST), and this check can run before the renewal.
+    if expires_at - now <= timedelta(hours=5):
         left = expires_at - now
         hours, minutes = divmod(int(left.total_seconds() // 60), 60)
         return f"token-expiring:{expires_at.isoformat()}", f"🟠 The Dhan access token expires at {stamp}, in {hours}h {minutes:02d}m. Set a new one before then."

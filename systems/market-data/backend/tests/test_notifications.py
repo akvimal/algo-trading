@@ -187,6 +187,8 @@ def test_a_full_digest_stays_well_inside_telegrams_message_limit():
 def test_the_token_message_has_three_states_and_a_key_per_expiry():
     expiry = datetime(2026, 10, 6, 11, 0, tzinfo=timezone.utc)  # 16:30 IST
     assert n.token_message(expiry, expiry - timedelta(hours=7), IST) is None
+    assert n.token_message(expiry, expiry - timedelta(hours=5, minutes=51), IST) is None  # the renewal has not had its turn yet
+    assert n.token_message(expiry, expiry - timedelta(hours=5), IST) is not None
     key, text = n.token_message(expiry, expiry - timedelta(hours=2, minutes=5), IST)
     assert key == f"token-expiring:{expiry.isoformat()}" and "expires at 6 Oct 16:30 IST, in 2h 05m" in text
     key2, text2 = n.token_message(expiry, expiry + timedelta(minutes=1), IST)

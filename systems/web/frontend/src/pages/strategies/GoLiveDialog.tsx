@@ -7,7 +7,7 @@ import { Sheet } from "../../components/Sheet";
 import { useResource } from "../../hooks/useResource";
 import { isInHouse } from "../../strategies/model";
 
-type StrategyAccount = { live_trading_user_id: string | null; live_trading_enabled: boolean };
+type StrategyAccount = { live_trading_user_id: string | null; live_trading_enabled: boolean; kill_switch: boolean };
 
 /** null when the strategy has no account of its own (or none this user may see), which execution answers with a 404. */
 const getStrategyAccount = (id: string) =>
@@ -30,7 +30,9 @@ export function GoLiveDialog({ s, busy, onCancel, onConfirm }: { s: Strategy; bu
   const seesItsAccount = isAdmin || (s.created_by != null && s.created_by === decodeClaims(getToken() ?? "")?.sub);
 
   const checking = canBeReal(s) && account.loading;
-  const real = canBeReal(s) && Boolean(account.data?.live_trading_user_id && account.data.live_trading_enabled);
+  const liveOn = canBeReal(s) && Boolean(account.data?.live_trading_user_id && account.data.live_trading_enabled);
+  const heldBack = liveOn && Boolean(account.data?.kill_switch);
+  const real = liveOn && !heldBack;
   const unknown = canBeReal(s) && !checking && !account.data && (Boolean(account.error) || !seesItsAccount);
   const entersNow = isInHouse(s) && s.seed_on_activation && (reEnter || !s.last_signal_at);
 
@@ -43,6 +45,11 @@ export function GoLiveDialog({ s, busy, onCancel, onConfirm }: { s: Strategy; bu
         ) : real ? (
           <div className="notice error">
             <strong>Real money.</strong> Its signals will place orders with your broker.
+          </div>
+        ) : heldBack ? (
+          <div className="notice">
+            <strong>Paper for now.</strong> This strategy has live trading on, but the platform kill switch is on. Once the switch is turned off, its
+            signals will place real orders.
           </div>
         ) : unknown ? (
           <div className="notice error">Couldn't check whether this trades real money.</div>

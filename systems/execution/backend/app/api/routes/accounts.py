@@ -439,6 +439,9 @@ def _strategy_account_to_out(db: Session, row: db_models.StrategyAccount) -> dic
         "live_trading_consent_at": row.live_trading_consent_at.isoformat() if row.live_trading_consent_at is not None else None,
         "max_order_value": float(row.max_order_value) if row.max_order_value is not None else None,
         "max_daily_loss": float(row.max_daily_loss) if row.max_daily_loss is not None else None,
+        # Platform-wide: while on, no order is real whatever live_trading_enabled says. Sent here because
+        # GET /live-trading/status is admin-only and the owner needs to see it before starting a strategy.
+        "kill_switch": settings.live_trading_kill_switch,
         "updated_at": row.updated_at.isoformat(),
     }
 

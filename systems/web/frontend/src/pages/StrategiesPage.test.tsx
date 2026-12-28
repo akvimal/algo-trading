@@ -418,6 +418,15 @@ describe("Go live confirmation", () => {
     expect(dialog.getByRole("button", { name: "Go live with real money" })).toBeEnabled();
   });
 
+  it("says paper for now, and what changes later, while the kill switch is on", async () => {
+    strategies = [draft({})];
+    strategyAccount = { live_trading_user_id: "u1", live_trading_enabled: true, kill_switch: true };
+    const dialog = await open();
+    expect(await dialog.findByText("Paper for now.")).toBeInTheDocument();
+    expect(dialog.queryByText("Real money.")).not.toBeInTheDocument();
+    expect(dialog.getByRole("button", { name: "Start" })).toBeEnabled();
+  });
+
   it("says paper for options even with a live account", async () => {
     strategies = [draft({ instrument_type: "option" })];
     strategyAccount = { live_trading_user_id: "u1", live_trading_enabled: true };

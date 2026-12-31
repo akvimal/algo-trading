@@ -64,7 +64,8 @@ def test_two_calls_of_the_same_category_are_not_double_charged(monkeypatch):
         provider.get_ltp("TCS")
 
     assert len(sleeps) == 1
-    assert sleeps[0] == dhan.MIN_LTP_CALL_INTERVAL_SECONDS  # the category's own (larger) wait, not an extra global one on top
+    # The category's own (larger) wait, not an extra global one on top. Slightly under it: the real time between the two calls is taken off.
+    assert dhan.MIN_LTP_CALL_INTERVAL_SECONDS - 0.5 < sleeps[0] <= dhan.MIN_LTP_CALL_INTERVAL_SECONDS + 1e-6
 
 
 def test_global_gate_is_isolated_per_throttle_key(monkeypatch):

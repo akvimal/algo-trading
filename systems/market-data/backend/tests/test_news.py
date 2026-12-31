@@ -91,7 +91,7 @@ def test_generic_stock_news_falls_back_to_stale_cache_on_fetch_failure(monkeypat
     first = news.get_news("TCS", segment="NSE")
 
     news._cache.pop("TCS")  # simulate TTL expiry while keeping the stale-fallback path exercised
-    news._cache["TCS"] = (first, 0.0)  # re-seed as "stale" (fetched_at=0 is always expired)
+    news._cache["TCS"] = (first, float("-inf"))  # re-seed as "stale" (-inf is always expired; 0.0 is not on a freshly booted machine)
 
     def fail_fetch(feeds):
         raise RuntimeError("feed down")
@@ -175,7 +175,7 @@ def test_stale_cache_is_served_when_refresh_fails(monkeypatch):
     # Expire the cache, then make the next refresh fail - should fall back
     # to the stale copy instead of raising.
     underlying, (digest, _fetched_at) = "GOLDM", news._cache["GOLDM"]
-    news._cache[underlying] = (digest, 0.0)
+    news._cache[underlying] = (digest, float("-inf"))
 
     def failing_fetch(feeds):
         raise RuntimeError("all news feeds are down")
@@ -377,7 +377,7 @@ def test_unchanged_articles_skip_a_second_ai_call(monkeypatch):
     # Expire the cache (simulating the next refresh cycle) without changing
     # the underlying feed content at all.
     digest, _fetched_at = news._cache["BTCUSD"]
-    news._cache["BTCUSD"] = (digest, 0.0)
+    news._cache["BTCUSD"] = (digest, float("-inf"))
 
     second = news.get_news("BTCUSD")
     assert len(ai_calls) == 1  # no second OpenRouter call
@@ -399,7 +399,7 @@ def test_new_articles_trigger_a_fresh_ai_call(monkeypatch):
 
     # Expire the cache AND let a genuinely new article show up this time.
     digest, _fetched_at = news._cache["BTCUSD"]
-    news._cache["BTCUSD"] = (digest, 0.0)
+    news._cache["BTCUSD"] = (digest, float("-inf"))
     current_rows.append(_row("Bitcoin ETF sees fresh inflows"))
 
     news.get_news("BTCUSD")

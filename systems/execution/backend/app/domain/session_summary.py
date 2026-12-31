@@ -13,8 +13,10 @@ from uuid import UUID
 from sqlalchemy.orm import Session
 
 from app.adapters.db import models as db_models
+from app.domain import discipline_v2 as dv2
+from app.domain.discipline_load import load_trade_facts
 from app.domain.equity_history import compute_equity_stats, current_curve, to_point
-from app.domain.performance import TradeRecord, _has_plan, _realized_r, compute_discipline, compute_performance, day_key, load_manual_trades
+from app.domain.performance import TradeRecord, _has_plan, _realized_r, compute_performance, day_key, epoch_start, load_manual_trades
 
 STATS_DAYS = 30
 MAX_TRADES_LISTED = 8
@@ -171,9 +173,20 @@ def account_view(db: Session, user_id: UUID, segment: str, day_pnl: float, month
     }
 
 
+def _discipline_score(db: Session, user_id: UUID, segment: str) -> Optional[int]:
+    """The same number GET /discipline/{segment} shows: one trader, one discipline score, in the app and in Telegram."""
+    account = db.query(db_models.Account).filter_by(user_id=user_id, segment=segment, book="intraday").first()
+    since = epoch_start(db, account) if account is not None else None
+    cfg = dv2.DisciplineConfig.from_settings(
+        min_rr=float(account.min_reward_risk_ratio) if account is not None else 2.0,
+        daily_loss_limit=float(account.max_daily_loss) if account is not None and account.max_daily_loss is not None else None,
+    )
+    return dv2.summarize(dv2.evaluate_all(load_trade_facts(db, user_id, segment, since), cfg))["score"]
+
+
 def trader_day(db: Session, user_id: UUID, segment: str, day: date) -> dict:
     """The day's closed trades split into paper and live (each with a verdict per trade), the paper account's change, the last 30 days'
-    stats, what is still open, and the 30-day discipline score. `day` is an IST date."""
+    stats, what is still open, and the discipline score the app shows. `day` is an IST date."""
     everything = load_manual_trades(db, user_id, segment)
     manual = [t for t in everything if not t.auto_traded]
     today = [t for t in manual if day_key(t.exit_time) == day]
@@ -184,7 +197,7 @@ def trader_day(db: Session, user_id: UUID, segment: str, day: date) -> dict:
     paper_all = [t for t in manual if not t.live]
     day_pnl = sum(t.pnl_inr for t in today if not t.live and t.pnl_inr is not None)
     month_pnl = sum(t.pnl_inr for t in paper_all if t.pnl_inr is not None and (day_key(t.exit_time).year, day_key(t.exit_time).month) == (day.year, day.month))
-    score = compute_discipline(everything, 30).get("score")
+    score = _discipline_score(db, user_id, segment)
     return {
         "segment": segment,
         "day": day.isoformat(),

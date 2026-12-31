@@ -395,3 +395,10 @@ def test_paper_only_strategy_account_edits_are_unaffected(creds):
     row = strategy_row()
     put_strategy(row, StrategyAccountUpdate(capital_per_trade=5000, live_trading_enabled=False), user(ME))
     assert float(row.capital_per_trade) == 5000 and row.live_trading_enabled is False
+
+
+def test_strategy_account_response_reports_the_kill_switch(creds, monkeypatch):
+    row = strategy_row(live_trading_user_id=ME, live_trading_enabled=True, max_order_value=1000, max_daily_loss=500)
+    assert put_strategy(row, StrategyAccountUpdate(max_order_value=2000), user(ME))["kill_switch"] is False
+    monkeypatch.setattr(settings, "live_trading_kill_switch", True)
+    assert put_strategy(row, StrategyAccountUpdate(max_order_value=1500), user(ME))["kill_switch"] is True

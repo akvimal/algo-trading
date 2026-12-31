@@ -5,7 +5,7 @@ import { EquityChart } from "../../components/EquityChart";
 import { ErrorNotice, Signed, Skeleton } from "../../components/bits";
 import { Stat } from "../../components/Stat";
 import { formatDay, formatInr, formatPct, formatPnl, formatR, formatTime } from "../../format";
-import { curveChange, fillEquityCurve, graduation, type Trade } from "../portfolioModel";
+import { breakdowns, curveChange, fillEquityCurve, graduation, monthCalendar, type Trade } from "../portfolioModel";
 
 type Props = {
   equity: Resource<EquityHistory>;
@@ -56,6 +56,16 @@ export function OverviewTab({ equity, perf, elig, trades, book = "intraday" }: P
         {perf.error && <ErrorNotice error={perf.error} onRetry={perf.reload} />}
         {perf.data && !p && <p className="dim" style={{ margin: 0 }}>Numbers appear once you have closed a trade on this account.</p>}
         {p && (
+          <p className="faint" style={{ margin: "0 0 8px", fontSize: 12 }}>
+            Counts your own trades since the last account reset. Strategy and auto-trader trades are left out, so History can list more; the live-trading check also skips trades closed without costs.
+          </p>
+        )}
+        {p && p.trades < 20 && (
+          <p className="faint" style={{ margin: "0 0 8px", fontSize: 12 }}>
+            Too few trades to read much into these yet: {p.trades} so far.
+          </p>
+        )}
+        {p && (
           <div className="stats">
             <Stat label="Trades" value={p.trades} />
             <Stat label="Win rate" value={formatPct(p.win_rate_pct, 0)} hint={`${p.wins} won, ${p.losses} lost`} />
@@ -68,6 +78,8 @@ export function OverviewTab({ equity, perf, elig, trades, book = "intraday" }: P
       </div>
 
       {elig && <Graduation elig={elig} />}
+
+      {trades != null && trades.length > 0 && <Analysis trades={trades} />}
 
       <h2 className="section-title">Recent fills</h2>
       {trades == null ? (
@@ -87,6 +99,70 @@ export function OverviewTab({ equity, perf, elig, trades, book = "intraday" }: P
           ))}
         </div>
       )}
+    </div>
+  );
+}
+
+/** The calendar and the breakdowns are of the trades listed in History (the recent ones the page loads), not of the equity record. */
+function Analysis({ trades }: { trades: Trade[] }) {
+  const calendar = monthCalendar(trades);
+  return (
+    <div className="card" data-testid="analysis">
+      <h2 className="section-title" style={{ margin: "0 0 4px" }}>
+        Where it came from
+      </h2>
+      <p className="faint" style={{ margin: "0 0 10px", fontSize: 12 }}>
+        Over the {trades.length} closed trade{trades.length === 1 ? "" : "s"} in History. A handful of trades says little.
+      </p>
+      {calendar && (
+        <>
+          <strong style={{ fontSize: 13 }}>{new Date(`${calendar.month}-01T12:00:00Z`).toLocaleString("en-IN", { month: "long", year: "numeric" })}</strong>
+          <div className="pnl-calendar" style={{ margin: "6px 0 16px" }}>
+            {["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].map((d) => (
+              <span key={d} className="faint">
+                {d}
+              </span>
+            ))}
+            {Array.from({ length: calendar.blanks }, (_, i) => (
+              <span key={`blank-${i}`} />
+            ))}
+            {calendar.days.map((d) => (
+              <span key={d.date} className={`pnl-day ${d.pnl == null || d.pnl === 0 ? "" : d.pnl > 0 ? "up" : "dn"}`}>
+                <span className="faint">{d.day}</span>
+                {d.pnl != null && <Signed className="num" value={d.pnl} text={formatPnl(d.pnl)} />}
+              </span>
+            ))}
+          </div>
+        </>
+      )}
+      <div className="breakdowns">
+        {breakdowns(trades).map((b) => (
+          <div key={b.title} className="table-scroll">
+            <table className="t">
+              <thead>
+                <tr>
+                  <th>{b.title}</th>
+                  <th>Won/all</th>
+                  <th>Net P&amp;L</th>
+                </tr>
+              </thead>
+              <tbody>
+                {b.rows.map((r) => (
+                  <tr key={r.label}>
+                    <td>{r.label}</td>
+                    <td className="num">
+                      {r.wins}/{r.trades}
+                    </td>
+                    <td>
+                      <Signed value={r.pnl} text={formatPnl(r.pnl)} />
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        ))}
+      </div>
     </div>
   );
 }

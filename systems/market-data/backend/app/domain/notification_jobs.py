@@ -283,7 +283,7 @@ def check_oi_index_shift(db: Session, now: Optional[datetime] = None) -> dict:
 def oi_index_shift_symbols() -> list[str]:
     from app.domain.oi_strikes import RECORDED_UNDERLYINGS
 
-    return [s for symbols in RECORDED_UNDERLYINGS.values() for s in symbols]
+    return list(RECORDED_UNDERLYINGS["NSE"])  # the alert is about the indices; MCX is recorded but not alerted
 
 
 def send_oi_index_check() -> dict:

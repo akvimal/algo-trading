@@ -25,6 +25,7 @@ def trade(pnl, *, day=DAY, live=False, auto=False, order_type="limit", stop=95.0
 def run(monkeypatch, trades, open_count=0, account=None):
     monkeypatch.setattr(ss, "load_manual_trades", lambda db, user, seg, since=None: trades)
     monkeypatch.setattr(ss, "open_now", lambda db, user, seg: open_count)
+    monkeypatch.setattr(ss, "_discipline_score", lambda db, user, seg: 72)
     monkeypatch.setattr(ss, "unreviewed_count", lambda db, user, seg, day: 2)
     monkeypatch.setattr(ss, "account_view", lambda db, user, seg, day_pnl, month_pnl: account if account is not None else {"day_pnl": day_pnl, "month_pnl": month_pnl})
     return ss.trader_day(None, USER, "NSE", DAY)

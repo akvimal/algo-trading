@@ -1,0 +1,46 @@
+signals 253 priced 253 missing 0 | requests 0
+option points per index point on moves over 30: median 0.53 (the earlier estimate assumed 0.50)
+index points total +4237 | earlier option estimate Rs+137693 | average premium 147 | median stop 78 pts
+
+== bought option, slippage 0.0 pt per leg per side
+  all                    trades 253 win  42% before_costs  +129171 net  +112726 per_trade  +446 worst  -6903 worst_fall  -35669 without_best5   +44382
+  first half             trades 126 win  45% before_costs   +85313 net   +77123 per_trade  +612 worst  -6903 worst_fall  -35669 without_best5   +30417
+  second half            trades 127 win  39% before_costs   +43859 net   +35604 per_trade  +280 worst  -5850 worst_fall  -21697 without_best5   -27001
+  last 60 trading days   trades  84 win  36% before_costs   +22558 net   +17098 per_trade  +204 worst  -5850 worst_fall  -21697 without_best5   -32750
+  only trades within 1%  trades  96 win  31% before_costs   +21967 net   +15727 per_trade  +164 worst  -2545 worst_fall  -15109 without_best5   -25542
+
+== bought option, slippage 0.5 pt per leg per side
+  all                    trades 253 win  42% before_costs  +129171 net   +96281 per_trade  +381 worst  -6968 worst_fall  -37359 without_best5   +28262
+  first half             trades 126 win  45% before_costs   +85313 net   +68933 per_trade  +547 worst  -6968 worst_fall  -37359 without_best5   +22552
+  second half            trades 127 win  38% before_costs   +43859 net   +27349 per_trade  +215 worst  -5915 worst_fall  -22412 without_best5   -34931
+  last 60 trading days   trades  84 win  36% before_costs   +22558 net   +11638 per_trade  +139 worst  -5915 worst_fall  -22412 without_best5   -37885
+  only trades within 1%  trades  96 win  30% before_costs   +21967 net    +9487 per_trade   +99 worst  -2610 worst_fall  -16864 without_best5   -31457
+
+== debit spread 100 wide, slippage 0.0 pt per leg per side
+  all                    trades 253 win  40% before_costs   +33508 net     +618 per_trade    +2 worst  -2109 worst_fall  -17602 without_best5    -9955
+  first half             trades 126 win  44% before_costs   +21847 net    +5467 per_trade   +43 worst  -1424 worst_fall  -12308 without_best5    -3325
+  second half            trades 127 win  35% before_costs   +11661 net    -4849 per_trade   -38 worst  -2109 worst_fall   -9315 without_best5   -15018
+  last 60 trading days   trades  84 win  32% before_costs    +8554 net    -2366 per_trade   -28 worst  -1537 worst_fall   -7140 without_best5   -12116
+  only trades within 1%  trades  96 win  27% before_costs    +7738 net    -4742 per_trade   -49 worst  -1082 worst_fall  -11027 without_best5   -12655
+
+== debit spread 100 wide, slippage 0.5 pt per leg per side
+  all                    trades 253 win  37% before_costs   +33508 net   -32272 per_trade  -128 worst  -2239 worst_fall  -42851 without_best5   -42195
+  first half             trades 126 win  41% before_costs   +21847 net   -10913 per_trade   -87 worst  -1554 worst_fall  -21359 without_best5   -19055
+  second half            trades 127 win  33% before_costs   +11661 net   -21359 per_trade  -168 worst  -2239 worst_fall  -22506 without_best5   -30878
+  last 60 trading days   trades  84 win  31% before_costs    +8554 net   -13286 per_trade  -158 worst  -1667 worst_fall  -13809 without_best5   -22386
+  only trades within 1%  trades  96 win  26% before_costs    +7738 net   -17222 per_trade  -179 worst  -1212 worst_fall  -22467 without_best5   -24485
+
+== debit spread 200 wide, slippage 0.0 pt per leg per side
+  all                    trades 253 win  43% before_costs   +62478 net   +29588 per_trade  +117 worst  -3296 worst_fall  -18320 without_best5    +8980
+  first half             trades 126 win  45% before_costs   +40580 net   +24200 per_trade  +192 worst  -2623 worst_fall  -16295 without_best5    +7563
+  second half            trades 127 win  41% before_costs   +21898 net    +5388 per_trade   +42 worst  -3296 worst_fall  -13169 without_best5   -15207
+  last 60 trading days   trades  84 win  38% before_costs   +15753 net    +4833 per_trade   +58 worst  -2636 worst_fall  -10280 without_best5   -14592
+  only trades within 1%  trades  96 win  31% before_costs   +11950 net     -530 per_trade    -6 worst  -1641 worst_fall  -12486 without_best5   -16133
+
+== debit spread 200 wide, slippage 0.5 pt per leg per side
+  all                    trades 253 win  40% before_costs   +62478 net    -3302 per_trade   -13 worst  -3426 worst_fall  -35669 without_best5   -23260
+  first half             trades 126 win  44% before_costs   +40580 net    +7820 per_trade   +62 worst  -2753 worst_fall  -25005 without_best5    -8167
+  second half            trades 127 win  36% before_costs   +21898 net   -11122 per_trade   -88 worst  -3426 worst_fall  -18688 without_best5   -31067
+  last 60 trading days   trades  84 win  33% before_costs   +15753 net    -6087 per_trade   -72 worst  -2766 worst_fall  -13962 without_best5   -24862
+  only trades within 1%  trades  96 win  27% before_costs   +11950 net   -13010 per_trade  -136 worst  -1771 worst_fall  -23926 without_best5   -27963
+ALL DONE

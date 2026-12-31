@@ -1,0 +1,7 @@
+26835 3min candles; 94 days from 2026-08-13 to 2026-12-23; cost 4.0 pts
+3m zone inside 15m zone          n= 222 win= 28% gross= -1559 net= -2447 halves= -1606/  -841 no_best5= -3146 longs=  -940 shorts= -1507 medrisk=30
+    today: long points -25
+    today: short points -24
+same, 15m trend agreeing         n= 172 win= 27% gross=  -951 net= -1639 halves= -1143/  -496 no_best5= -2464 longs=  -570 shorts= -1069 medrisk=32
+15m zone only                    n= 252 win= 40% gross= -1192 net= -2200 halves= -1863/  -338 no_best5= -2933 longs=  -437 shorts= -1764 medrisk=46
+15m zone only, trend agreeing    n= 214 win= 34% gross= -1896 net= -2752 halves= -1933/  -820 no_best5= -3404 longs=  -583 shorts= -2169 medrisk=44

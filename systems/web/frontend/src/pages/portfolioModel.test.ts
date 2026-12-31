@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { EquityPoint, LiveEligibility, OptionGroup, Position } from "../api/types";
-import { bySetup, closedTrades, curveChange, disciplineBand, fillEquityCurve, graduation, unreviewed } from "./portfolioModel";
+import { NO_FILTER, breakdowns, monthCalendar, bySetup, closedTrades, curveChange, disciplineBand, fillEquityCurve, filterTrades, graduation, tradesCsv, unreviewed, type Trade } from "./portfolioModel";
 
 function pt(date: string, equity: number, reset = false): EquityPoint {
   return { snapshot_date: date, balance: equity, unrealized_pnl: 0, equity, is_reset_point: reset };
@@ -133,5 +133,45 @@ describe("graduation and discipline band", () => {
     expect(disciplineBand(80)).toBe("good");
     expect(disciplineBand(60)).toBe("fair");
     expect(disciplineBand(10)).toBe("low");
+  });
+});
+
+describe("history filter and export", () => {
+  const trade = (o: object) => ({ symbol: "NIFTY", action: "BUY", pnl: 10, exitTime: "2026-12-23T04:00:00Z", setupTag: null, exitReason: null, charges: null, ...o }) as unknown as Trade;
+  const rows = [trade({}), trade({ symbol: "ITC", pnl: -5, exitTime: "2026-12-20T20:00:00Z" })];
+
+  it("filters by symbol, result and IST day", () => {
+    expect(filterTrades(rows, { ...NO_FILTER, symbol: "itc" })).toHaveLength(1);
+    expect(filterTrades(rows, { ...NO_FILTER, result: "win" })).toEqual([rows[0]]);
+    expect(filterTrades(rows, { ...NO_FILTER, from: "2026-12-21", to: "2026-12-21" })).toEqual([rows[1]]); // 01:30 IST on the 21st
+  });
+
+  it("writes numbers as numbers and defuses text a spreadsheet would run", () => {
+    const line = tradesCsv([trade({ pnl: -5, setupTag: '=HYPERLINK("x")' })]).split("\r\n")[1];
+    expect(line).toContain(",-5,");
+    expect(line).toContain(`"'=HYPERLINK(""x"")"`);
+  });
+});
+
+describe("journal breakdowns", () => {
+  const trade = (pnl: number, exitTime: string, detail: object) => ({ pnl, exitTime, detail }) as unknown as Trade;
+  const rows = [
+    trade(100, "2026-12-23T05:00:00Z", { entryTime: "2026-12-23T04:00:00Z", minutes: 60, r: 1.5 }),
+    trade(-40, "2026-12-23T06:00:00Z", { entryTime: "2026-12-23T05:58:00Z", minutes: 2, r: null }),
+  ];
+
+  it("groups by the IST day and hour of entry, holding time and R", () => {
+    const by = Object.fromEntries(breakdowns(rows).map((b) => [b.title, b.rows]));
+    expect(by["By weekday"]).toEqual([{ label: "Wed", trades: 2, wins: 1, pnl: 60 }]);
+    expect(by["By hour of entry"].map((r) => r.label)).toEqual(["09:00", "11:00"]);
+    expect(by["By holding time"].map((r) => r.label)).toEqual(["Under 5 min", "30 min–2 h"]);
+    expect(by["R distribution"]).toEqual([{ label: "1R to 2R", trades: 1, wins: 1, pnl: 100 }]);
+  });
+
+  it("lays out the latest month from Monday", () => {
+    const cal = monthCalendar(rows)!;
+    expect([cal.month, cal.blanks, cal.days.length]).toEqual(["2026-12", 1, 31]);
+    expect(cal.days[22]).toEqual({ date: "2026-12-23", day: 23, pnl: 60 });
+    expect(monthCalendar([])).toBeNull();
   });
 });

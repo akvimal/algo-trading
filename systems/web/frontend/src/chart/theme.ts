@@ -26,6 +26,24 @@ export const prefersLight = (): boolean => {
   }
 };
 
+const fmt = (n: number): string => n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+/** Compact candle read-out: O/H/L/C then the change vs the previous close (or the open on the first bar). */
+export function ohlcLegend(
+  { prev, current }: { prev: { close: number } | null; current: { open: number; high: number; low: number; close: number } },
+): { title: { text: string; color: string }; value: { text: string; color: string } }[] {
+  const base = prev ? prev.close : current.open;
+  const diff = current.close - base;
+  const pct = base ? (diff / base) * 100 : 0;
+  const col = diff > 0 ? BUY : diff < 0 ? SELL : "#93a1b1";
+  const sign = diff > 0 ? "+" : "";
+  const item = (t: string, v: number) => ({ title: { text: t, color: col }, value: { text: fmt(v), color: col } });
+  return [
+    item("O ", current.open), item("H ", current.high), item("L ", current.low), item("C ", current.close),
+    { title: { text: "", color: col }, value: { text: `${sign}${fmt(diff)} (${sign}${pct.toFixed(2)}%)`, color: col } },
+  ];
+}
+
 export function chartStyles(light: boolean = prefersLight()): DeepPartial<Styles> {
   const c = light ? LIGHT : DARK;
   const accent = light ? "#0a6cb0" : ACCENT;
@@ -41,7 +59,9 @@ export function chartStyles(light: boolean = prefersLight()): DeepPartial<Styles
         high: { color: c.dim, textFamily: FONT_MONO }, low: { color: c.dim, textFamily: FONT_MONO },
         last: { upColor: BUY, downColor: SELL, noChangeColor: c.dim, text: { color: "#0e1319", family: FONT_MONO } },
       },
-      tooltip: { text: { color: c.dim, family: FONT_MONO } }, // the OHLC read-out sits over the candles: quiet, not bold white
+      // the OHLC read-out sits over the candles: quiet, not bold white. Short form:
+      // "O 22,792.45 H 22,792.50 L 22,792.35 C 22,769.15 -21.10 (-0.09%)"
+      tooltip: { text: { color: c.dim, family: FONT_MONO }, custom: ohlcLegend },
     },
     indicator: { tooltip: { text: { color: c.dim, family: FONT_SANS } }, lastValueMark: { show: false, text: { family: FONT_MONO } } },
     xAxis: { axisLine: { color: c.border }, tickLine: { color: c.border }, tickText: { color: c.dim, family: FONT_MONO } },

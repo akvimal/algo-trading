@@ -31,6 +31,14 @@ describe("workstation state", () => {
     expect(paneCount(DEFAULT_STATE)).toBe(1);
   });
 
+  it("gives a second chart a higher timeframe when it would only repeat the first", () => {
+    const two = setLayout(setSymbol(DEFAULT_STATE, 1, "NIFTY", "NSE"), "side");
+    expect(two.panes.map((p) => p.interval)).toEqual(["15min", "60min"]);
+    expect(two.links.interval).toBe(false);
+    // Two different instruments are being compared: they stay on one interval.
+    expect(setLayout(DEFAULT_STATE, "side").panes[1].interval).toBe("15min");
+  });
+
   it("saves and restores, and repairs whatever was saved wrong", () => {
     const s = setLayout(DEFAULT_STATE, "side");
     saveWorkstation(s);

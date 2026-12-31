@@ -70,6 +70,7 @@ from app.domain.position_manager import (
     _apply_realized_pnl,
     _indicator_history_window,
     _quotes_by_exchange,
+    touched,
     _resolve_capital_account,
     _resolve_signal_conflicts,
     _strategy_accounts_by_id,
@@ -764,6 +765,11 @@ def open_manual_option_group(
     entry_interval: Optional[str] = None,
     auto_traded: bool = False,
     positional: bool = False,
+    source: Optional[str] = None,
+    client_ref: Optional[str] = None,
+    spot_stop_loss_price: Optional[float] = None,
+    spot_target_price: Optional[float] = None,
+    size_lots: Optional[Callable] = None,
 ) -> db_models.OptionPositionGroup:
     """Manual tab (signal-generation's frontend) - option orders, bypassing
     signal-generation/signal-processing entirely (no auto-provisioned
@@ -792,6 +798,12 @@ def open_manual_option_group(
     label" reasoning as open_manual_position's own copy of this
     docstring note - it never changes leg selection/pricing here, which
     is always resolved fresh from a live quote regardless.
+
+    `source` keeps one caller's book apart: only open groups with the same source can be closed or flipped by this order.
+    `spot_stop_loss_price` / `spot_target_price`, when given, are written in the same commit as the group, so it can never exist
+    without them; the order is rejected if the price is already beyond either.
+    `size_lots(chain, leg, premium, spot, lot_size, account)`, when given, replaces `option_fixed_lots` with the lots it returns
+    for the bought leg; a string it returns instead rejects the order with that reason.
 
     `positional=True` is a multi-day hold (e.g. a weekly-expiry spread held
     for days): no intraday-window check, and the group opens with
@@ -909,7 +921,7 @@ def open_manual_option_group(
     # strategy_id=None keeps strategies' groups out; auto_traded keeps the spread bot's (which opens through here) and the person's own apart.
     open_groups = (
         db.query(db_models.OptionPositionGroup)
-        .filter_by(user_id=user_id, underlying_symbol=symbol, status="OPEN", strategy_id=None, auto_traded=auto_traded)
+        .filter_by(user_id=user_id, underlying_symbol=symbol, status="OPEN", strategy_id=None, auto_traded=auto_traded, source=source)
         .all()
     )
     groups_to_close, reject_reason = _resolve_signal_conflicts(open_groups, conflict_check)
@@ -967,6 +979,18 @@ def open_manual_option_group(
         db.commit()
         return row
 
+    spot_levels = [("stop-loss", spot_stop_loss_price, action == "BUY"), ("target", spot_target_price, action != "BUY")]
+    for label, level, must_be_below in spot_levels:
+        if level is None:
+            continue
+        if entry_spot_price is None or (level >= entry_spot_price if must_be_below else level <= entry_spot_price):
+            row = _reject_manual_group(
+                db, user_id, signal_id, symbol, segment, action, strategy_type,
+                f"{label} {num(level)} is not on the right side of the underlying price ({'unknown' if entry_spot_price is None else num(entry_spot_price)})",
+            )
+            db.commit()
+            return row
+
     # Don't actually close groups_to_close yet - see open_option_group's
     # identical comment for why (a rejection further below must never
     # persist these groups as already-CLOSED with nothing replacing them).
@@ -997,6 +1021,14 @@ def open_manual_option_group(
             db.commit()
             return row
         effective_capital = effective_capital / settings.usdinr_rate
+
+    if size_lots is not None:
+        sized = size_lots(chain, long_leg_dict, long_premium, entry_spot_price, lot_size, account)
+        if isinstance(sized, str):
+            row = _reject_manual_group(db, user_id, signal_id, symbol, segment, action, strategy_type, sized)
+            db.commit()
+            return row
+        option_fixed_lots = sized
 
     required_lots = option_fixed_lots if option_fixed_lots is not None else 1
     if effective_capital < sizing_basis * lot_size * required_lots:
@@ -1057,6 +1089,10 @@ def open_manual_option_group(
         entry_confidence=confidence,
         auto_traded=auto_traded,
         entry_interval=entry_interval,
+        source=source,
+        client_ref=client_ref,
+        spot_stop_loss_price=spot_stop_loss_price,
+        spot_target_price=spot_target_price,
     )
     # The real close, deferred from right after conflict resolution above -
     # see open_option_group's identical comment for why.
@@ -1074,6 +1110,9 @@ def open_manual_option_group(
             db.commit()
             return row
     db.add(group)
+    for field, level in (("spot_stop_loss", spot_stop_loss_price), ("spot_target", spot_target_price)):
+        if level is not None:
+            stop_rules.record_event(db, user_id=user_id, option_group_id=group_id, field=field, move="set", old_price=None, new_price=level, source="system")
 
     legs_to_write = [(long_leg_dict, long_symbol, long_premium)]
     if short_leg_dict:
@@ -1081,6 +1120,7 @@ def open_manual_option_group(
     for leg_dict, leg_symbol, premium in legs_to_write:
         db.add(
             db_models.Position(
+                source=source,
                 user_id=user_id,
                 signal_id=signal_id,
                 strategy_id=None,
@@ -1867,6 +1907,19 @@ def _evaluate_option_group_exits(
             (group.action == "BUY" and spot_cmp >= float(group.spot_target_price))
             or (group.action == "SELL" and spot_cmp <= float(group.spot_target_price))
         )
+        spot_key = (
+            (group.stop_loss_future_exchange, group.stop_loss_future_symbol)
+            if group.stop_loss_future_symbol is not None
+            else (group.exchange, group.underlying_symbol)
+        )
+        stop_touched = group.spot_stop_loss_price is not None and touched(
+            quotes, spot_key, float(group.spot_stop_loss_price), group.action != "BUY", (getattr(group, "id", None), "spot_stop")
+        )
+        target_touched = group.spot_target_price is not None and touched(
+            quotes, spot_key, float(group.spot_target_price), group.action == "BUY", (getattr(group, "id", None), "spot_target")
+        )
+        if not spot_sl_hit and not spot_target_hit:
+            spot_sl_hit, spot_target_hit = stop_touched, target_touched and not stop_touched
         if not (sl_hit or target_hit or spot_sl_hit or spot_target_hit):
             if (
                 group.spot_stop_loss_trailing_enabled

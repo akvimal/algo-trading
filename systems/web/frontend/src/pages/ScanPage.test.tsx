@@ -180,6 +180,18 @@ describe("OI buildup", () => {
     expect(await screen.findByText("No stocks match")).toBeInTheDocument();
   });
 
+  it("shows a filter in use as a chip, and removing the chip undoes it", async () => {
+    const user = userEvent.setup();
+    renderAt("/scan");
+    await screen.findByTestId("oi-list");
+    const all = within(screen.getByTestId("oi-list")).getAllByTestId("oi-card").length;
+    expect(screen.queryByRole("button", { name: "Remove filter Call side" })).toBeNull();
+    await user.selectOptions(screen.getByLabelText("Call side"), "buying");
+    await user.click(screen.getByRole("button", { name: "Remove filter Call side" }));
+    expect(screen.getByLabelText("Call side")).toHaveValue("all");
+    expect(within(screen.getByTestId("oi-list")).getAllByTestId("oi-card")).toHaveLength(all);
+  });
+
   describe("At a zone (the nightly zone scan)", () => {
     const zoneRow = (symbol: string, over: object = {}) => ({
       symbol, exchange: "NSE", close: 2500, daily_trend: "down", weekly_trend: "down", tier: "A", zone_kind: "supply", zone_position: "approaching", zone_proximal: 2560, zone_distal: 2600,
@@ -927,3 +939,41 @@ describe("early reversal", () => {
   });
 });
 
+
+describe("saved filters and export", () => {
+  it("saves the filters on screen, brings them back, deletes them, and exports what matches", async () => {
+    setToken(jwt({ sub: "u1", email: "me@x.com", exp: Math.floor(Date.now() / 1000) + 3600 }));
+    const user = userEvent.setup();
+    render(
+      <MemoryRouter initialEntries={["/scan"]}>
+        <AuthProvider>
+          <App />
+        </AuthProvider>
+      </MemoryRouter>,
+    );
+    const search = await screen.findByRole("searchbox", { name: "Search a symbol" });
+    await screen.findByRole("button", { name: "Export CSV (2)" });
+    await user.type(search, "TCS");
+    await user.click(screen.getByRole("button", { name: "Save these filters" }));
+    await user.type(screen.getByRole("textbox", { name: "Preset name" }), "Just TCS");
+    await user.click(screen.getByRole("button", { name: "Save" }));
+
+    await user.clear(search);
+    const preset = screen.getByRole("button", { name: "Just TCS" });
+    expect(preset).toHaveAttribute("aria-pressed", "false");
+    await user.click(preset);
+    expect(search).toHaveValue("TCS");
+
+    let saved: Blob | null = null;
+    URL.createObjectURL = vi.fn((b: Blob) => ((saved = b), "blob:x"));
+    URL.revokeObjectURL = vi.fn();
+    const click = vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(() => undefined);
+    await user.click(screen.getByRole("button", { name: "Export CSV (1)" }));
+    expect(click).toHaveBeenCalledTimes(1);
+    expect(saved).not.toBeNull();
+    click.mockRestore();
+
+    await user.click(screen.getByRole("button", { name: "Delete “Just TCS”" }));
+    expect(screen.queryByRole("button", { name: "Just TCS" })).not.toBeInTheDocument();
+  });
+});

@@ -634,6 +634,16 @@ export function planRows(t: Ticket, a: Analysis, ctx: TicketContext, today: Pret
 
 export const ACTION_WORD = (a: Action) => (a === "BUY" ? "Buy" : "Sell");
 
+/** What the order button and summary call the order. For an option, "Sell" is only the bearish view (a put is still bought), so the
+ * order is named by what it gets: the option, or the spread. */
+export function orderName(t: Ticket, symbol: string): string {
+  const bull = t.action === "BUY";
+  if (t.strategy === "future") return `${ACTION_WORD(t.action)} ${symbol}`;
+  if (t.strategy === "naked") return `Buy ${symbol} ${t.primaryStrike != null ? `${t.primaryStrike} ${bull ? "CE" : "PE"}` : bull ? "call" : "put"}`;
+  const spread = t.strategy === "credit_spread" ? (bull ? "bull put" : "bear call") : bull ? "bull call" : "bear put";
+  return `Open ${symbol} ${spread} spread`;
+}
+
 // How old a price is allowed to be before the page stops treating it as "live" and falls back to
 // showing none at all - matches useQuoteSocket's own MAX_TICK_AGE_MS. Both the pushed (WS) and
 // polled (REST) price sources can go stale in the same way: a value that was genuinely fresh when

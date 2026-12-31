@@ -18,6 +18,7 @@ import logging
 import struct
 import threading
 import time
+from collections import deque
 from datetime import datetime, timezone
 from typing import Optional
 
@@ -115,6 +116,9 @@ _last_error: Optional[str] = None
 _last_ticks: dict[tuple[str, str], dict] = {}  # (exchange, symbol) -> {price, ltt, received_at}
 _subscribed: set[tuple[str, str]] = set()  # (exchange, symbol) ever subscribed - re-sent on reconnect
 _tick_monotonic: dict[tuple[str, str], float] = {}  # (exchange, symbol) -> time.monotonic() of the latest tick, to judge its age without parsing a timestamp
+# Every recent tick, not just the latest: a price that touches a level and comes straight back is gone from _last_ticks before anyone polls.
+TICK_HISTORY_SECONDS = 60.0
+_tick_history: dict[tuple[str, str], deque] = {}  # (exchange, symbol) -> deque of (time.monotonic(), price)
 _symbol_by_segment_security: dict[tuple[str, str], tuple[str, str]] = {}  # (segment_key, security_id) -> (exchange, symbol)
 _ws_app: Optional["websocket.WebSocketApp"] = None
 
@@ -140,6 +144,14 @@ def fresh_price(exchange: str, symbol: str, max_age_seconds: float) -> Optional[
     if tick is None or at is None or (time.monotonic() - at) > max_age_seconds:
         return None
     return float(tick["price"])
+
+
+def price_range(exchange: str, symbol: str, seconds: float) -> Optional[tuple[float, float]]:
+    """(lowest, highest) price the feed received in the last `seconds`, else None."""
+    since = time.monotonic() - seconds
+    with _lock:
+        prices = [price for at, price in _tick_history.get((exchange, symbol), ()) if at >= since]
+    return (min(prices), max(prices)) if prices else None
 
 
 def feed_status() -> dict:
@@ -220,7 +232,11 @@ def _handle_ticker(parsed: dict) -> None:
             "received_at": datetime.now(timezone.utc).isoformat(),
         }
         _last_ticks[target] = tick
-        _tick_monotonic[target] = time.monotonic()
+        now = _tick_monotonic[target] = time.monotonic()
+        history = _tick_history.setdefault(target, deque())
+        history.append((now, tick["price"]))
+        while history[0][0] < now - TICK_HISTORY_SECONDS:
+            history.popleft()
     _publish_tick(target[0], target[1], tick)
 
 

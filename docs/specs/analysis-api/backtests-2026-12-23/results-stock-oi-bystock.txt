@@ -1,0 +1,41 @@
+216 stocks; 725 days, 99 left out around expiry
+216 stocks; halves split at 2025-07-16; 10-day hold
+
+LARGE LIQUID NAMES, whole period
+  RELIANCE     n= 32 fell= 34% (any day  53%)  not 3% up= 81% (any  80%)  avg fall=-0.18%
+  HDFCBANK     n= 29 fell= 52% (any day  48%)  not 3% up= 76% (any  78%)  avg fall=-0.86%
+  ICICIBANK    n= 35 fell= 43% (any day  44%)  not 3% up= 66% (any  75%)  avg fall=-1.48%
+  SBIN         n= 31 fell= 52% (any day  44%)  not 3% up= 71% (any  73%)  avg fall=+0.36%
+  INFY         n= 32 fell= 53% (any day  50%)  not 3% up= 72% (any  75%)  avg fall=+0.89%
+  TCS          n= 36 fell= 58% (any day  55%)  not 3% up= 75% (any  80%)  avg fall=+0.36%
+  ITC          n= 33 fell= 64% (any day  55%)  not 3% up= 94% (any  86%)  avg fall=+0.58%
+  AXISBANK     n= 34 fell= 41% (any day  45%)  not 3% up= 74% (any  73%)  avg fall=-0.86%
+  KOTAKBANK    n= 29 fell= 31% (any day  42%)  not 3% up= 76% (any  76%)  avg fall=-1.13%
+  LT           n= 27 fell= 59% (any day  50%)  not 3% up= 78% (any  73%)  avg fall=-0.15%
+  BHARTIARTL   n= 31 fell= 39% (any day  44%)  not 3% up= 65% (any  74%)  avg fall=-1.59%
+  TATASTEEL    n= 34 fell= 44% (any day  49%)  not 3% up= 74% (any  71%)  avg fall=-0.70%
+  MARUTI       n= 22 fell= 41% (any day  47%)  not 3% up= 68% (any  74%)  avg fall=-0.59%
+  BAJFINANCE   n= 27 fell= 48% (any day  50%)  not 3% up= 63% (any  70%)  avg fall=-1.10%
+  HINDUNILVR   n= 25 fell= 68% (any day  53%)  not 3% up= 96% (any  79%)  avg fall=+1.68%
+  SUNPHARMA    n= 22 fell= 45% (any day  44%)  not 3% up= 73% (any  75%)  avg fall=-1.37%
+
+15 BEST in the first half (of 163 with enough trades): first half, then the same stock in the second
+  BANKINDIA    n=  7 fell= 86% (any day  55%)  not 3% up=100% (any  66%)  avg fall=+4.22% | n= 11 fell= 64% (any day  44%)  not 3% up= 73% (any  63%)  avg fall=-0.80%
+  MANAPPURAM   n=  7 fell= 57% (any day  46%)  not 3% up= 71% (any  61%)  avg fall=+2.01% | n= 14 fell= 50% (any day  51%)  not 3% up= 71% (any  67%)  avg fall=-0.36%
+  PRESTIGE     n=  7 fell= 57% (any day  46%)  not 3% up= 71% (any  59%)  avg fall=+2.97% | n= 16 fell= 50% (any day  56%)  not 3% up= 62% (any  71%)  avg fall=-0.77%
+  ONGC         n= 11 fell= 82% (any day  55%)  not 3% up=100% (any  73%)  avg fall=+3.20% | n= 13 fell= 69% (any day  55%)  not 3% up=100% (any  80%)  avg fall=+1.44%
+  OFSS         n= 14 fell= 57% (any day  46%)  not 3% up= 79% (any  62%)  avg fall=+2.19% | n= 15 fell= 67% (any day  57%)  not 3% up= 80% (any  74%)  avg fall=+0.21%
+  AUROPHARMA   n= 11 fell= 64% (any day  48%)  not 3% up= 82% (any  72%)  avg fall=+2.87% | n= 12 fell= 33% (any day  39%)  not 3% up= 67% (any  64%)  avg fall=-1.85%
+  JIOFIN       n=  7 fell= 71% (any day  54%)  not 3% up= 71% (any  63%)  avg fall=+3.17% | n= 17 fell= 71% (any day  64%)  not 3% up= 82% (any  83%)  avg fall=+0.87%
+  RBLBANK      n= 10 fell= 70% (any day  50%)  not 3% up= 90% (any  67%)  avg fall=+2.80% | n= 14 fell= 29% (any day  41%)  not 3% up= 36% (any  61%)  avg fall=-2.38%
+  BANDHANBNK   n= 13 fell= 69% (any day  50%)  not 3% up= 85% (any  74%)  avg fall=+3.15% | n= 12 fell= 58% (any day  55%)  not 3% up= 83% (any  67%)  avg fall=+1.08%
+  WIPRO        n= 13 fell= 69% (any day  49%)  not 3% up= 85% (any  68%)  avg fall=+2.34% | n= 17 fell= 53% (any day  55%)  not 3% up= 71% (any  77%)  avg fall=-0.44%
+  COFORGE      n= 15 fell= 53% (any day  35%)  not 3% up= 80% (any  53%)  avg fall=+1.48% | n= 12 fell= 42% (any day  41%)  not 3% up= 50% (any  59%)  avg fall=-2.95%
+  AUBANK       n= 18 fell= 61% (any day  46%)  not 3% up= 83% (any  69%)  avg fall=+2.08% | n= 14 fell= 50% (any day  46%)  not 3% up= 71% (any  70%)  avg fall=+0.70%
+  NATIONALUM   n=  9 fell= 56% (any day  47%)  not 3% up= 67% (any  63%)  avg fall=+1.44% | n= 17 fell= 41% (any day  44%)  not 3% up= 71% (any  59%)  avg fall=-1.77%
+  HINDUNILVR   n= 12 fell= 75% (any day  47%)  not 3% up=100% (any  79%)  avg fall=+2.23% | n= 13 fell= 62% (any day  58%)  not 3% up= 92% (any  79%)  avg fall=+1.18%
+  HAL          n= 18 fell= 61% (any day  50%)  not 3% up= 78% (any  64%)  avg fall=+0.86% | n= 17 fell= 53% (any day  51%)  not 3% up= 76% (any  72%)  avg fall=-0.68%
+those 15      first  half: average edge over the stock's own days +2.82%, fell 66% against 48%
+those 15      second half: average edge over the stock's own days -0.05%, fell 53% against 51%
+all eligible  first  half: average edge over the stock's own days -0.33%, fell 47% against 48%
+all eligible  second half: average edge over the stock's own days +0.12%, fell 51% against 51%

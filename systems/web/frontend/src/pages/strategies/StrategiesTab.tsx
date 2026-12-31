@@ -1,17 +1,18 @@
 import { useState } from "react";
 import { ApiError } from "../../api/http";
 import {
-  createStrategy, deleteStrategy, updateStrategy, type ActiveWindow, type ContractDayFilter, type CounterSignalPolicy, type DuplicateSignalPolicy,
+  createStrategy, deleteStrategy, listStrategyPerformance, updateStrategy, type ActiveWindow, type ContractDayFilter, type CounterSignalPolicy, type DuplicateSignalPolicy,
   type Horizon, type InstrumentType, type OptionPositionStyle, type OptionSlScope, type OptionStrikeMoneyness, type Rule, type Strategy,
-  type StrategyFields, type StrategyStatus, type Weekday,
+  type StrategyFields, type StrategyPerformance, type StrategyStatus, type Weekday,
 } from "../../api/strategies";
 import type { Segment } from "../../api/types";
 import { Empty, ErrorNotice, Skeleton } from "../../components/bits";
 import { TextField } from "../../components/Field";
 import { SEGMENTS } from "../../config";
-import { formatDay, formatTime } from "../../format";
-import type { Resource } from "../../hooks/useResource";
-import { STOP_LOSS_METHOD_LABEL, WEEKDAYS, isInHouse, strategySummary, validateStopLoss, validateStrategyCore, validateWindows } from "../../strategies/model";
+import { formatDay, formatPct, formatPnl, formatTime, tone } from "../../format";
+import { useResource, type Resource } from "../../hooks/useResource";
+import { GoLiveDialog } from "./GoLiveDialog";
+import { INTERVALS, STOP_LOSS_METHOD_LABEL, WEEKDAYS, isInHouse, strategySummary, validateStopLoss, validateStrategyCore, validateWindows } from "../../strategies/model";
 
 const STOP_LOSS_METHODS: NonNullable<Strategy["stop_loss_method"]>[] = ["previous_candle", "percent", "indicator", "breakeven"];
 const STOP_LOSS_INTERVALS = ["1min", "3min", "5min", "15min", "25min", "30min", "60min"] as const;
@@ -22,6 +23,32 @@ type Draft = {
   optionSlScope: OptionSlScope; fixedLots: string; useMargin: boolean; contractDayFilter: ContractDayFilter; duplicatePolicy: DuplicateSignalPolicy;
   counterPolicy: CounterSignalPolicy; windows: ActiveWindow[]; weekdays: Weekday[]; seedOnActivation: boolean;
 };
+
+/** The rule's name and the candle size it reads: two strategies on one instrument often differ only in that. */
+function ruleLine(s: Strategy, rules: Rule[]): string {
+  if (!s.rule) return "no rule";
+  const interval = rules.find((r) => r.id === s.rule_id)?.interval;
+  const label = INTERVALS.find((i) => i.value === interval)?.label;
+  return label ? `${s.rule.name} · ${label} candles` : s.rule.name;
+}
+
+function PerformanceLine({ s, p }: { s: Strategy; p: StrategyPerformance | undefined }) {
+  const open = p?.trades_open ? ` · ${p.trades_open} open` : "";
+  if (!p || p.trades_closed === 0) return <p className="faint" style={{ margin: "0 0 6px" }}>No closed trades yet{open}</p>;
+  const pnl = p.total_realized_pnl;
+  const money = s.segment === "CRYPTO" ? formatPnl(pnl, 2).replace("₹", "$") : formatPnl(pnl);
+  return (
+    <p style={{ margin: "0 0 6px" }}>
+      P&L <strong className={tone(pnl)}>{money}</strong> · Win rate <strong>{formatPct(p.win_rate, 0)}</strong>
+      <span className="faint">
+        {" "}
+        · {p.trades_closed} closed trade
+        {p.trades_closed === 1 ? "" : "s"}
+        {open}
+      </span>
+    </p>
+  );
+}
 
 function blankDraft(): Draft {
   return {
@@ -279,7 +306,7 @@ function DraftForm({ draft, onChange, rules, prefix }: { draft: Draft; onChange:
 }
 
 function StatusControls({ s, onSet, busy }: { s: Strategy; onSet: (status: StrategyStatus, resetEngineRun: boolean) => void; busy: boolean }) {
-  const [reseed, setReseed] = useState(false);
+  const [confirming, setConfirming] = useState(false);
   if (s.status === "live") {
     return (
       <button className="btn btn-small" disabled={busy} onClick={() => onSet("paused", false)}>
@@ -289,17 +316,20 @@ function StatusControls({ s, onSet, busy }: { s: Strategy; onSet: (status: Strat
   }
   return (
     <>
-      {isInHouse(s) && (
-        <label className="check" style={{ display: "inline-flex", marginRight: 8 }}>
-          <input type="checkbox" checked={reseed} onChange={(e) => setReseed(e.target.checked)} />
-          <span className="faint" style={{ fontSize: 12 }}>
-            Re-enter now
-          </span>
-        </label>
-      )}
-      <button className="btn btn-small btn-primary" disabled={busy} onClick={() => onSet("live", reseed)}>
+      <button className="btn btn-small btn-primary" disabled={busy} onClick={() => setConfirming(true)}>
         Go live
       </button>
+      {confirming && (
+        <GoLiveDialog
+          s={s}
+          busy={busy}
+          onCancel={() => setConfirming(false)}
+          onConfirm={(reset) => {
+            setConfirming(false);
+            onSet("live", reset);
+          }}
+        />
+      )}
     </>
   );
 }
@@ -312,6 +342,7 @@ export function StrategiesTab({ strategies, rules }: { strategies: Resource<Stra
   const [confirmDelete, setConfirmDelete] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const performance = useResource(listStrategyPerformance, []);
   const patch = (setter: (d: Draft) => void, cur: Draft) => (p: Partial<Draft>) => setter({ ...cur, ...p });
 
   async function create() {
@@ -429,11 +460,14 @@ export function StrategiesTab({ strategies, rules }: { strategies: Resource<Stra
           ) : (
             <>
               <p className="faint" style={{ margin: "6px 0 2px" }}>
-                {isInHouse(s) ? (s.rule?.name ?? "no rule") : `${s.source_type}${s.source_rule_name ? ` · ${s.source_rule_name}` : ""}`}
+                {isInHouse(s) ? ruleLine(s, rules.data ?? []) : `${s.source_type}${s.source_rule_name ? ` · ${s.source_rule_name}` : ""}`}
               </p>
               <p className="faint" style={{ margin: "0 0 6px" }}>
                 {strategySummary(s)}
+                {strategies.data!.filter((o) => o.name === s.name).length > 1 ? ` · created ${formatDay(s.created_at)} ${formatTime(s.created_at)}` : ""}
               </p>
+              {performance.data && <PerformanceLine s={s} p={performance.data.find((p) => p.strategy_id === s.id)} />}
+              {performance.error && !performance.data && <p className="faint" style={{ margin: "0 0 6px" }}>P&L and win rate couldn't be loaded.</p>}
               <p className="faint" style={{ margin: "0 0 6px", fontSize: 12 }}>
                 {s.last_scan_at ? `Last scanned ${formatDay(s.last_scan_at)} ${formatTime(s.last_scan_at)}` : s.last_signal_at ? `Last signal ${formatDay(s.last_signal_at)} ${formatTime(s.last_signal_at)}` : "No activity yet"}
               </p>

@@ -173,8 +173,6 @@ export function oiStripItems(
     const ls = solid.filter((l) => l.kind === kind).sort((a, b) => a.rank - b.rank);
     if (ls.length) kv(tag, ls.map((l) => fmtPrice(l.price)).join(" · "));
   }
-  if (s.total_call_buildup) items.push({ t: "pill", text: `${BUILDUP_ICON[s.total_call_buildup]} CE ${BUILDUP_ABBR[s.total_call_buildup]}`, tone: buildupTone(s.total_call_buildup, "CE") });
-  if (s.total_put_buildup) items.push({ t: "pill", text: `${BUILDUP_ICON[s.total_put_buildup]} PE ${BUILDUP_ABBR[s.total_put_buildup]}`, tone: buildupTone(s.total_put_buildup, "PE") });
   const k = flowSkew(s.total_call_oi_change_5m, s.total_call_oi, s.total_put_oi_change_5m, s.total_put_oi);
   if (k) {
     const v = skewView(k);

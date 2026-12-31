@@ -78,6 +78,12 @@ def sync_todo(db: Session, user_id: UUID, key: str, category: str, active: bool,
     db.commit()
 
 
+def reminders_on(db: Session, user_id: UUID) -> bool:
+    """False once the person has switched the trade-review reminders off (execution.settings)."""
+    row = db.query(db_models.Settings.review_reminders).filter(db_models.Settings.user_id == user_id).first()
+    return row is None or row[0] is not False
+
+
 def unreviewed_total(db: Session, user_id: UUID, now: Optional[datetime] = None) -> int:
     """Closed manual trades of the last month, any segment, with no 'what went wrong' review yet."""
     since = (now or _now()) - timedelta(days=REVIEW_WINDOW_DAYS)
@@ -100,7 +106,7 @@ def unreviewed_total(db: Session, user_id: UUID, now: Optional[datetime] = None)
 
 def refresh_todos(db: Session, user_id: UUID) -> None:
     """Bring the self-clearing to-dos up to date. Cheap; run when the inbox is opened or counted."""
-    n = unreviewed_total(db, user_id)
+    n = unreviewed_total(db, user_id) if reminders_on(db, user_id) else 0
     sync_todo(
         db, user_id, REVIEW_TODO_KEY, "review", n > 0,
         title=f"{n} closed trade{'s' if n != 1 else ''} not reviewed yet",

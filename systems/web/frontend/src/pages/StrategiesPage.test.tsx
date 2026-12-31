@@ -21,6 +21,8 @@ let indicators: any[];
 let rules: any[];
 let strategies: any[];
 let signals: any[];
+let performance: any[];
+let strategyAccount: any;
 let seq: number;
 
 const sent = (method: string, part: string) => calls.filter((c) => c.method === method && c.url.includes(part));
@@ -32,6 +34,8 @@ beforeEach(() => {
   rules = [];
   strategies = [];
   signals = [];
+  performance = [];
+  strategyAccount = null;
   seq = 0;
   vi.stubGlobal(
     "fetch",
@@ -84,6 +88,8 @@ beforeEach(() => {
           return json(null, 204);
         }
       }
+      if (url.includes("/accounts/strategy/")) return strategyAccount ? json(strategyAccount) : json({ detail: "no dedicated account" }, 404);
+      if (url.includes("/strategies/performance")) return json(performance);
       if (url.includes("/strategies")) {
         if (method === "GET") return json(strategies);
         if (method === "POST") {
@@ -347,12 +353,104 @@ describe("Strategies", () => {
     renderAt("/more/strategies?tab=strategies");
     const row = within(await screen.findByTestId("strategy-row"));
     await user.click(row.getByRole("button", { name: "Go live" }));
+    expect(sent("PATCH", "/strategies/s1")).toHaveLength(0);
+    const dialog = within(screen.getByRole("dialog"));
+    await user.click(dialog.getByRole("button", { name: "Cancel" }));
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    await user.click(row.getByRole("button", { name: "Go live" }));
+    await user.click(await within(screen.getByRole("dialog")).findByRole("button", { name: "Start" }));
     await waitFor(() => expect(sent("PATCH", "/strategies/s1")).toHaveLength(1));
     expect(sent("PATCH", "/strategies/s1")[0].body).toEqual({ status: "live" });
     expect(await row.findByText("live")).toBeInTheDocument();
     await user.click(row.getByRole("button", { name: "Pause" }));
     await waitFor(() => expect(sent("PATCH", "/strategies/s1")).toHaveLength(2));
     expect(sent("PATCH", "/strategies/s1")[1].body).toEqual({ status: "paused" });
+  });
+});
+
+describe("Strategy performance", () => {
+  const card = (id: string, segment: string, instrument_type: string) => ({
+    id, name: id, source_type: "chartink", source_rule_name: null, horizon: "intraday", instrument_type, segment, status: "live", rule_id: null, rule: null,
+    stop_loss_method: null, target_percent: null, fixed_lots: null, active_windows: [], active_weekdays: [], contract_day_filter: "any",
+    option_position_style: "spread", option_strike_moneyness: "ATM", option_sl_scope: "combined", last_scan_at: null, last_signal_at: null, created_at: "",
+  });
+
+  it("shows P&L and win rate from closed trades, in dollars for crypto", async () => {
+    strategies = [card("nse", "NSE", "future"), card("btc", "CRYPTO", "future"), card("new", "NSE", "option")];
+    performance = [
+      { strategy_id: "nse", trades_open: 1, trades_closed: 4, win_rate: 75, total_realized_pnl: 1710 },
+      { strategy_id: "btc", trades_open: 0, trades_closed: 1, win_rate: 0, total_realized_pnl: -12.5 },
+    ];
+    renderAt("/more/strategies");
+    await screen.findByText("+₹1,710");
+    const [nse, btc, fresh] = screen.getAllByTestId("strategy-row");
+    expect(nse).toHaveTextContent("Win rate 75% · 4 closed trades · 1 open");
+    expect(btc).toHaveTextContent("P&L −$12.50 · Win rate 0% · 1 closed trade");
+    expect(fresh).toHaveTextContent("No closed trades yet");
+  });
+});
+
+describe("Go live confirmation", () => {
+  const draft = (over: object) => ({
+    id: "s1", name: "Momentum", source_type: "chartink", source_rule_name: null, horizon: "intraday", instrument_type: "future", segment: "NSE", status: "draft",
+    rule_id: null, rule: null, stop_loss_method: null, target_percent: null, fixed_lots: null, active_windows: [], active_weekdays: [], contract_day_filter: "any",
+    option_position_style: "spread", option_strike_moneyness: "ATM", option_sl_scope: "combined", seed_on_activation: false, created_by: "u1",
+    last_scan_at: null, last_signal_at: null, created_at: "", ...over,
+  });
+  const open = async () => {
+    const user = userEvent.setup();
+    renderAt("/more/strategies");
+    await user.click(await screen.findByRole("button", { name: "Go live" }));
+    return within(screen.getByRole("dialog"));
+  };
+
+  it("says paper when the strategy has no account of its own", async () => {
+    strategies = [draft({})];
+    const dialog = await open();
+    expect(await dialog.findByText("Paper trading.")).toBeInTheDocument();
+  });
+
+  it("says real money when its account has live trading on", async () => {
+    strategies = [draft({})];
+    strategyAccount = { live_trading_user_id: "u1", live_trading_enabled: true };
+    const dialog = await open();
+    expect(await dialog.findByText("Real money.")).toBeInTheDocument();
+    expect(dialog.getByRole("button", { name: "Go live with real money" })).toBeEnabled();
+  });
+
+  it("says paper for now, and what changes later, while the kill switch is on", async () => {
+    strategies = [draft({})];
+    strategyAccount = { live_trading_user_id: "u1", live_trading_enabled: true, kill_switch: true };
+    const dialog = await open();
+    expect(await dialog.findByText("Paper for now.")).toBeInTheDocument();
+    expect(dialog.queryByText("Real money.")).not.toBeInTheDocument();
+    expect(dialog.getByRole("button", { name: "Start" })).toBeEnabled();
+  });
+
+  it("says paper for options even with a live account", async () => {
+    strategies = [draft({ instrument_type: "option" })];
+    strategyAccount = { live_trading_user_id: "u1", live_trading_enabled: true };
+    const dialog = await open();
+    expect(dialog.getByText("Paper trading.")).toBeInTheDocument();
+  });
+
+  it("does not claim paper for someone else's strategy, whose account it cannot see", async () => {
+    strategies = [draft({ created_by: "someone-else" })];
+    const dialog = await open();
+    expect(await dialog.findByText("Couldn't check whether this trades real money.")).toBeInTheDocument();
+  });
+
+  it("explains Re-enter now and sends the reset when ticked", async () => {
+    strategies = [draft({ source_type: "in_house", seed_on_activation: true, last_signal_at: "2026-12-01T05:00:00Z" })];
+    const dialog = await open();
+    expect(dialog.getByText(/so it takes the current trend again/)).toBeInTheDocument();
+    expect(dialog.queryByText(/without waiting for a new signal/)).not.toBeInTheDocument();
+    const user = userEvent.setup();
+    await user.click(dialog.getByRole("checkbox"));
+    expect(dialog.getByText(/without waiting for a new signal/)).toBeInTheDocument();
+    await user.click(await dialog.findByRole("button", { name: "Start" }));
+    await waitFor(() => expect(sent("PATCH", "/strategies/s1")).toHaveLength(1));
+    expect(sent("PATCH", "/strategies/s1")[0].body).toEqual({ status: "live", reset_engine_run: true });
   });
 });
 
@@ -395,7 +493,7 @@ describe("navigating between tabs", () => {
   it("is reached from More", async () => {
     const user = userEvent.setup();
     renderAt("/more");
-    await user.click(await screen.findByRole("link", { name: /Strategies/ }));
+    await user.click(await within(await screen.findByRole("main")).findByRole("link", { name: /Strategies/ }));
     expect(await screen.findByRole("heading", { name: "Strategies" })).toBeInTheDocument();
   });
 });

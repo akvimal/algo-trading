@@ -10,6 +10,7 @@ import type { ChartPaneHandle, DrawTool, PlanLine, PriceField, RangeMsg, Structu
 import { STRUCTURE_TIMEFRAMES, loadIndicatorParams, loadIndicators, loadStructures, loadTools, resetStructureForInterval, saveIndicatorParams, saveIndicators, saveStructure, STRUCTURE_KEY_B, saveTools, structureIsOn, toggleStructureOn, type StructureConfig } from "../chart/config";
 import { ACCENT, BUY, SELL } from "../chart/colors";
 import { AlertBar } from "../chart/AlertBar";
+import { PriceAlertBar } from "../chart/PriceAlertBar";
 import { AnalysisTools } from "../chart/AnalysisTools";
 import type { AiReadHandle } from "../chart/AiReadPanel";
 import { OiTools } from "../chart/OiTools";
@@ -21,6 +22,7 @@ import { IndicatorMenu } from "../chart/IndicatorMenu";
 import { ViewToggles } from "../chart/ViewToggles";
 import { announceAlert, prepareAlertChannel } from "../chart/notify";
 import { StructureMenu } from "../chart/StructureMenu";
+import { OptionChainPanel, type ChainPick } from "../components/OptionChainPanel";
 import { AutoTrader } from "../components/AutoTrader";
 import { loadAutoTraderVisible } from "../autotrader/model";
 import { ErrorNotice, Signed, Skeleton } from "../components/bits";
@@ -30,6 +32,7 @@ import { NotesPanel } from "../components/NotesPanel";
 import { buildNoteContext } from "../components/notesModel";
 import { loadAiRead } from "../chart/aiReadStore";
 import { PositionCard } from "../components/PositionCard";
+import { PositionStrip } from "../components/PositionStrip";
 import { composeTradePicture, type PictureLevels } from "../chart/tradePicture";
 import { TradeStages } from "../components/TradeStages";
 import { TICKET_WIDTH, clampTicketWidth, loadTicketWidth, saveTicketWidth } from "../workstation/ticketWidth";
@@ -54,6 +57,7 @@ import { usePaneData } from "../workstation/usePaneData";
 import { WORKSTATION_QUERY, useMediaQuery } from "../workstation/useMediaQuery";
 import { dayPnl } from "./todayModel";
 import { PRESETS, analyzeTicket, defaultLevel, EMPTY_TICKET, emptyTicketFor, instrumentFor, isFresh, type Ticket } from "./tradeModel";
+import { suggestLevel, type Suggestion } from "./levelSuggestion";
 import { groupsApi, positionsApi } from "../api/rupees";
 
 // The chart library is large and only this screen needs it, so it loads on demand.
@@ -172,10 +176,8 @@ export function TradePage() {
   // ---- the person's own trades, drawn on the charts and listed in the ticket ----
   const ticketOpen = ws.ticketOpen || !wide;
   const segmentKey = (twoUp ? [ws.panes[0].segment, ws.panes[1].segment] : [ws.panes[0].segment]).filter((s, i, a) => a.indexOf(s) === i).join(",");
-  // Needed whenever the "My trades" chart overlay is on OR the ticket is open (which shows the
-  // active instrument's own open positions/groups beneath the order form) - either on its own
-  // already justifies the fetch, so this is not gated behind both.
-  const tradeRows = useResource(() => loadChartTrades(segmentKey.split(",") as Segment[]), [segmentKey], { pollMs: 5_000, enabled: tools.tradesOn || ticketOpen });
+  // Always read: the positions strip under the charts shows open trades whether or not the overlay or the ticket is on.
+  const tradeRows = useResource(() => loadChartTrades(segmentKey.split(",") as Segment[]), [segmentKey], { pollMs: 5_000 });
   const chartTrades = useMemo(
     () => [0, 1].map((i) => (tools.tradesOn && tradeRows.data ? toChartTrades(ws.panes[i].symbol, tradeRows.data.positions, tradeRows.data.groups, 0) : [])),
     [tools.tradesOn, tradeRows.data, ws.panes[0].symbol, ws.panes[1].symbol], // eslint-disable-line react-hooks/exhaustive-deps
@@ -327,6 +329,14 @@ export function TradePage() {
     // not yank a ticket already in progress here; it takes effect on the next instrument change.
   }, [activeSpec.symbol, activeSpec.segment]);
 
+  // A price tapped in the option chain: that option goes on the ticket, to be placed from there. The platform only buys single options, so a
+  // call is a bullish order and a put a bearish one. Entry, stop and target belong to a side, so they are dropped when the side changes.
+  function pickFromChain({ optionType, strike, expiry }: ChainPick) {
+    const action = optionType === "CE" ? "BUY" : "SELL";
+    setTicket((t) => ({ ...t, ...(t.action === action ? {} : { entry: "", stop: "", target: "" }), action, strategy: "naked", primaryStrike: strike, secondStrike: null, expiry }));
+    document.querySelector('[data-testid="ticket"]')?.scrollIntoView?.({ block: "start" });
+  }
+
   const activeData = datas[active];
   const activePrice = priceOf(active);
   // Open positions/groups for the active instrument specifically, shown compactly in the ticket -
@@ -365,7 +375,21 @@ export function TradePage() {
     return lines;
   }, [analysis?.entry, analysis?.stop, analysis?.target, ticket.orderType]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  // A price alert being set from one chart's bell. It belongs to that instrument: a chart that now shows another one closes it.
+  const [alertDraft, setAlertDraft] = useState<{ pane: 0 | 1; exchange: string; symbol: string; value: string; picking: boolean } | null>(null);
+  const alerting = alertDraft && datas[alertDraft.pane].symbol === alertDraft.symbol && datas[alertDraft.pane].exchange === alertDraft.exchange ? alertDraft : null;
+  function openPriceAlert(i: 0 | 1) {
+    const { exchange, symbol } = datas[i];
+    if (!exchange || !symbol) return;
+    const price = priceOf(i);
+    setAlertDraft({ pane: i, exchange, symbol, value: price == null ? "" : String(Number(price.toFixed(2))), picking: false });
+  }
+
   function onPick(price: number) {
+    if (alerting?.picking) {
+      setAlertDraft({ ...alerting, value: String(price), picking: false });
+      return;
+    }
     if (levelPick) {
       const level = levelPick;
       setLevelPick(null);
@@ -390,18 +414,23 @@ export function TradePage() {
     pickingField: levelPick && levelPick.tradeId === tradeId ? levelPick.field : null,
     onAddLine: (field: "stop" | "target") => addOpenLevel(kind, tradeId, long, field),
     onPick: (field: "stop" | "target" | null) => {
+      setAlertDraft((d) => (d ? { ...d, picking: false } : d));
       setPickField(null);
       setLevelPick(field ? { kind, tradeId, long, field } : null);
     },
   });
-  // One click fills the stop and target that are still empty from the chart's typical move and the person's minimum reward-to-risk.
-  // The price "Suggest" first put on each field, so the ticket can offer a way back to it after the person has dragged or typed over it.
-  const [suggested, setSuggested] = useState<Partial<Record<PriceField, number>>>({});
+  // "Suggest" on the ticket: a price from the chart's zones, else its typical move. Kept with its reason, so the ticket can say where it came
+  // from and offer a way back to it after the person has dragged or typed over it.
+  const [suggested, setSuggested] = useState<Partial<Record<PriceField, Suggestion>>>({});
   function addLine(field: PriceField) {
-    const level = defaultLevel(field, ticket.action, activePrice, paneRefs[active].current?.typicalMove() ?? null, ctx?.minRR);
-    if (level != null) {
-      setSuggested((cur) => ({ ...cur, [field]: level }));
-      setLevel(field, level);
+    const pane = paneRefs[active].current;
+    const suggestion = suggestLevel({
+      field, action: ticket.action, price: activePrice, entry: ticket.orderType === "limit" ? analysis?.entry : null, stop: analysis?.stop,
+      typicalMove: pane?.typicalMove() ?? null, minRR: ctx?.minRR, zones: pane?.zones() ?? [],
+    });
+    if (suggestion) {
+      setSuggested((cur) => ({ ...cur, [field]: suggestion }));
+      setLevel(field, suggestion.price);
     }
   }
 
@@ -422,9 +451,9 @@ export function TradePage() {
     window.clearTimeout(flashTimer.current);
     flashTimer.current = window.setTimeout(() => setFlash(null), 8_000);
   }
-  function setAlert(trigger: Trigger | null) {
+  function setAlert(trigger: Trigger | null, interval?: string) {
     if (trigger) prepareAlertChannel(); // a click, so the browser lets it wake the sound and ask about notifications
-    paneRefs[active].current?.setSelectedAlert(trigger);
+    paneRefs[active].current?.setSelectedAlert(trigger, interval);
   }
   const chooseTool = (t: DrawTool | null) => {
     setTool(t);
@@ -605,10 +634,12 @@ export function TradePage() {
         budget={account?.max_daily_loss != null && today.data ? { limit: account.max_daily_loss, lostToday: Math.max(0, -today.data.realized) } : null}
         pickField={pickField}
         onPickField={(f) => {
+          setAlertDraft((d) => (d ? { ...d, picking: false } : d));
           setLevelPick(null);
           setPickField(f);
         }}
         onAddLine={addLine}
+        tradeSymbol={activeData.resolved?.trade_symbol ?? null}
         today={pretrade.data ?? null}
         waitingHere={
           mine.length > 0
@@ -764,6 +795,25 @@ export function TradePage() {
             getAlerts={() => shown.flatMap((i) => (paneRefs[i].current?.listAlerts() ?? []).map((a) => ({ ...a, ...(shown.length > 1 ? { where: ws.panes[i].symbol } : {}), pane: i })))}
             onDisarm={(a) => paneRefs[(a as ArmedAlert & { pane?: number }).pane ?? active].current?.disarmAlert(a.id)}
           />
+          {alerting && (
+            <PriceAlertBar
+              key={`${alerting.exchange}:${alerting.symbol}`}
+              exchange={alerting.exchange}
+              symbol={alerting.symbol}
+              price={priceOf(alerting.pane)}
+              value={alerting.value}
+              onValue={(value) => setAlertDraft({ ...alerting, value })}
+              picking={alerting.picking}
+              onPicking={(picking) => {
+                if (picking) {
+                  setPickField(null);
+                  setLevelPick(null);
+                }
+                setAlertDraft({ ...alerting, picking });
+              }}
+              onClose={() => setAlertDraft(null)}
+            />
+          )}
           {levelNote && (
             <div className={`ws-flash ${levelNote.error ? "error" : ""}`} role={levelNote.error ? "alert" : "status"} data-testid="level-note">
               {levelNote.text}
@@ -820,6 +870,7 @@ export function TradePage() {
                   active={active === i}
                   showActive={twoUp}
                   maximized={focus === i}
+                  onPriceAlert={d.exchange && d.symbol ? () => openPriceAlert(i) : undefined}
                   onToggleMaximize={twoUp ? () => setMaximized((m) => (m === i ? null : i)) : undefined}
                 />
                 {d.error && !d.exchange && <ErrorNotice error={d.error as never} onRetry={d.reloadResolve} />}
@@ -854,7 +905,7 @@ export function TradePage() {
                       pricePan={!wide && pricePanOn}
                       zoneAlert={tools.zoneAlert}
                       drawingsHidden={tools.drawingsHidden}
-                      pickField={active === i ? (levelPick?.field ?? pickField) : null}
+                      pickField={alerting?.picking ? (alerting.pane === i ? "alert" : null) : active === i ? (levelPick?.field ?? pickField) : null}
                       onPick={onPick}
                       onPlanMove={setLevel}
                       onDrawingChange={(s) => {
@@ -904,6 +955,7 @@ export function TradePage() {
             />
           )}
           </div>
+          <PositionStrip positions={tradeRows.data?.positions ?? []} groups={tradeRows.data?.groups ?? []} onChanged={tradeRows.reload} />
           {!wide && drawBar}
           {/* No key on the instrument: it remounted the panel (folding it shut) whenever a click made the other chart active. The panel
               clears its own draft when the segment or symbol changes. */}
@@ -930,7 +982,7 @@ export function TradePage() {
           </p>
         </div>
 
-        {(autoTraderVisible || ticketOpen) && wide && (
+        {ticketOpen && wide && (
           <div
             className="ws-resize"
             role="separator"
@@ -951,7 +1003,7 @@ export function TradePage() {
             }}
           />
         )}
-        {(autoTraderVisible || ticketOpen) && (
+        {ticketOpen && (
           <aside className="ws-ticket" aria-label={autoTraderVisible ? "Trade panel" : "Order ticket"} style={wide ? { width: ticketW } : undefined}>
             {autoTraderVisible && (
               <div className="chips" role="tablist" aria-label="Trade panel" style={{ marginBottom: 12 }}>
@@ -965,8 +1017,6 @@ export function TradePage() {
             )}
             {autoTraderVisible && asideTab === "auto" ? (
               <AutoTrader segment={activeSpec.segment} symbol={activeSpec.symbol} contracts={instrumentFor(activeSpec.symbol, activeSpec.segment) === "future"} />
-            ) : !ticketOpen ? (
-              <p className="dim">The ticket is hidden - turn it back on from Layers ▾.</p>
             ) : (
               <>
             <h1 className="ws-h1">Trade {activeSpec.symbol}</h1>
@@ -1040,6 +1090,14 @@ export function TradePage() {
               </>
             )}
               </>
+            )}
+            {ticketOpen && activeSpec.segment === "NSE" && (
+              <OptionChainPanel
+                exchange="NSE"
+                symbol={activeSpec.symbol}
+                // Only where there is an ordinary order form to take it: not with a trade already open, real money on, the auto-trader up or Scan's option form.
+                onPick={ctx && !live && !hasOpenForInstrument && tradesKnown && !optionFormHere && !(autoTraderVisible && asideTab === "auto") ? pickFromChain : undefined}
+              />
             )}
           </aside>
         )}

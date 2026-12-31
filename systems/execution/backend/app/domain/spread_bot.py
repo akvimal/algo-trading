@@ -174,6 +174,14 @@ def lots_for(balance: float, risk_pct: float, max_loss_per_unit: float, lot_size
     return lots
 
 
+def contract_lot_size(deps: "BotDeps", chain: dict, spread: dict) -> float:
+    """The lot size of the long leg's own contract (0 if it cannot be told). Asking for the underlying instead answers 1 for an index,
+    which sizes the order lot-size times too large."""
+    leg = next((s.get(spread["side"]) for s in chain["strikes"] if s["strike"] == spread["long_strike"]), None)
+    contract = deps.resolve_symbol(EXCHANGE, leg["security_id"]) if leg and leg.get("security_id") else None
+    return (deps.get_lot_size(EXCHANGE, contract) or 0) if contract else 0
+
+
 def combined_levels(spread: dict) -> tuple[float, float]:
     """The spread's own stop and target, as the combined premium (long leg minus short leg, negative for a credit): the same arithmetic the Scan
     ticket uses for its % of max loss / % of max profit."""
@@ -196,7 +204,8 @@ class BotDeps:
     get_json: Callable  # (path, params) -> dict | None (None = not found); raises on a failure
     get_expiry_list: Callable  # (exchange, symbol) -> list[str] | None
     get_option_chain: Callable  # (exchange, symbol, expiry) -> dict | None
-    get_lot_size: Callable  # (exchange, symbol) -> float | None
+    get_lot_size: Callable  # (exchange, contract symbol) -> float | None
+    resolve_symbol: Callable  # (exchange, security_id) -> contract symbol | None
     open_group: Callable  # (db, user_id, symbol, action, strategy, primary_strike, second_strike, expiry, lots, notes) -> OptionPositionGroup
     set_spot_stop: Callable  # (db, user_id, group_id, price)
     set_combined_stop: Callable
@@ -222,7 +231,7 @@ def default_deps() -> BotDeps:
             trend_followed=False, risk_managed=True, auto_traded=True,
         )
 
-    return BotDeps(get_json, get_expiry_list, get_option_chain, get_lot_size, open_group, update_group_spot_stop_loss, update_group_stop_loss, update_group_target)
+    return BotDeps(get_json, get_expiry_list, get_option_chain, get_lot_size, resolve_symbol_by_security_id, open_group, update_group_spot_stop_loss, update_group_stop_loss, update_group_target)
 
 
 def _record(db: Session, user_id, symbol, outcome, reason, votes=None, detail=None, group_id=None, now=None) -> None:
@@ -380,7 +389,10 @@ def _enter(db, cfg, deps: BotDeps, account, symbol, bias, why, votes, detail, no
     if isinstance(spread, str):
         _record(db, user_id, symbol, "skipped", f"{why}; but {spread}", votes, detail, now=now)
         return "skipped"
-    lot_size = deps.get_lot_size(EXCHANGE, symbol) or 0
+    lot_size = contract_lot_size(deps, chain, spread)
+    if not lot_size:
+        _record(db, user_id, symbol, "skipped", f"{why}; but the contract's lot size could not be read", votes, detail, now=now)
+        return "skipped"
     per_trade = float(account.capital_per_trade) if account.capital_per_trade is not None else None
     lots = lots_for(float(account.current_balance), float(cfg.risk_pct), spread["max_loss_per_unit"], lot_size, per_trade)
     detail = {**detail, "expiry": expiry, "lot_size": lot_size, "lots": lots, **spread}

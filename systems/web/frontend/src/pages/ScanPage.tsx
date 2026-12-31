@@ -1,8 +1,10 @@
-import { useEffect, useMemo, useState } from "react";
+import { Fragment, useEffect, useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { api, ApiError } from "../api/http";
 import { AnalysisPanel } from "../components/AnalysisPanel";
 import { SavedReads } from "../components/SavedReads";
+import { FilterBar, type ActiveFilter } from "../components/FilterBar";
+import { PresetBar } from "../components/PresetBar";
 import { StockActions } from "../components/StockActions";
 import { WatchlistView } from "../components/WatchlistView";
 import { createCustomScreen, deleteCustomScreen, listCustomScreens, previewCustomScreen, runCustomScreen, updateCustomScreen } from "../api/customScreens";
@@ -22,6 +24,7 @@ import {
 import {
   EMPTY_FORM, EXAMPLE_CONDITIONS, INDEX_OPTIONS, defToForm, filterSummary, formToDef, sortScreens, usesIntraday, validateForm, type CustomScreenForm,
 } from "./customScreenModel";
+import { downloadCsv, matchesCsv, oiCsv, screenerCsv } from "./scanExtras";
 
 const TABS = [
   { id: "oi", label: "OI buildup" },
@@ -70,6 +73,11 @@ function Select<T extends string>({ label, value, onChange, options }: { label: 
   );
 }
 
+/** The chip for a dropdown that is filtering, or nothing while it is at its "show everything" value. */
+function chipFor<T extends string>(label: string, value: T, off: T, options: { value: T; label: string }[], clear: () => void): ActiveFilter[] {
+  return value === off ? [] : [{ label, value: options.find((o) => o.value === value)?.label ?? value, clear }];
+}
+
 function SearchBox({ value, onChange }: { value: string; onChange: (v: string) => void }) {
   return (
     <label className="select-field" style={{ flex: "1 1 160px" }}>
@@ -88,6 +96,56 @@ function useShown(resetKey: string): [number, () => void] {
 
 const sideOptions = [{ value: "all" as const, label: "All" }, ...ACTIVITY_ORDER.map((a) => ({ value: a, label: ACTIVITY_LABEL[a] }))];
 
+const SCAN_VIEW = "scan.oi.view";
+const OI_COLUMNS: { label: string; sort: OiSort; value: (r: OiRow) => number | null }[] = [
+  { label: "Price chg", sort: "price", value: (r) => r.price_change_pct },
+  { label: "Call OI chg", sort: "call_oi", value: (r) => r.call_oi_change_pct },
+  { label: "Put OI chg", sort: "put_oi", value: (r) => r.put_oi_change_pct },
+];
+
+function OiTable({ rows, sort, onSort }: { rows: OiRow[]; sort: OiSort; onSort: (s: OiSort) => void }) {
+  const head = (label: string, key: OiSort) => (
+    <th aria-sort={sort === key ? (key === "symbol" ? "ascending" : "descending") : undefined}>
+      <button className="link-btn" onClick={() => onSort(key)}>
+        {label}
+        {sort === key ? (key === "symbol" ? " ↑" : " ↓") : ""}
+      </button>
+    </th>
+  );
+  return (
+    <div className="card table-scroll" data-testid="oi-table">
+      <table className="t">
+        <thead>
+          <tr>
+            {head("Symbol", "symbol")}
+            <th>Price</th>
+            {OI_COLUMNS.map((c) => (
+              <Fragment key={c.sort}>{head(c.label, c.sort)}</Fragment>
+            ))}
+            {head("Put/call", "pcr")}
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((r) => (
+            <tr key={r.symbol}>
+              <td>
+                <Link to={`/trade?symbol=${encodeURIComponent(r.symbol)}&segment=NSE`}>{r.symbol}</Link>
+              </td>
+              <td className="num">{formatPrice(r.spot_price)}</td>
+              {OI_COLUMNS.map((c) => (
+                <td key={c.sort}>
+                  <Signed value={c.value(r)} text={formatPct(c.value(r), 1, true)} />
+                </td>
+              ))}
+              <td className="num">{r.pcr == null ? "–" : r.pcr.toFixed(2)}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
 function OiScan() {
   const data = useResource(() => api<OiBuildup>("marketData", "/oi-buildup?history_days=10"), []);
   const [f, setF] = useState<OiFilters>(OI_DEFAULTS);
@@ -101,6 +159,20 @@ function OiScan() {
   // Only one card's chart is open at a time - it is a live quote socket, so this bounds the page to one.
   // Placing a trade is the Trade page's job: a card's trade icon links there.
   const [expanded, setExpanded] = useState<string | null>(null);
+
+  // A table shows many stocks at once; cards carry the history and chart. The choice is remembered.
+  const [table, setTable] = useState(() => localStorage.getItem(SCAN_VIEW) === "table");
+  const chooseView = (next: boolean) => {
+    localStorage.setItem(SCAN_VIEW, next ? "table" : "cards");
+    setTable(next);
+  };
+
+  const zoneOptions: { value: ZoneFilter; label: string }[] = [
+    { value: "all", label: "Any stock" },
+    { value: "shortlist", label: "Shortlist (tier A and B)" },
+    { value: "any", label: "Any zone (A, B and C)" },
+  ];
+  const setZone = (zone: ZoneFilter) => setF({ ...f, zone, sort: zone === "all" ? (f.sort === "zone" ? "call_oi" : f.sort) : "zone" });
 
   return (
     <div className="stack">
@@ -152,19 +224,6 @@ function OiScan() {
       )}
       <div className="filters">
         <SearchBox value={f.search} onChange={(search) => setF({ ...f, search })} />
-        <Select<ZoneFilter>
-          label="At a zone"
-          value={f.zone}
-          onChange={(zone) => setF({ ...f, zone, sort: zone === "all" ? (f.sort === "zone" ? "call_oi" : f.sort) : "zone" })}
-          options={[
-            { value: "all", label: "Any stock" },
-            { value: "shortlist", label: "Shortlist (tier A and B)" },
-            { value: "any", label: "Any zone (A, B and C)" },
-          ]}
-        />
-        <Select label="Call side" value={f.call} onChange={(call) => setF({ ...f, call })} options={sideOptions} />
-        <Select label="Put side" value={f.put} onChange={(put) => setF({ ...f, put })} options={sideOptions} />
-        <Select<TradeFilter> label="My trades" value={tradeFilter} onChange={setTradeFilter} options={TRADE_FILTER_OPTIONS} />
         <Select<OiSort>
           label="Sort by"
           value={f.sort}
@@ -181,6 +240,29 @@ function OiScan() {
           ]}
         />
       </div>
+      <FilterBar
+        active={[
+          ...chipFor("At a zone", f.zone, "all", zoneOptions, () => setZone("all")),
+          ...chipFor("Call side", f.call, "all", sideOptions, () => setF({ ...f, call: "all" })),
+          ...chipFor("Put side", f.put, "all", sideOptions, () => setF({ ...f, put: "all" })),
+          ...chipFor("My trades", tradeFilter, "any", TRADE_FILTER_OPTIONS, () => setTradeFilter("any")),
+        ]}
+        onClearAll={() => {
+          setF({ ...f, call: "all", put: "all", zone: "all", sort: f.sort === "zone" ? "call_oi" : f.sort });
+          setTradeFilter("any");
+        }}
+      >
+        <Select<ZoneFilter>
+          label="At a zone"
+          value={f.zone}
+          onChange={setZone}
+          options={zoneOptions}
+        />
+        <Select label="Call side" value={f.call} onChange={(call) => setF({ ...f, call })} options={sideOptions} />
+        <Select label="Put side" value={f.put} onChange={(put) => setF({ ...f, put })} options={sideOptions} />
+        <Select<TradeFilter> label="My trades" value={tradeFilter} onChange={setTradeFilter} options={TRADE_FILTER_OPTIONS} />
+      </FilterBar>
+      <PresetBar storageKey="scan.presets.oi" defaults={OI_DEFAULTS} filters={f} trade={tradeFilter} onApply={(filters, trade) => { setF(filters); setTradeFilter(trade); }} />
       {f.zone !== "all" && (
         <p className="faint" style={{ margin: 0, fontSize: 12 }} data-testid="zone-help">
           {zoneScan.error
@@ -234,6 +316,18 @@ function OiScan() {
             <Empty title="No stocks match">Try clearing a filter.</Empty>
           ) : (
             <>
+              <div className="chips" role="group" aria-label="Layout">
+                <button aria-pressed={!table} onClick={() => chooseView(false)}>
+                  Cards
+                </button>
+                <button aria-pressed={table} onClick={() => chooseView(true)}>
+                  Table
+                </button>
+                <button onClick={() => downloadCsv(`oi-scan-${data.data!.snapshot_date}.csv`, oiCsv(rows, zones, data.data!.snapshot_date))}>Export CSV ({rows.length})</button>
+              </div>
+              {table ? (
+                <OiTable rows={visible(rows, shown)} sort={f.sort} onSort={(sort) => setF({ ...f, sort })} />
+              ) : (
               <div className="stack" data-testid="oi-list">
                 {visible(rows, shown).map((r) => (
                   <OiCard
@@ -247,6 +341,7 @@ function OiScan() {
                   />
                 ))}
               </div>
+              )}
               {shown < rows.length && (
                 <button className="btn" onClick={more}>
                   Show more ({rows.length - shown} left)
@@ -486,6 +581,14 @@ function ScreenerScan() {
   const counts = data.data ? universeCounts(data.data.rows, f.liquid) : null;
   const liquidityKnown = data.data ? haveLiquidity(data.data.rows) : true;
 
+  const rsOptions: { value: RsCut; label: string }[] = [
+    { value: "any", label: "Any" },
+    { value: "10", label: "Top 10%" },
+    { value: "20", label: "Top 20%" },
+    { value: "40", label: "Top 40%" },
+  ];
+  const setRs = (rs: RsCut) => setF({ ...f, rs, sort: rs === "any" ? (f.sort === "rs" ? "d5" : f.sort) : "rs" });
+
   return (
     <div className="stack">
       <div className="oi-signal">
@@ -509,20 +612,6 @@ function ScreenerScan() {
       )}
       <div className="filters">
         <SearchBox value={f.search} onChange={(search) => setF({ ...f, search })} />
-        <Select label="Trend" value={f.regime} onChange={(regime) => setF({ ...f, regime })} options={regimeOptions} />
-        <Select<RsCut>
-          label="Relative strength (12-1 month)"
-          value={f.rs}
-          onChange={(rs) => setF({ ...f, rs, sort: rs === "any" ? (f.sort === "rs" ? "d5" : f.sort) : "rs" })}
-          options={[
-            { value: "any", label: "Any" },
-            { value: "10", label: "Top 10%" },
-            { value: "20", label: "Top 20%" },
-            { value: "40", label: "Top 40%" },
-          ]}
-        />
-        <Select label="52-week range" value={f.proximity} onChange={(proximity) => setF({ ...f, proximity })} options={proximityOptions} />
-        <Select<TradeFilter> label="My trades" value={tradeFilter} onChange={setTradeFilter} options={TRADE_FILTER_OPTIONS} />
         <Select<ScreenerSort>
           label="Sort by"
           value={f.sort}
@@ -541,6 +630,29 @@ function ScreenerScan() {
           ]}
         />
       </div>
+      <FilterBar
+        active={[
+          ...chipFor("Trend", f.regime, "all", regimeOptions, () => setF({ ...f, regime: "all" })),
+          ...chipFor("Relative strength", f.rs, "any", rsOptions, () => setRs("any")),
+          ...chipFor("52-week range", f.proximity, "all", proximityOptions, () => setF({ ...f, proximity: "all" })),
+          ...chipFor("My trades", tradeFilter, "any", TRADE_FILTER_OPTIONS, () => setTradeFilter("any")),
+        ]}
+        onClearAll={() => {
+          setF({ ...f, regime: "all", rs: "any", proximity: "all", sort: f.sort === "rs" ? "d5" : f.sort });
+          setTradeFilter("any");
+        }}
+      >
+        <Select label="Trend" value={f.regime} onChange={(regime) => setF({ ...f, regime })} options={regimeOptions} />
+        <Select<RsCut>
+          label="Relative strength (12-1 month)"
+          value={f.rs}
+          onChange={setRs}
+          options={rsOptions}
+        />
+        <Select label="52-week range" value={f.proximity} onChange={(proximity) => setF({ ...f, proximity })} options={proximityOptions} />
+        <Select<TradeFilter> label="My trades" value={tradeFilter} onChange={setTradeFilter} options={TRADE_FILTER_OPTIONS} />
+      </FilterBar>
+      <PresetBar storageKey="scan.presets.screener" defaults={SCREENER_DEFAULTS} filters={f} trade={tradeFilter} onApply={(filters, trade) => { setF(filters); setTradeFilter(trade); }} />
       {data.loading && <Skeleton lines={6} />}
       {data.error && <ErrorNotice error={data.error} onRetry={data.reload} />}
       {data.data && (
@@ -566,6 +678,9 @@ function ScreenerScan() {
             <Empty title="No stocks match">Try clearing a filter.</Empty>
           ) : (
             <>
+              <div className="chips">
+                <button onClick={() => downloadCsv(`screener-${data.data!.snapshot_date}.csv`, screenerCsv(rows, data.data!.snapshot_date ?? ""))}>Export CSV ({rows.length})</button>
+              </div>
               <div className="stack" data-testid="screener-list">
                 {visible(rows, shown).map((r) => (
                   <ScreenerCard
@@ -857,6 +972,13 @@ function CustomScreenScan() {
           <div className="filters" style={{ marginTop: 8 }}>
             <Select<TradeFilter> label="My trades" value={tradeFilter} onChange={setTradeFilter} options={TRADE_FILTER_OPTIONS} />
           </div>
+          {result.matches.length > 0 && (
+            <div className="chips" style={{ marginBottom: 8 }}>
+              <button onClick={() => downloadCsv(`screen-${result.snapshot_date ?? "latest"}.csv`, matchesCsv(result.matches.filter((m) => matchesTradeFilter(statusOf(trades.map, m.symbol), tradeFilter)), result.snapshot_date))}>
+                Export CSV
+              </button>
+            </div>
+          )}
           {result.snapshot_date && result.matches.length === 0 ? (
             <Empty title="No matches">Try a different condition, or loosen the filters.</Empty>
           ) : (

@@ -556,6 +556,36 @@ class OiSwingShadow(Base):
     mae_r = Column(Float)
 
 
+class OiSpreadShadow(Base):
+    """A paper bear call spread after a two-day short build-up. Never drives an order. See migration 080 and app/domain/oi_spread_shadow.py."""
+
+    __tablename__ = "oi_spread_shadow"
+    __table_args__ = (UniqueConstraint("symbol", "snapshot_date"), {"schema": SCHEMA})
+
+    id = Column(BigInteger, primary_key=True, autoincrement=True)
+    snapshot_date = Column(Date, nullable=False)
+    symbol = Column(Text, nullable=False)
+    ref_close = Column(Float, nullable=False)
+    price_change_pct = Column(Float, nullable=False)
+    oi_change_pct = Column(Float, nullable=False)
+    created_at = Column(TIMESTAMP(timezone=True), server_default=func.now())
+    entry_spot = Column(Float)
+    expiry = Column(Date)
+    short_strike = Column(Float)
+    long_strike = Column(Float)
+    short_bid = Column(Float)
+    long_ask = Column(Float)
+    credit = Column(Float)
+    lot_size = Column(Integer)
+    note = Column(Text)
+    resolved_at = Column(TIMESTAMP(timezone=True))
+    exit_close = Column(Float)
+    move_pct = Column(Float)
+    below_short = Column(Boolean)
+    close_cost = Column(Float)
+    pnl_per_share = Column(Float)
+
+
 class OiAlertOutcome(Base):
     """One row per (stock, night) the major-OI-shift alert named: the direction it called and the signed close-to-close move over the next 1-3 bars,
     next to the average stock's. Never drives anything. See migration 064 and app/domain/oi_alert_outcomes.py."""
@@ -579,3 +609,74 @@ class OiAlertOutcome(Base):
     mkt_2d = Column(Float)
     mkt_3d = Column(Float)
     resolved_at = Column(TIMESTAMP(timezone=True))
+
+
+class StockFundamentals(Base):
+    """A stock's fundamental score, one new row each time it is scored. See migration 082 and app/domain/fundamentals.py."""
+
+    __tablename__ = "stock_fundamentals"
+    __table_args__ = {"schema": SCHEMA}
+
+    id = Column(BigInteger, primary_key=True, autoincrement=True)
+    symbol = Column(Text, nullable=False)
+    scored_on = Column(Date, nullable=False)
+    scale_version = Column(Text, nullable=False)
+    total = Column(Float)
+    coverage = Column(Integer, nullable=False)
+    parts = Column(JSONB, nullable=False)
+    inputs = Column(JSONB, nullable=False)
+    source = Column(Text, nullable=False)
+    reason = Column(Text)
+    created_at = Column(TIMESTAMP(timezone=True), server_default=func.now())
+
+
+class StockPlan(Base):
+    """A mover's price plan and its paper trade. Never drives an order. See migration 082 and app/domain/price_plan.py."""
+
+    __tablename__ = "stock_plans"
+    __table_args__ = (UniqueConstraint("symbol", "analysed_on"), {"schema": SCHEMA})
+
+    id = Column(BigInteger, primary_key=True, autoincrement=True)
+    symbol = Column(Text, nullable=False)
+    analysed_on = Column(Date, nullable=False)
+    fundamentals_id = Column(BigInteger)
+    day_change_pct = Column(Float, nullable=False)
+    close = Column(Float, nullable=False)
+    atr = Column(Float, nullable=False)
+    entry_lo = Column(Float)
+    entry_hi = Column(Float)
+    entry = Column(Float)
+    stop = Column(Float)
+    initial_stop = Column(Float)
+    target1 = Column(Float)
+    target2 = Column(Float)
+    reward_risk = Column(Float)
+    status = Column(Text, nullable=False)
+    status_reason = Column(Text)
+    expires_on = Column(Date, nullable=False)
+    zones = Column(JSONB, nullable=False)
+    last_bar_at = Column(TIMESTAMP(timezone=True), nullable=False)
+    quantity = Column(Integer)
+    entry_price = Column(Float)
+    entry_at = Column(TIMESTAMP(timezone=True))
+    highest_close = Column(Float)
+    half_exit_price = Column(Float)
+    half_exit_at = Column(TIMESTAMP(timezone=True))
+    exit_price = Column(Float)
+    exit_at = Column(TIMESTAMP(timezone=True))
+    exit_reason = Column(Text)
+    pnl = Column(Float)
+    created_at = Column(TIMESTAMP(timezone=True), server_default=func.now())
+
+
+class StockPlanEvent(Base):
+    """What happened to a plan: analysed, entry, target, stop raised, exit, cancelled, expired."""
+
+    __tablename__ = "stock_plan_events"
+    __table_args__ = {"schema": SCHEMA}
+
+    id = Column(BigInteger, primary_key=True, autoincrement=True)
+    plan_id = Column(BigInteger, nullable=False)
+    at = Column(TIMESTAMP(timezone=True), server_default=func.now())
+    event = Column(Text, nullable=False)
+    detail = Column(Text, nullable=False)

@@ -136,6 +136,17 @@ def is_nse_closed(d: date) -> bool:
     return d.weekday() >= 5 or d in _nse_closed_days()
 
 
+def mcx_session(d: date) -> Optional[tuple[time, time]]:
+    """MCX's (open, close) India time on `d`, or None when it does not trade. The close is 23:30 while the US is on summer time and
+    23:55 otherwise. A morning-closed holiday opens at 17:00; a special session has no published timings, so it counts as closed."""
+    holiday = next((h for h in _holidays() if h["date"] == d.isoformat()), None)
+    status = holiday["mcx"] if holiday else None
+    if d.weekday() >= 5 or status in ("closed", "special"):
+        return None
+    us_summer = bool(datetime(d.year, d.month, d.day, 12, tzinfo=ZoneInfo("America/New_York")).dst())
+    return time(17, 0) if status == "morning_closed" else time(9, 0), time(23, 30) if us_summer else time(23, 55)
+
+
 def _previous_trading_day(d: date, closed: set[date]) -> date:
     while d.weekday() >= 5 or d in closed:
         d -= timedelta(days=1)

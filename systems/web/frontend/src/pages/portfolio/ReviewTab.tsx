@@ -9,6 +9,7 @@ import { Stat } from "../../components/Stat";
 import { TradeListItem } from "../../components/TradeListItem";
 import { formatInr, formatPct, formatPnl } from "../../format";
 import { bySetup, unreviewed, type Trade } from "../portfolioModel";
+import { useReviewReminders } from "../../hooks/useReviewReminders";
 
 type Props = { perf: Resource<Performance>; discipline: Resource<DisciplineV2>; mistakes: Resource<MistakeSummary>; trades: Trade[]; onPlan?: ReadonlySet<string>; onSaved: () => void };
 
@@ -19,9 +20,12 @@ export function ReviewTab({ perf, discipline, mistakes, trades, onPlan, onSaved 
   const [params, setParams] = useSearchParams();
   const p = perf.data?.performance ?? null;
   const manual = trades.filter((t) => t.manual && !t.autoTraded);
-  const owed = unreviewed(trades, onPlan);
+  const reminders = useReviewReminders();
+  const owed = reminders ? unreviewed(trades, onPlan) : [];
   // Trades that went to plan are cleared without a review; a note on one is optional.
-  const planned = manual.filter((t) => t.rootCause == null && onPlan?.has(t.id));
+  const planned = reminders ? manual.filter((t) => t.rootCause == null && onPlan?.has(t.id)) : [];
+  // With reminders off the journal is just the recent trades, each still open to a review.
+  const listed = reminders ? owed : manual;
   const setups = bySetup(manual);
 
   // With trades waiting, that is what the person came to do; otherwise start at the score.
@@ -51,11 +55,13 @@ export function ReviewTab({ perf, discipline, mistakes, trades, onPlan, onSaved 
       {section === "journal" && (
         <div className="card" data-testid="review-journal">
           <h2 className="section-title" style={{ margin: "0 0 8px" }}>{owed.length > 0 ? "To review" : "Journal"}</h2>
-          <p style={{ marginTop: 0 }}>
-            {owed.length === 0 ? "Every closed trade is reviewed." : `${owed.length} of ${manual.length} closed trades still need a review.`}
-          </p>
-          {owed.slice(0, 8).map((t) => (
-            <TradeListItem key={t.id} trade={t} onSaved={onSaved} cta="tap to review" />
+          {reminders && (
+            <p style={{ marginTop: 0 }}>
+              {owed.length === 0 ? "Every closed trade is reviewed." : `${owed.length} of ${manual.length} closed trades still need a review.`}
+            </p>
+          )}
+          {listed.slice(0, 8).map((t) => (
+            <TradeListItem key={t.id} trade={t} onSaved={onSaved} cta={reminders ? "tap to review" : "open"} />
           ))}
           {owed.length > 8 && <p className="faint" style={{ margin: "8px 0 0", fontSize: 12 }}>Showing the 8 most recent. Review these and the rest appear.</p>}
           {planned.length > 0 && (

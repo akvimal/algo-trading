@@ -1,7 +1,7 @@
 import type { MarketRegime } from "../api/types";
 import { INTERVALS, toggleFavoriteInterval, type IntervalDef } from "../chart/config";
 import { Popover } from "../chart/Popover";
-import { ClockIcon } from "../chart/icons";
+import { BellIcon, ClockIcon } from "../chart/icons";
 import { formatPrice } from "../format";
 import { WORKSTATION_QUERY, useMediaQuery } from "./useMediaQuery";
 import { directionOf } from "./direction";
@@ -45,11 +45,13 @@ type Props = {
   /** Fill the chart area with this chart (and back). Left out, no button. */
   maximized?: boolean;
   onToggleMaximize?: () => void;
+  /** Set a price alert on this instrument. Left out, no button. */
+  onPriceAlert?: () => void;
 };
 
 /** The title bar of one chart: which instrument, its price, whether it is live, the interval, and a
  * one-line read of the market (regime, and structure trend where that layer is on). */
-export function PaneHeader({ index, symbol, interval, onInterval, price, priceShown, live, regime, structureTrend, active, showActive, intervals, contract = null, expiry = null, optionExpiry = null, maximized = false, onToggleMaximize }: Props) {
+export function PaneHeader({ index, symbol, interval, onInterval, price, priceShown, live, regime, structureTrend, active, showActive, intervals, contract = null, expiry = null, optionExpiry = null, maximized = false, onToggleMaximize, onPriceAlert }: Props) {
   const favorites = useFavoriteIntervals();
   const wide = useMediaQuery(WORKSTATION_QUERY);
   // A fixed list wins; otherwise the favourites, in size order, plus the size on screen when it is not one of them
@@ -111,10 +113,15 @@ export function PaneHeader({ index, symbol, interval, onInterval, price, priceSh
         )}
       </div>
       )}
+      {onPriceAlert && (
+        <button className="tool" aria-label={`Price alert on ${symbol}`} title="Be told when the price reaches a level" onClick={onPriceAlert}>
+          <BellIcon />
+        </button>
+      )}
       {optionExpiry && <ExpiryPill kind="opt" index={index} symbol={symbol} contract={null} expiry={optionExpiry} />}
       {expiry && <ExpiryPill kind={optionExpiry ? "fut" : "exp"} index={index} symbol={symbol} contract={contract} expiry={expiry} />}
       {regime && (
-        <span className={`pill ${dir === "up" ? "up" : dir === "down" ? "dn" : ""}`} data-testid={`regime-${index}`}>
+        <span className={`pill ${dir === "up" ? "up" : dir === "down" ? "dn" : ""}`} data-testid={`regime-${index}`} title="How strongly the price is trending, and which way. ADX measures strength: under about 20 is weak, over 25 is a clear trend.">
           {REGIME_WORD[regime.regime]} · ADX {regime.adx.toFixed(0)}
         </span>
       )}

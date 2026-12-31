@@ -43,7 +43,7 @@ def test_the_message_leads_with_your_account_and_trades_then_the_market():
     assert text.index("Paper account:") < text.index("Paper: 3 closed") < text.index("Last 30 days") < text.index("Market:")
     assert "Paper account: +₹1,240 (+1.20%) today · balance ₹104,350 · +4.35% since the start · +₹3,100 this month" in text
     assert "Paper: 3 closed · 2 won, 1 lost · net +₹1,240 after charges" in text
-    assert "Still open: 1 · Discipline (30 days): 72/100" in text
+    assert "Still open: 1 · Discipline (last 20 trades): 72/100" in text
     assert text.rstrip().endswith("not a recommendation. Details in the app.")
 
 

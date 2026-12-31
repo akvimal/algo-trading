@@ -3,7 +3,9 @@ import { NavLink, Outlet, useLocation } from "react-router-dom";
 import { useAuth } from "../auth/AuthContext";
 import { InboxBell } from "../components/InboxBell";
 import { useProfile } from "../auth/ProfileContext";
+import { useBrowserWatcher } from "../watcher/useBrowserWatcher";
 import { loadSidebarChoice, saveSidebarChoice } from "./sidebarPrefs";
+import { StatusBar } from "./StatusBar";
 
 const stroke = { fill: "none", stroke: "currentColor", strokeWidth: 1.8, strokeLinecap: "round", strokeLinejoin: "round" } as const;
 
@@ -67,6 +69,40 @@ const MARKETS_ICON = (
   </svg>
 );
 
+const ALERT_ICON = (
+  <svg viewBox="0 0 24 24" {...stroke} aria-hidden="true">
+    <path d="M6 16V10a6 6 0 0112 0v6l2 2H4z" />
+    <path d="M12 2v2M10 21h4" />
+  </svg>
+);
+const NOTES_ICON = (
+  <svg viewBox="0 0 24 24" {...stroke} aria-hidden="true">
+    <path d="M5 3h11l3 3v15H5z" />
+    <path d="M8 9h8M8 13h8M8 17h5" />
+  </svg>
+);
+const STRATEGIES_ICON = (
+  <svg viewBox="0 0 24 24" {...stroke} aria-hidden="true">
+    <circle cx="6" cy="6" r="2.5" />
+    <circle cx="18" cy="18" r="2.5" />
+    <path d="M8.5 6H14a4 4 0 014 4v5.5" />
+  </svg>
+);
+const MOVERS_ICON = (
+  <svg viewBox="0 0 24 24" {...stroke} aria-hidden="true">
+    <path d="M12 21V4" />
+    <path d="M6 10l6-6 6 6" />
+  </svg>
+);
+
+/** Daily tools that have their own sidebar row on a desktop; on a phone they are reached from More. */
+const DESK_TOOLS = [
+  { to: "/more/alerts", label: "Alerts", icon: ALERT_ICON },
+  { to: "/more/notes", label: "Notes", icon: NOTES_ICON },
+  { to: "/more/strategies", label: "Strategies", icon: STRATEGIES_ICON },
+  { to: "/more/mover-plans", label: "Mover plans", icon: MOVERS_ICON },
+];
+
 export const NAV = [
   { to: "/", label: "Today", icon: Icon.today, end: true },
   { to: "/scan", label: "Scan", icon: Icon.scan },
@@ -108,6 +144,7 @@ function SignOutIcon() {
  * the sidebar, not only inside More, so it is reachable without leaving whatever screen you are on. */
 export function AppShell() {
   const { session, signOut } = useAuth();
+  useBrowserWatcher(Boolean(session?.isAdmin));
   const { guided, status } = useProfile();
   const [collapsed, setCollapsed] = useState<boolean>(() => loadSidebarChoice() ?? false);
   useEffect(() => {
@@ -124,8 +161,8 @@ export function AppShell() {
   // The trading workstation needs the whole width: no reading-column limit on this one screen.
   const { pathname } = useLocation();
   const wide = pathname.startsWith("/trade");
-  // Today lays its account cards side by side, so it gets a wider column than the reading pages.
-  const dash = pathname === "/";
+  // Today lays its account cards side by side, and Portfolio's history has columns, so both get a wider column than the reading pages.
+  const dash = pathname === "/" || pathname === "/portfolio" || pathname === "/scan";
   return (
     <div className="app">
       <nav className={`nav ${collapsed ? "collapsed" : ""}`} aria-label="Main">
@@ -137,6 +174,13 @@ export function AppShell() {
         </div>
         {NAV.map((item) => (
           <Fragment key={item.to}>
+            {item.to === "/more" &&
+              DESK_TOOLS.map((tool) => (
+                <NavLink key={tool.to} to={tool.to} className="nav-desk-only" title={collapsed ? tool.label : undefined}>
+                  {tool.icon}
+                  <span className={collapsed ? "sr-only" : undefined}>{tool.label}</span>
+                </NavLink>
+              ))}
             {item.to === "/more" && (
               <NavLink to="/learn" className="nav-desk-only" title={collapsed ? "Learn" : undefined}>
                 {LEARN_ICON}
@@ -182,6 +226,7 @@ export function AppShell() {
         <div className="inbox-bar">
           <InboxBell />
         </div>
+        <StatusBar />
         <Outlet />
       </main>
     </div>

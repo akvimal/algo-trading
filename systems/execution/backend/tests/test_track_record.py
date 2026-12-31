@@ -179,14 +179,14 @@ def test_a_reset_restarts_the_record():
 def test_auto_trader_fills_and_other_users_trades_do_not_count():
     acc = good_account()
     trades = [costed(exit_time=at(1), auto_traded=True), costed(exit_time=at(2), user_id=BOB), costed(exit_time=at(3))]
-    assert record_of(acc, trades, [snap(acc, date(2026, 9, 1), reset=True)])["trades"].actual == "1 trades"
+    assert record_of(acc, trades, [snap(acc, date(2026, 9, 1), reset=True)])["trades"].actual == "1 trade"
 
 
 def test_option_groups_recorded_with_costs_qualify_too():
     acc = good_account()
     assert record_of(acc, [], [snap(acc, date(2026, 9, 1), reset=True)])["trades"].actual == "0 trades"
     r = by_key(evaluate_for_account(FakeDb([acc], groups=[grp(charges=12.5), grp(charges=None)], snapshots=[snap(acc, date(2026, 9, 1), reset=True)]), ALICE, acc, TH))
-    assert r["trades"].actual == "1 trades"
+    assert r["trades"].actual == "1 trade"
 
 
 def test_the_account_switches_are_read_from_the_account():
@@ -311,7 +311,7 @@ def test_the_progress_is_reported_and_enforced_reflects_the_flag(monkeypatch):
     monkeypatch.setattr(settings, "require_paper_track_record", False)
     out = eligibility(db)
     assert out.enforced is False and out.eligible is False
-    assert {r.key: r.actual for r in out.requirements}["trades"] == "1 trades"
+    assert {r.key: r.actual for r in out.requirements}["trades"] == "1 trade"
     monkeypatch.setattr(settings, "require_paper_track_record", True)
     assert eligibility(db).enforced is True
 

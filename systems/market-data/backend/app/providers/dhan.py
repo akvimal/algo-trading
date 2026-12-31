@@ -108,6 +108,8 @@ INSTRUMENT_MASTER_URL = "https://images.dhan.co/api-data/api-scrip-master.csv"
 MISS_RESYNC_MIN_INTERVAL = timedelta(minutes=5)
 LTP_URL = "https://api.dhan.co/v2/marketfeed/ltp"
 CANDLE_URL = "https://api.dhan.co/v2/charts/intraday"
+QUOTE_URL = "https://api.dhan.co/v2/marketfeed/quote"
+QUOTE_BATCH_SIZE = 1000
 # Dhan's separate daily-bars endpoint (see the DHAN_CANDLE_INTERVAL_MINUTES
 # comment below for why interval='daily' can't go through CANDLE_URL) -
 # same auth/response-field shape as charts/intraday per Dhan's own docs,
@@ -136,6 +138,7 @@ ROLLING_OPTION_URL = "https://api.dhan.co/v2/charts/rollingoption"
 # doing so.
 ORDERS_URL = "https://api.dhan.co/v2/orders"
 FUNDS_URL = "https://api.dhan.co/v2/fundlimit"
+POSITIONS_URL = "https://api.dhan.co/v2/positions"
 MARGIN_CALCULATOR_URL = "https://api.dhan.co/v2/margincalculator"
 MARGIN_CALCULATOR_MULTI_URL = "https://api.dhan.co/v2/margincalculator/multi"
 
@@ -1168,6 +1171,40 @@ class DhanProvider(QuoteProvider):
                 )
         return None
 
+    def get_stock_futures_oi(self, symbols: tuple[str, ...], from_date: date, to_date: date) -> dict[str, dict[date, float]]:
+        """Total daily open interest of each stock's three monthly futures, {symbol: {day: oi}}; a day counts only when all
+        three reported it. Stock futures are not in this provider's synced instruments, so the ids are read from the master
+        here. Dhan's history for each id is that month slot's series, so the sum does not drop at a roll."""
+        resp = requests.get(INSTRUMENT_MASTER_URL, timeout=120)
+        resp.raise_for_status()
+        ids: dict[str, list[str]] = {}
+        for row in csv.DictReader(io.StringIO(resp.text)):
+            if row.get("SEM_EXM_EXCH_ID") == "NSE" and row.get("SEM_INSTRUMENT_NAME") == "FUTSTK":
+                symbol = row["SEM_TRADING_SYMBOL"].rsplit("-", 2)[0]
+                if symbol in symbols:
+                    ids.setdefault(symbol, []).append(row["SEM_SMST_SECURITY_ID"])
+        tz = ZoneInfo(settings.timezone)
+        out: dict[str, dict[date, float]] = {}
+        for symbol, security_ids in ids.items():
+            total: dict[date, list[float]] = {}
+            for security_id in security_ids:
+                self._throttle(_candle_throttle_lock, _last_candle_call_at, None, MIN_CANDLE_CALL_INTERVAL_SECONDS, "candle")
+                resp = requests.post(
+                    HISTORICAL_URL,
+                    headers={"Accept": "application/json", "Content-Type": "application/json",
+                             "access-token": current_access_token(), "client-id": settings.dhan_client_id},
+                    json={"securityId": security_id, "exchangeSegment": "NSE_FNO", "instrument": "FUTSTK", "expiryCode": 0,
+                          "fromDate": from_date.isoformat(), "toDate": to_date.isoformat(), "oi": True},
+                    timeout=30,
+                )
+                if resp.status_code != 200:
+                    raise RuntimeError(f"Dhan futures OI history for {symbol} failed ({resp.status_code}): {resp.text[:200]}")
+                data = resp.json()
+                for ts, oi in zip(data.get("timestamp") or [], data.get("open_interest") or []):
+                    total.setdefault(datetime.fromtimestamp(ts, tz=tz).date(), []).append(float(oi))
+            out[symbol] = {day: sum(v) for day, v in total.items() if len(v) == len(security_ids)}
+        return out
+
     def get_lot_size(self, symbol: str) -> Optional[int]:
         if not self._symbol_to_security_id:
             self.sync_instruments()
@@ -1301,6 +1338,60 @@ class DhanProvider(QuoteProvider):
         self._store_quotes(fresh)
         result.update(fresh)
         return result
+
+    def get_today_bars(self, symbols: list[str]) -> dict[str, Candle]:
+        """Today's finished daily bar for many NSE stocks, from the bulk market quote (1000 per request). charts/historical does not
+        carry the day just ended for hours after the close, so the screener takes it from here. Empty before NSE_DAILY_BAR_FINAL_AFTER,
+        and a stock that did not trade today is left out. close is the last traded price, which for a thin stock can differ a little
+        from the official close; the next day's history replaces the bar."""
+        tz = ZoneInfo(settings.timezone)
+        now = _now(tz)
+        if (now.hour, now.minute) < NSE_DAILY_BAR_FINAL_AFTER:
+            return {}
+        today = now.strftime("%d/%m/%Y")
+
+        pending: list[tuple[str, str, str]] = []  # (security_id, symbol, segment_key)
+        for symbol in symbols:
+            security_id = self._security_id(symbol)
+            if security_id is not None:
+                pending.append((security_id, symbol, self._config_for(symbol).ltp_segment_key))
+
+        bars: dict[str, Candle] = {}
+        for start in range(0, len(pending), QUOTE_BATCH_SIZE):
+            batch = pending[start:start + QUOTE_BATCH_SIZE]
+            body: dict[str, list[int]] = {}
+            for security_id, _symbol, segment_key in batch:
+                body.setdefault(segment_key, []).append(int(security_id))
+            self._throttle(_ltp_throttle_lock, _last_ltp_call_at, None, MIN_LTP_CALL_INTERVAL_SECONDS, "quote")
+            resp = requests.post(
+                QUOTE_URL,
+                headers={
+                    "Accept": "application/json",
+                    "Content-Type": "application/json",
+                    "access-token": current_access_token(),
+                    "client-id": settings.dhan_client_id,
+                },
+                json=body,
+                timeout=30,
+            )
+            if resp.status_code == 429:
+                raise RuntimeError("Dhan API rate limit hit (429) on marketfeed/quote - retry shortly")
+            if resp.status_code != 200:
+                raise RuntimeError(f"Dhan API error ({resp.status_code}): {resp.text[:200]}")
+            data = resp.json().get("data", {})
+            for security_id, symbol, segment_key in batch:
+                entry = data.get(segment_key, {}).get(security_id)
+                if not entry or not str(entry.get("last_trade_time", "")).startswith(today):
+                    continue
+                ohlc = entry.get("ohlc") or {}
+                o, h, low, close = (float(v or 0) for v in (ohlc.get("open"), ohlc.get("high"), ohlc.get("low"), entry.get("last_price")))
+                if min(o, h, low, close) <= 0:
+                    continue
+                bars[symbol] = Candle(
+                    exchange=self._config_for(symbol).exchange, symbol=symbol, interval="daily", open=o, high=h, low=low, close=close,
+                    volume=float(entry.get("volume") or 0), timestamp=f"{now.date().isoformat()}T00:00:00", provider=self.name,
+                )
+        return bars
 
     def _cached_candle(self, symbol: str, interval: str) -> Optional[Candle]:
         with self._candle_cache_lock:
@@ -2196,6 +2287,30 @@ class DhanProvider(QuoteProvider):
         data = resp.json()
         return data if isinstance(data, list) else data.get("data", [])
 
+    def get_net_position(self, symbol: str, product_type: str = "INTRADAY", credentials: Optional["DhanCredentials"] = None) -> int:
+        """What the account really holds in `symbol`: positive long, negative short, 0 none, in Dhan's own netQty. Whether
+        that counts lots or units for MCX is NOT confirmed. A response that cannot be read raises: it is never taken as 0."""
+        target = self.resolve_feed_target(symbol)
+        if target is None:
+            raise RuntimeError(f"unknown symbol '{symbol}' ({self.name}) - instrument master may need a sync")
+        segment_key, security_id = target
+        access_token, client_id = self._order_credentials(credentials)
+        self._throttle(_order_throttle_lock, _last_order_call_at, credentials.throttle_key if credentials else None, MIN_ORDER_CALL_INTERVAL_SECONDS, "positions")
+
+        resp = requests.get(POSITIONS_URL, headers=self._order_headers(access_token, client_id), timeout=15)
+        self._raise_for_order_response(resp, "positions")
+        data = resp.json()
+        rows = data if isinstance(data, list) else data.get("data")
+        if not isinstance(rows, list):
+            raise RuntimeError("Dhan returned no list of positions")
+        try:
+            return sum(
+                int(row["netQty"]) for row in rows
+                if str(row["securityId"]) == str(security_id) and row["exchangeSegment"] == segment_key and row["productType"] == product_type
+            )
+        except (KeyError, TypeError, ValueError) as exc:
+            raise RuntimeError(f"Dhan's positions response was not in the expected shape: {exc!r}") from exc
+
     def get_funds(self, credentials: Optional["DhanCredentials"] = None) -> dict:
         """Real available funds/margin - replaces trusting the simulated
         execution.accounts.current_balance ledger (never reconciled
@@ -2318,3 +2433,26 @@ class DhanProvider(QuoteProvider):
         resp = requests.post(MARGIN_CALCULATOR_MULTI_URL, headers=self._order_headers(access_token, client_id), json=body, timeout=15)
         self._raise_for_order_response(resp, "margin-calculator-multi")
         return resp.json()
+
+
+COMPANY_INFO_URL = "https://api.dhan.co/v2/data/companyinfo"
+
+
+def fetch_company_info(symbol: str) -> dict:
+    """Dhan's overview (CO), ratios and shareholding (SHP) for one NSE stock, as Dhan sends them. Dhan has no statement history."""
+    from app.providers.router import get_provider
+
+    provider = get_provider("NSE")
+    security_id = provider._security_id(symbol)
+    access_token = current_access_token()
+    if security_id is None or not settings.dhan_client_id or not access_token:
+        raise RuntimeError(f"cannot ask Dhan about {symbol}: unknown symbol or no token")
+    provider._throttle(_ltp_throttle_lock, _last_ltp_call_at, None, MIN_LTP_CALL_INTERVAL_SECONDS, "quote")
+    resp = requests.post(
+        COMPANY_INFO_URL,
+        headers={"access-token": access_token, "client-id": settings.dhan_client_id, "Content-Type": "application/json"},
+        json={"securityId": security_id, "exchangeSegment": "NSE_EQ", "instrument": "EQUITY", "metrics": ["CO", "RATIOS", "SHP"]},
+        timeout=15,
+    )
+    resp.raise_for_status()
+    return resp.json()["data"]

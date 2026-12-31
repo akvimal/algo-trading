@@ -54,7 +54,7 @@ function Graphic({ r }: { r: Requirement }) {
     case "discipline":
       return (
         <div className="row" style={{ justifyContent: "flex-start", gap: 12, marginTop: 4 }}>
-          <DisciplineGauge score={value == null ? null : Math.round(value)} size={64} />
+          <DisciplineGauge score={value == null ? null : Math.round(value)} size={64} name="Plan habit score" />
           <span className="dim" style={{ fontSize: 13 }}>needs {r.target != null ? Math.round(r.target) : "–"} or more</span>
         </div>
       );

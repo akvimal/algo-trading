@@ -28,6 +28,11 @@ export function EquityChart({ points, baseline }: { points: CurvePoint[]; baseli
 
   return (
     <figure style={{ margin: 0 }}>
+      {/* The curve is scaled to these two values, which is what gives its ups and downs a size. */}
+      <div className="row faint" style={{ fontSize: 12 }}>
+        <span>High {formatInr(hi)}</span>
+        <span>Low {formatInr(lo)}</span>
+      </div>
       <svg viewBox={`0 0 ${W} ${H}`} width="100%" role="img" aria-label={summary} preserveAspectRatio="none" style={{ display: "block", height: 110 }}>
         <line x1={PAD} x2={W - PAD} y1={y(baseline)} y2={y(baseline)} stroke="var(--border)" strokeDasharray="3 3" />
         <path d={path} fill="none" stroke={up ? "var(--up)" : "var(--dn)"} strokeWidth="2" vectorEffect="non-scaling-stroke" strokeLinejoin="round" />

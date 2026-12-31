@@ -181,3 +181,18 @@ def test_a_persons_own_keys_keep_their_own_rest_budget_and_never_use_the_platfor
     splits = route(rest, fresh={"NIFTY": 1.0}, credentials=SimpleNamespace(throttle_key="u1"))
     assert call(["NIFTY"]).prices == {"NIFTY": 22299.0}
     assert splits == []
+
+
+def test_a_price_that_spiked_and_came_back_is_still_in_the_range():
+    import time
+    from collections import deque
+
+    from app.providers import dhan_feed
+
+    now = time.monotonic()
+    dhan_feed._tick_history[("NSE", "SPIKE")] = deque([(now - 40, 90.0), (now - 1.5, 25650.0), (now - 1.0, 25655.5), (now - 0.5, 25649.0)])
+    try:
+        assert dhan_feed.price_range("NSE", "SPIKE", 3) == (25649.0, 25655.5)
+        assert dhan_feed.price_range("NSE", "UNKNOWN", 3) is None
+    finally:
+        del dhan_feed._tick_history[("NSE", "SPIKE")]

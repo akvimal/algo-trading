@@ -883,6 +883,8 @@ CREATE TABLE IF NOT EXISTS execution.broker_orders (
 CREATE INDEX IF NOT EXISTS idx_broker_orders_position ON execution.broker_orders (position_id) WHERE position_id IS NOT NULL;
 CREATE INDEX IF NOT EXISTS idx_broker_orders_option_group ON execution.broker_orders (option_group_id) WHERE option_group_id IS NOT NULL;
 CREATE INDEX IF NOT EXISTS idx_broker_orders_status ON execution.broker_orders (status) WHERE status IN ('submitting', 'pending');
+-- Migration 081: Dhan counts MCX orders in lots, the app in units. quantity/filled_quantity stay in units.
+ALTER TABLE execution.broker_orders ADD COLUMN IF NOT EXISTS quantity_multiplier INTEGER NOT NULL DEFAULT 1 CHECK (quantity_multiplier > 0);
 
 -- Live-broker-adapter P1 (see docs/architecture.md) - pre-existing volumes
 -- need these ALTERs even though the CREATE TABLE/accounts definitions
@@ -1245,3 +1247,14 @@ CREATE INDEX IF NOT EXISTS inbox_items_user_created ON execution.inbox_items (us
 
 -- The order-time read a waiting order carries until it fills (migration 067).
 ALTER TABLE execution.pending_orders ADD COLUMN IF NOT EXISTS entry_context JSONB;
+
+-- The NSE watch job's paper orders (migration 073).
+ALTER TABLE execution.positions ADD COLUMN IF NOT EXISTS source TEXT;
+ALTER TABLE execution.positions ADD COLUMN IF NOT EXISTS client_ref TEXT;
+ALTER TABLE execution.option_position_groups ADD COLUMN IF NOT EXISTS source TEXT;
+ALTER TABLE execution.option_position_groups ADD COLUMN IF NOT EXISTS client_ref TEXT;
+CREATE UNIQUE INDEX IF NOT EXISTS positions_client_ref ON execution.positions (client_ref) WHERE client_ref IS NOT NULL;
+CREATE UNIQUE INDEX IF NOT EXISTS option_position_groups_client_ref ON execution.option_position_groups (client_ref) WHERE client_ref IS NOT NULL;
+
+-- 078: per-user switch for the trade-review reminders.
+ALTER TABLE execution.settings ADD COLUMN IF NOT EXISTS review_reminders boolean NOT NULL DEFAULT true;

@@ -5,6 +5,7 @@ from app.secure_config import cors_origins, enforce_secure_config
 from app.api.routes import (
     ai_models,
     ai_read,
+    analysis,
     calendar,
     candles,
     custom_screens,
@@ -25,6 +26,7 @@ from app.api.routes import (
     market_brief,
     premarket,
     price_alerts,
+    stock_plans,
     zone_scan,
     zone_watches,
     quotes,
@@ -72,9 +74,11 @@ app.include_router(ai_read.router)
 app.include_router(ai_models.router)
 app.include_router(calendar.router)
 app.include_router(zone_scan.router)
+app.include_router(stock_plans.router)
 app.include_router(oi_swing.router)
 app.include_router(market_brief.router)
 app.include_router(premarket.router)
+app.include_router(analysis.router)
 
 
 @app.on_event("startup")

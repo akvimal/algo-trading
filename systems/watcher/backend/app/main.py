@@ -7,12 +7,12 @@ from datetime import datetime, time, timedelta, timezone
 from typing import Literal, Optional
 
 import jwt
-from fastapi import Depends, FastAPI, HTTPException
+from fastapi import Depends, FastAPI, Header, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from pydantic import BaseModel, Field, model_validator
 
-from app import db, runner
+from app import browser, db, ema_job, ema_rules, journal, nse_job, runner
 from app.config import settings
 
 logging.basicConfig(level=logging.INFO)
@@ -42,6 +42,15 @@ def require_admin(credentials: Optional[HTTPAuthorizationCredentials] = Depends(
         raise HTTPException(403, "admin access required")
 
 
+def require_journal_reader(
+    credentials: Optional[HTTPAuthorizationCredentials] = Depends(_bearer), x_analysis_key: Optional[str] = Header(default=None)
+) -> None:
+    """An admin login, or the read-only analysis key. Only the GET /journal routes use this."""
+    if credentials is None and journal.key_matches(x_analysis_key, settings.analysis_key_sha256):
+        return
+    require_admin(credentials)
+
+
 class Config(BaseModel):
     symbols: list[Literal["BTCUSD", "ETHUSD"]] = Field(min_length=1)
     entry_interval: Literal["1min", "3min", "5min", "15min"]
@@ -63,6 +72,50 @@ class Config(BaseModel):
         return self
 
 
+class NseSwitches(BaseModel):
+    enabled: bool
+    orders_enabled: bool
+    interval_minutes: Literal[1, 3, 5]
+
+
+class McxSwitches(BaseModel):
+    enabled: bool
+
+
+class EmaSwitches(BaseModel):
+    enabled: bool
+    orders_enabled: bool
+
+
+def _ema_status(cfg, profile: ema_rules.Profile) -> dict:
+    """The EMA crossovers run in the NSE job's loop and need the same server settings."""
+    nse = _nse_status(cfg)
+    enabled, orders_on = ema_job.switches(cfg, profile)
+    return {"enabled": enabled, "orders_enabled": orders_on,
+            **{k: nse[k] for k in ("configured", "orders_configured", "alive", "heartbeat_at")}}
+
+
+def _mcx_status(cfg) -> dict:
+    """MCX runs in the NSE job's loop, so it shares its heartbeat. It has no orders."""
+    nse = _nse_status(cfg)
+    return {"enabled": cfg.mcx_enabled,
+            **{k: nse[k] for k in ("configured", "alive", "heartbeat_at")}}
+
+
+def _nse_status(cfg) -> dict:
+    beat = cfg.nse_heartbeat_at
+    return {
+        "enabled": cfg.nse_enabled,
+        "orders_enabled": cfg.nse_orders_enabled,
+        "interval_minutes": cfg.nse_interval_minutes,
+        # What the server's .env provides; the switches above do nothing without it.
+        "configured": bool(settings.analysis_key),
+        "orders_configured": bool(settings.watch_order_secret and settings.watch_user_id),
+        "alive": beat is not None and datetime.now(timezone.utc) - db.aware(beat) <= ALIVE_WITHIN,
+        "heartbeat_at": beat,
+    }
+
+
 class Running(BaseModel):
     running: bool
 
@@ -75,6 +128,10 @@ def _status(cfg) -> dict:
         "running": cfg.running,
         "alive": beat is not None and datetime.now(timezone.utc) - beat <= ALIVE_WITHIN,
         "heartbeat_at": beat,
+        "nse": _nse_status(cfg),
+        "mcx": _mcx_status(cfg),
+        "ema": _ema_status(cfg, ema_rules.NSE),
+        "mcx_ema": _ema_status(cfg, ema_rules.MCX),
         "config": config,
     }
 
@@ -86,6 +143,7 @@ def _rows(query) -> list[dict]:
 @asynccontextmanager
 async def lifespan(_app):
     runner.start()
+    nse_job.start()
     yield
 
 
@@ -94,6 +152,10 @@ app.add_middleware(
     CORSMiddleware, allow_origins=[o.strip() for o in settings.cors_allow_origins.split(",") if o.strip()],
     allow_methods=["*"], allow_headers=["*"],
 )
+
+
+app.include_router(browser.router, dependencies=[Depends(require_admin)])
+app.include_router(journal.router, dependencies=[Depends(require_journal_reader)])
 
 
 @app.get("/health")
@@ -112,6 +174,49 @@ def set_running(body: Running):
     with db.SessionLocal() as session:
         cfg = session.get(db.WatcherSettings, 1)
         cfg.running = body.running
+        session.commit()
+        return _status(cfg)
+
+
+@app.put("/nse", dependencies=[Depends(require_admin)])
+def set_nse(body: NseSwitches):
+    with db.SessionLocal() as session:
+        cfg = session.get(db.WatcherSettings, 1)
+        if body.orders_enabled and not cfg.nse_orders_enabled and not _nse_status(cfg)["orders_configured"]:
+            raise HTTPException(422, "paper orders need WATCH_ORDER_SECRET and WATCH_USER_ID on the server")
+        cfg.nse_enabled, cfg.nse_orders_enabled = body.enabled, body.orders_enabled
+        cfg.nse_interval_minutes = body.interval_minutes
+        session.commit()
+        return _status(cfg)
+
+
+@app.put("/mcx", dependencies=[Depends(require_admin)])
+def set_mcx(body: McxSwitches):
+    with db.SessionLocal() as session:
+        cfg = session.get(db.WatcherSettings, 1)
+        cfg.mcx_enabled = body.enabled
+        session.commit()
+        return _status(cfg)
+
+
+@app.put("/ema", dependencies=[Depends(require_admin)])
+def set_ema(body: EmaSwitches):
+    with db.SessionLocal() as session:
+        cfg = session.get(db.WatcherSettings, 1)
+        if body.orders_enabled and not cfg.ema_orders_enabled and not _nse_status(cfg)["orders_configured"]:
+            raise HTTPException(422, "paper orders need WATCH_ORDER_SECRET and WATCH_USER_ID on the server")
+        cfg.ema_enabled, cfg.ema_orders_enabled = body.enabled, body.orders_enabled
+        session.commit()
+        return _status(cfg)
+
+
+@app.put("/mcx-ema", dependencies=[Depends(require_admin)])
+def set_mcx_ema(body: EmaSwitches):
+    with db.SessionLocal() as session:
+        cfg = session.get(db.WatcherSettings, 1)
+        if body.orders_enabled and not cfg.mcx_ema_orders_enabled and not _nse_status(cfg)["orders_configured"]:
+            raise HTTPException(422, "paper orders need WATCH_ORDER_SECRET and WATCH_USER_ID on the server")
+        cfg.mcx_ema_enabled, cfg.mcx_ema_orders_enabled = body.enabled, body.orders_enabled
         session.commit()
         return _status(cfg)
 

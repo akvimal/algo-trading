@@ -8,6 +8,7 @@ import { tagLabel } from "../pages/journalModel";
 import { disciplineBand } from "../pages/portfolioModel";
 import { recentTrend, type DayPnl } from "../pages/todayModel";
 import { Signed } from "./bits";
+import { useReviewReminders } from "../hooks/useReviewReminders";
 
 export const SEGMENT_LABEL: Record<Segment, string> = { NSE: "Stocks & F&O", MCX: "Commodities", CRYPTO: "Crypto" };
 const BAND_TEXT = { none: "Not enough trades yet", low: "Needs work", fair: "Getting there", good: "Good" } as const;
@@ -58,8 +59,9 @@ export function AccountCard({ segment, book, account, pnl, liveDelta, live }: Pr
   const used = Math.max(0, -pnl.total);
   const score = discipline.data?.score ?? null;
   const band = disciplineBand(score);
+  const reminders = useReviewReminders();
   const fix = mistakes.data ? focusHabit(habitRows(mistakes.data)) : null;
-  const toReview = mistakes.data?.pending ?? 0;
+  const toReview = reminders ? (mistakes.data?.pending ?? 0) : 0;
   const to = `/performance?segment=${segment}&tab=overview${bookQuery}`;
 
   return (

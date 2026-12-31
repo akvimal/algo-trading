@@ -1,0 +1,45 @@
+volatility rank of the short build-up picks among that day's stocks (0.50 = typical): mean 0.43
+
+SHORT build-up, unusual OI: share not k deviations against (any stock, same day)
+   5d k=0.0 n= 8586 picks=52.6% any=50.8% edge= +1.8 pts halves=+1.3/+2.2 t=+1.7
+   5d k=0.5 n= 8586 picks=71.0% any=70.3% edge= +0.7 pts halves=-0.3/+1.5 t=+0.5
+   5d k=1.0 n= 8586 picks=83.8% any=83.5% edge= +0.3 pts halves=+0.5/+0.2 t=+0.4
+  10d k=0.0 n= 8528 picks=51.6% any=49.4% edge= +2.2 pts halves=+1.3/+2.9 t=+1.2
+  10d k=0.5 n= 8528 picks=69.9% any=68.3% edge= +1.7 pts halves=+1.8/+1.6 t=+0.9
+  10d k=1.0 n= 8528 picks=82.6% any=82.0% edge= +0.6 pts halves=+0.8/+0.5 t=+0.6
+  15d k=0.0 n= 8452 picks=50.2% any=49.2% edge= +1.0 pts halves=+0.5/+1.5 t=+0.4
+  15d k=0.5 n= 8452 picks=69.2% any=68.0% edge= +1.2 pts halves=+1.1/+1.3 t=+0.5
+  15d k=1.0 n= 8452 picks=82.2% any=81.8% edge= +0.4 pts halves=+0.3/+0.5 t=+0.1
+
+SHORT build-up, unusual OI, 2 days: share not k deviations against (any stock, same day)
+   5d k=0.0 n= 3147 picks=53.2% any=51.4% edge= +1.8 pts halves=+1.1/+2.3 t=+1.4
+   5d k=0.5 n= 3147 picks=71.9% any=70.7% edge= +1.2 pts halves=-0.2/+2.3 t=+0.8
+   5d k=1.0 n= 3147 picks=85.6% any=83.7% edge= +1.9 pts halves=+2.1/+1.7 t=+1.6
+  10d k=0.0 n= 3128 picks=52.0% any=49.8% edge= +2.3 pts halves=+1.0/+3.3 t=+0.9
+  10d k=0.5 n= 3128 picks=70.8% any=68.4% edge= +2.4 pts halves=+3.5/+1.5 t=+1.0
+  10d k=1.0 n= 3128 picks=82.8% any=82.1% edge= +0.7 pts halves=+2.1/-0.4 t=+0.2
+  15d k=0.0 n= 3099 picks=50.4% any=49.7% edge= +0.7 pts halves=+0.3/+1.0 t=+0.3
+  15d k=0.5 n= 3099 picks=69.1% any=68.2% edge= +0.9 pts halves=+1.8/+0.1 t=+0.3
+  15d k=1.0 n= 3099 picks=81.8% any=81.8% edge= -0.1 pts halves=+0.1/-0.3 t=-0.3
+
+LONG build-up, unusual OI: share not k deviations against (any stock, same day)
+   5d k=0.0 n= 6713 picks=48.1% any=49.0% edge= -0.8 pts halves=-0.6/-1.0 t=-1.0
+   5d k=0.5 n= 6713 picks=67.8% any=70.1% edge= -2.2 pts halves=-2.7/-1.8 t=-2.0
+   5d k=1.0 n= 6713 picks=82.6% any=84.9% edge= -2.4 pts halves=-2.8/-2.0 t=-2.1
+  10d k=0.0 n= 6685 picks=48.9% any=49.9% edge= -1.0 pts halves=-1.5/-0.5 t=-1.0
+  10d k=0.5 n= 6685 picks=68.4% any=70.2% edge= -1.8 pts halves=-2.3/-1.4 t=-1.5
+  10d k=1.0 n= 6685 picks=82.8% any=84.9% edge= -2.1 pts halves=-2.6/-1.6 t=-1.6
+  15d k=0.0 n= 6645 picks=51.0% any=51.3% edge= -0.4 pts halves=-2.4/+1.4 t=-0.4
+  15d k=0.5 n= 6645 picks=70.7% any=71.7% edge= -1.1 pts halves=-2.7/+0.4 t=-0.7
+  15d k=1.0 n= 6645 picks=84.7% any=86.0% edge= -1.2 pts halves=-2.5/-0.1 t=-1.0
+
+LONG build-up, unusual OI, 2 days: share not k deviations against (any stock, same day)
+   5d k=0.0 n= 2107 picks=47.1% any=48.5% edge= -1.4 pts halves=-0.7/-2.0 t=-0.6
+   5d k=0.5 n= 2107 picks=67.2% any=70.0% edge= -2.9 pts halves=-1.7/-3.9 t=-1.0
+   5d k=1.0 n= 2107 picks=81.4% any=85.0% edge= -3.6 pts halves=-2.8/-4.2 t=-1.5
+  10d k=0.0 n= 2099 picks=47.9% any=49.0% edge= -1.1 pts halves=-2.0/-0.3 t=-0.4
+  10d k=0.5 n= 2099 picks=66.9% any=69.8% edge= -2.9 pts halves=-1.8/-3.9 t=-0.6
+  10d k=1.0 n= 2099 picks=81.3% any=84.6% edge= -3.4 pts halves=-3.7/-3.0 t=-1.0
+  15d k=0.0 n= 2087 picks=50.1% any=51.0% edge= -0.8 pts halves=-4.1/+2.1 t=-0.2
+  15d k=0.5 n= 2087 picks=71.2% any=71.8% edge= -0.6 pts halves=-3.4/+2.0 t=+0.0
+  15d k=1.0 n= 2087 picks=85.2% any=86.1% edge= -0.9 pts halves=-2.7/+0.8 t=-0.1

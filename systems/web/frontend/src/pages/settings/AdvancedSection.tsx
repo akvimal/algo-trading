@@ -1,10 +1,25 @@
 import { useState } from "react";
+import { getReviewReminders, saveReviewReminders } from "../../api/settings";
 import { loadAutoTraderVisible, saveAutoTraderVisible } from "../../autotrader/model";
+import { useResource } from "../../hooks/useResource";
 
-/** Power-user features that stay out of the way until asked for. Off by default; each choice is a
- * per-browser preference (localStorage), not account state. */
+/** Power-user features that stay out of the way until asked for (a per-browser preference, off by default), and the switch for the
+ * trade-review reminders (saved on the account, on by default). */
 export function AdvancedSection() {
   const [autoTraderVisible, setAutoTraderVisible] = useState(loadAutoTraderVisible);
+
+  const reminders = useResource(getReviewReminders, []);
+  const [failed, setFailed] = useState(false);
+
+  async function toggleReminders(v: boolean) {
+    setFailed(false);
+    try {
+      await saveReviewReminders(v);
+      reminders.reload();
+    } catch {
+      setFailed(true);
+    }
+  }
 
   function toggle(v: boolean) {
     setAutoTraderVisible(v);
@@ -13,6 +28,18 @@ export function AdvancedSection() {
 
   return (
     <div className="stack">
+      <div className="card">
+        <label className="check" htmlFor="review-reminders" style={{ alignItems: "flex-start" }}>
+          <input id="review-reminders" type="checkbox" checked={reminders.data === true} disabled={reminders.data === null} onChange={(e) => void toggleReminders(e.target.checked)} />
+          <span>
+            <strong style={{ color: "var(--text)" }}>Remind me to review closed trades</strong>
+            <span className="faint" style={{ display: "block", fontSize: 13, marginTop: 2 }}>
+              The "to review" counts, banner and inbox to-do. Off only hides the reminders: you can still review any trade, and your discipline score still counts the ones you have not.
+            </span>
+          </span>
+        </label>
+        {failed && <p role="alert" style={{ margin: "8px 0 0" }}>Could not save. Try again.</p>}
+      </div>
       <div className="card">
         <label className="check" htmlFor="show-autotrader" style={{ alignItems: "flex-start" }}>
           <input id="show-autotrader" type="checkbox" checked={autoTraderVisible} onChange={(e) => toggle(e.target.checked)} />

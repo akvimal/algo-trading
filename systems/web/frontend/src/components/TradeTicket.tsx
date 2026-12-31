@@ -1,4 +1,6 @@
 import { AnalysisPanel } from "./AnalysisPanel";
+import { OptionCosts } from "./OptionCosts";
+import { OrderCosts } from "./OrderCosts";
 import { StockActions } from "./StockActions";
 import { isStockSymbol } from "./analysisModel";
 import { NextStep } from "./nav";
@@ -11,12 +13,13 @@ import { formatInr, formatPrice } from "../format";
 import { NOTES_MAX } from "../pages/journalModel";
 import {
   ACTION_WORD, PLAN_KINDS, analyzeTicket, buildOrder, checkList, cryptoLeverage, effectiveTicket, marketStateOf, optionsAvailable, planAvailable, planHint, planNudges, planRows,
-  planSide, planStatus,
+  orderName, planSide, planStatus,
   type Action, type BuildMeta, type DayBudget, type MarketState, type Moneyness, type PlanKind, type RegimeRead, type Ticket, type TicketContext,
 } from "../pages/tradeModel";
 import type { PriceField } from "../chart/ChartPane";
 import { CrosshairIcon, SparkIcon } from "../chart/icons";
 import type { Pretrade } from "../api/types";
+import type { Suggestion } from "../pages/levelSuggestion";
 import { TextField, type FieldStatus } from "./Field";
 import { BoltIcon, BreakoutIcon, BuyIcon, ClockIcon, FutureIcon, OptionIcon, PullbackIcon, RangingIcon, ReversalIcon, SellIcon, SpreadIcon, TrendDownIcon, TrendUpIcon } from "./BadgeIcons";
 
@@ -46,8 +49,8 @@ type Props = {
   onAddLine?: (f: PriceField) => void;
   /** What today looks like (a cooldown running, trades so far against the cap, room under the loss limit); left out where the page does not load it. */
   today?: Pretrade | null;
-  /** The price "Suggest" first put on each field: once the person has changed it, a way back to that suggestion. */
-  suggested?: Partial<Record<PriceField, number>>;
+  /** What "Suggest" first put on each field and why: the reason shows while the price is unchanged, then a way back to it. */
+  suggested?: Partial<Record<PriceField, Suggestion>>;
   /** What the person already holds open on this instrument (e.g. "1 open NIFTY position"), if anything:
    * the ticket warns before a second order is placed on top of it. */
   holding?: string | null;
@@ -70,6 +73,8 @@ type Props = {
    * Scan page's bias-driven leg table) already exposes a strike stepper wired to the same
    * ticket.moneyness field, so the two controls never fight for the same line. */
   hideMoneynessField?: boolean;
+  /** The stock or futures contract the order goes to, for Dhan's margin. Left out, no margin is shown. */
+  tradeSymbol?: string | null;
   /** Drops Stop-loss and Target (except for a "Wait for a price" order, which needs them as levels of the underlying), Lots, the Entry/Size/risk
    * summary, "Before you place" and Confidence for an OPTION order only. Order type (Market/"Wait for a price") stays: a waiting order is how an
    * option is queued while the market is closed (a plain spot/future
@@ -116,7 +121,7 @@ export function TicketStep({ n, title, summary, tone, open, onToggle, children, 
 /** The guided ticket: plan first (side, entry, stop, target), see the risk in rupees and what the
  * setup has going for it, then place. Everything here is a paper order: a live account never
  * reaches this component. */
-export function TradeTicket({ ticket: raw, onChange, ctx, meta, regime, budget, pickField = null, onPickField, onAddLine, today = null, suggested = {}, holding = null, waitingHere = null, onPlaced, optionsForced, hideStrategyChips, hideMoneynessField, hideOptionExtras, hideSideChips, capturePlan, studyTop, planTop }: Props) {
+export function TradeTicket({ ticket: raw, onChange, ctx, meta, regime, budget, pickField = null, onPickField, onAddLine, today = null, suggested = {}, holding = null, waitingHere = null, onPlaced, optionsForced, hideStrategyChips, hideMoneynessField, hideOptionExtras, hideSideChips, capturePlan, studyTop, planTop, tradeSymbol }: Props) {
   const { guided } = useProfile();
   const [busy, setBusy] = useState(false);
   const [result, setResult] = useState<PlaceResult | null>(null);
@@ -131,10 +136,12 @@ export function TradeTicket({ ticket: raw, onChange, ctx, meta, regime, budget, 
 
   // The stored ticket is what the person typed; the one everything below works from has its label derived from the plan (see effectiveTicket).
   const t = effectiveTicket(raw, regime);
+  // Drops the strikes picked from the option chain. A host with its own leg editor (hideMoneynessField) looks after its strikes itself.
+  const unpicked: Partial<Ticket> = hideMoneynessField ? {} : { primaryStrike: null, secondStrike: null, expiry: null };
   const set = <K extends keyof Ticket>(key: K, value: Ticket[K]) => {
     setResult(null);
     setCleared(null);
-    onChange({ ...raw, [key]: value });
+    onChange({ ...raw, [key]: value, ...(key === "strategy" && value !== raw.strategy ? unpicked : {}) });
   };
   // Buy <-> Sell: an entry, stop and target belong to one side (a buy's stop is below its entry, a sell's above), so on the other side they are
   // wrong, and a stop left on the wrong side is refused or, worse, closes the trade at once. Changing the side takes them off the form and says so;
@@ -150,7 +157,7 @@ export function TradeTicket({ ticket: raw, onChange, ctx, meta, regime, budget, 
       raw.stop.trim() !== "" ? "the stop-loss" : null,
       raw.target.trim() !== "" ? "the target" : null,
     ].filter((x): x is string => x != null);
-    onChange({ ...raw, ...extra, action: side, entry: "", stop: "", target: "" });
+    onChange({ ...raw, ...unpicked, ...extra, action: side, entry: "", stop: "", target: "" });
     setCleared(had.length ? `Cleared ${had.length === 1 ? had[0] : `${had.slice(0, -1).join(", ")} and ${had[had.length - 1]}`}: ${had.length === 1 ? "it was" : "they were"} set for a ${raw.action === "BUY" ? "buy" : "sell"}.` : null);
   };
   const read = marketStateOf(regime); // what the regime badge says; null while it is changing or unavailable
@@ -179,17 +186,23 @@ export function TradeTicket({ ticket: raw, onChange, ctx, meta, regime, budget, 
   const lev = ctx.segment === "CRYPTO" ? cryptoLeverage(a.entry, t.action === "BUY", ctx.leverage ?? 1) : null;
   const checks = checkList(t, a, ctx, regime, budget);
   const fieldValue: Record<PriceField, string> = { entry: t.entry, stop: t.stop, target: t.target };
+  // A suggestion belongs to the side it was worked out for: after Buy <-> Sell it is neither offered back nor explained.
+  const suggestionFor = (f: PriceField) => (suggested[f]?.action === t.action ? suggested[f] : undefined);
+  const suggestionNotes = (["stop", "target"] as const).flatMap((f) => {
+    const s = suggestionFor(f);
+    return s && fieldValue[f] === String(s.price) ? [{ field: f, text: s.why }] : [];
+  });
   const pickAction = (f: PriceField) =>
     onPickField ? (
       <span className="field-actions">
         {onAddLine && fieldValue[f].trim() === "" && ctx.price != null && (
-          <button className="link-btn with-icon" aria-label={`Add ${f} line`} title="Suggest a price from the chart's typical move and put its line on the chart, then drag it" onClick={() => onAddLine(f)}>
+          <button className="link-btn with-icon" aria-label={`Add ${f} line`} title="Suggest a price from the nearest zone on the chart (with Structure on), else its typical move, then drag its line" onClick={() => onAddLine(f)}>
             <SparkIcon />
             Suggest
           </button>
         )}
-        {suggested[f] != null && fieldValue[f].trim() !== "" && fieldValue[f] !== String(suggested[f]) && pickField !== f && (
-          <button className="link-btn" aria-label={`Back to suggested ${f}`} title={`Put it back to the price first suggested (${formatPrice(suggested[f]!)})`} onClick={() => set(f, String(suggested[f]))}>
+        {suggestionFor(f) && fieldValue[f].trim() !== "" && fieldValue[f] !== String(suggestionFor(f)!.price) && pickField !== f && (
+          <button className="link-btn" aria-label={`Back to suggested ${f}`} title={`Put it back to the price first suggested (${formatPrice(suggestionFor(f)!.price)})`} onClick={() => set(f, String(suggestionFor(f)!.price))}>
             Revert
           </button>
         )}
@@ -237,7 +250,7 @@ export function TradeTicket({ ticket: raw, onChange, ctx, meta, regime, budget, 
   const legsText = t.primaryStrike != null ? `${t.primaryStrike}${t.secondStrike != null && t.strategy !== "naked" ? ` / ${t.secondStrike}` : ""}` : null;
   const planSummary = simplifiedOption ? [instrumentLabel, legsText, limit ? "waits for a price" : "at the market"].filter(Boolean).join(" · ") : planNow?.text ?? "Set a stop and a target";
   const planTone: StepTone = simplifiedOption ? "na" : planNow?.tone === "ready" ? "good" : planNow?.tone === "warn" ? "warn" : "na";
-  const tradeSummary = `${ACTION_WORD(t.action)} ${ctx.symbol} · ${limit ? (t.entry.trim() ? `wait at ${t.entry}` : "wait for a price") : "at the market"}${a.riskAmount != null && !simplifiedOption ? ` · risk ${formatInr(a.riskAmount)}` : ""}`;
+  const tradeSummary = `${orderName(t, ctx.symbol)} · ${limit ? (t.entry.trim() ? `wait at ${t.entry}` : "wait for a price") : "at the market"}${a.riskAmount != null && !simplifiedOption ? ` · risk ${formatInr(a.riskAmount)}` : ""}`;
 
   async function submit() {
     // Re-derive from the current ticket: nothing captured from an earlier render is ever sent.
@@ -484,11 +497,20 @@ export function TradeTicket({ ticket: raw, onChange, ctx, meta, regime, budget, 
       )}
       {planTop}
       <div className="ticket-opts">
+      {isOption && !hideMoneynessField && t.primaryStrike != null && (
+        <p className="faint" role="status" style={{ fontSize: 12, margin: "0 0 4px" }} data-testid="picked-strike">
+          From the option chain: <b>{t.primaryStrike} {t.action === "BUY" ? "CE" : "PE"}</b>
+          {t.expiry ? `, expiry ${t.expiry}` : ""}.{" "}
+          <button className="link-btn" onClick={() => onChange({ ...raw, ...unpicked })}>
+            Choose by strike type instead
+          </button>
+        </p>
+      )}
       {isOption && !hideMoneynessField && (
         <div className="strike-row">
           <label className="select-field" style={{ marginBottom: 0 }}>
             <span className="dim">Strike</span>
-            <select value={t.moneyness} onChange={(e) => set("moneyness", e.target.value as Moneyness)}>
+            <select value={t.moneyness} disabled={t.primaryStrike != null} onChange={(e) => set("moneyness", e.target.value as Moneyness)}>
               {MONEYNESS.map((m) => (
                 <option key={m.value} value={m.value}>
                   {m.label}
@@ -578,6 +600,11 @@ export function TradeTicket({ ticket: raw, onChange, ctx, meta, regime, budget, 
           <TextField id="t-target" label="Target" action={pickAction("target")} status={fieldStatus("reward")} value={t.target} onChange={(v) => set("target", v)} />
         </div>
       )}
+      {(!simplifiedOption || limit) && suggestionNotes.map((n) => (
+        <p key={n.field} className="faint" style={{ fontSize: 12, margin: "-4px 0 8px" }} data-testid={`suggest-why-${n.field}`}>
+          <b>{n.field === "stop" ? "Stop" : "Target"}:</b> {n.text}
+        </p>
+      ))}
       {!simplifiedOption && !(isOption && !hideMoneynessField) && lotsField}
 
       {!simplifiedOption && (
@@ -596,6 +623,14 @@ export function TradeTicket({ ticket: raw, onChange, ctx, meta, regime, budget, 
           <div className="faint" style={{ fontSize: 12, marginTop: 6 }}>
             Entry at <span className="num">{a.entry == null ? "–" : formatPrice(a.entry)}</span> · Size <span className="num">{a.lots == null ? "by the server" : `${a.lots}${a.lotsAuto ? " (auto)" : ""}`}</span>
           </div>
+          {ctx.segment !== "CRYPTO" && !isOption && a.lots != null && a.lots > 0 && a.entry != null && a.entry > 0 && (
+            <OrderCosts segment={ctx.segment} instrument={stock ? "spot" : "future"} symbol={tradeSymbol ?? null} side={t.action} units={a.lots * ctx.lotSize} price={a.entry} holdOvernight={t.holdOvernight} />
+          )}
+          {ctx.segment !== "CRYPTO" && isOption && !hideStrategyChips && !hideOptionExtras && (
+            <OptionCosts segment={ctx.segment} symbol={ctx.symbol} side={t.action} style={t.strategy as "naked" | "spread" | "credit_spread"} moneyness={t.moneyness}
+              spreadWidth={t.spreadWidth} expiry={t.expiry ?? null} primaryStrike={t.primaryStrike ?? null} secondStrike={t.secondStrike ?? null}
+              lots={a.lots} price={ctx.price} holdOvernight={t.holdOvernight} />
+          )}
           {ctx.segment === "CRYPTO" && !isOption && (
             <div className="faint" style={{ fontSize: 12, marginTop: 4 }} data-testid="crypto-note">
               {ctx.usdinr == null ? (
@@ -694,7 +729,7 @@ export function TradeTicket({ ticket: raw, onChange, ctx, meta, regime, budget, 
         </div>
       )}
       <button className="btn btn-primary" style={{ width: "100%" }} disabled={busy || a.errors.length > 0} onClick={() => void submit()}>
-        {busy ? "Placing…" : `${ACTION_WORD(t.action)} ${ctx.symbol}${limit ? ", wait for price" : ", paper order"}`}
+        {busy ? "Placing…" : `${orderName(t, ctx.symbol)}${limit ? ", wait for price" : ", paper order"}`}
       </button>
     </div>
   );

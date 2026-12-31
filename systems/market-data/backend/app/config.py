@@ -53,11 +53,17 @@ class Settings(BaseSettings):
     equity_screener_snapshot_hour: int = 16
     equity_screener_snapshot_minute: int = 30
     # 17:30 IST: after the screener above has stored today's daily bars (a run of about half an hour from 16:30) - the zone scan only reads them.
+    # The mover scan (app/domain/mover_scan.py): after the screener (16:30, about half an hour) has stored the day's bars.
+    mover_scan_hour: int = 17
+    mover_scan_minute: int = 20
     zone_scan_hour: int = 17
     zone_scan_minute: int = 30
     # 17:45 IST: after the zone scan above, which it reads (the shadow log of the 1-3 day OI swing idea; it also settles earlier nights' outcomes).
     oi_swing_shadow_hour: int = 17
     oi_swing_shadow_minute: int = 45
+    # 09:45 IST, in market hours so the option quotes are live: the paper bear call spreads after a short build-up.
+    oi_spread_shadow_hour: int = 9
+    oi_spread_shadow_minute: int = 45
 
     dhan_client_id: str = ""
     dhan_access_token: str = ""
@@ -148,6 +154,13 @@ class Settings(BaseSettings):
     jwt_algorithm: str = "HS256"
     internal_service_secret: str = "change-me-in-production"
     accounts_base_url: str = "http://accounts-backend:8000"
+
+    # The read-only analysis key (header X-Analysis-Key, GET /analysis/snapshot only; app/auth.py). Only the key's SHA-256 (hex) is
+    # configured here, and the user whose Dhan keys its data is fetched with. Either one empty = off.
+    analysis_key_sha256: str = ""
+    analysis_key_user_id: str = ""
+    # How many trading days of 1min candles the snapshot searches for order-block zones.
+    analysis_zone_lookback_days: int = 5
 
     # Live-broker-adapter P0 (see docs/architecture.md) - order-placement
     # routes require a real logged-in user (app/auth.py's require_user_id,

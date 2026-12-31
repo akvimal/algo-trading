@@ -48,6 +48,9 @@ def _fast_timeout(monkeypatch):
     monkeypatch.setattr(live_broker, "FILL_WAIT_TIMEOUT_SECONDS", 0.05)
     monkeypatch.setattr(live_broker, "FILL_POLL_INTERVAL_SECONDS", 0.01)
     monkeypatch.setattr(live_broker.time, "sleep", lambda _seconds: None)
+    # No broker to reach: an empty order book, and a cancel that goes nowhere.
+    monkeypatch.setattr(live_broker, "get_broker_order_book_internal", lambda *a: [])
+    monkeypatch.setattr(live_broker, "cancel_broker_order_internal", lambda **kwargs: (_ for _ in ()).throw(RuntimeError("no broker")))
 
 
 def test_is_live_enabled_true_when_account_opted_in_and_no_kill_switch(monkeypatch):

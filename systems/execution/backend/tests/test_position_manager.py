@@ -76,6 +76,7 @@ class FakePosition:
     is_live_broker_order: bool = False
     # Live-broker-adapter P3 item 14 - see that column's own comment.
     live_trading_user_id: Optional[str] = None
+    option_group_id: str | None = None
 
 
 @dataclass
@@ -1607,6 +1608,29 @@ def test_compute_strategy_performance_no_closed_trades_yet():
     assert result["s2"]["win_rate"] is None
     assert result["s2"]["max_drawdown"] == 0.0
     assert result["s2"]["total_realized_pnl"] == 0.0
+
+
+def test_compute_strategy_performance_counts_an_option_spread_once():
+    def leg(id, group, status, pnl=None, day=1):
+        return FakePosition(id=id, status=status, segment="NSE", exchange="NSE", symbol=id, action="BUY", entry_price=100.0,
+                            quantity=10, strategy_id="s3", option_group_id=group, pnl=pnl,
+                            exit_time=datetime(2026, 8, day, tzinfo=timezone.utc) if pnl is not None else None)
+
+    result = compute_strategy_performance([
+        # Spread won overall although its short leg lost.
+        leg("a", "g1", "CLOSED", 900.0), leg("b", "g1", "CLOSED", -400.0),
+        # Spread lost overall although its short leg won.
+        leg("c", "g2", "CLOSED", -700.0, 2), leg("d", "g2", "CLOSED", 100.0, 2),
+        # One leg closed, one still open: an open trade, its booked money still in the total.
+        leg("e", "g3", "CLOSED", 50.0, 3), leg("f", "g3", "OPEN"),
+        leg("g", "g4", "REJECTED"), leg("h", "g4", "REJECTED"),
+    ])["s3"]
+
+    assert (result["trades_open"], result["trades_closed"], result["trades_rejected"]) == (1, 2, 1)
+    assert result["wins"] == 1
+    assert result["win_rate"] == pytest.approx(50.0)
+    assert result["total_realized_pnl"] == pytest.approx(-50.0)
+    assert result["max_drawdown"] == pytest.approx(600.0)  # peak 500 -> -100
 
 
 # --- Strategy.exit_condition (independent live close trigger) ---------------

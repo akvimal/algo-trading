@@ -7,6 +7,7 @@ persistence.
 """
 
 import logging
+import threading
 import uuid
 from datetime import date, datetime, time, timedelta
 from datetime import timezone as dt_timezone
@@ -14,8 +15,10 @@ from types import SimpleNamespace
 from typing import Callable, Optional
 from zoneinfo import ZoneInfo
 
+from sqlalchemy import or_
 from sqlalchemy.orm import Session
 
+from app.adapters.quotes.client import Quotes
 from app.adapters.db import models as db_models
 from app.config import settings as app_settings
 from app.config import settings as app_settings
@@ -25,8 +28,14 @@ from app.domain import stop_rules
 from app.domain.slippage import slippage_cost
 from app.domain.delta_fees import compute_futures_liquidation_fee, compute_futures_trading_fee, compute_liquidation_price, compute_margin_posted
 from app.domain.exit_condition import evaluate_exit_condition, exit_condition_warmup
+from app.domain import inbox
 from app.domain.live_broker import (
+    held_order_quantity,
+    record_unsent_stop,
+    OPEN_STATUSES,
     cancel_resting_order_scheduled,
+    filled_quantity,
+    refresh_order,
     is_live_enabled,
     modify_resting_order_scheduled,
     submit_entry_order_scheduled,
@@ -368,7 +377,8 @@ def load_settings(db: Session, user_id: Optional[uuid.UUID] = None) -> Execution
         db.add(row)
         db.commit()
     return ExecutionSettings(
-        timezone=row.timezone, usdinr_rate=float(row.usdinr_rate) if row.usdinr_rate is not None else None
+        timezone=row.timezone, usdinr_rate=float(row.usdinr_rate) if row.usdinr_rate is not None else None,
+        review_reminders=row.review_reminders is not False,
     )
 
 
@@ -886,6 +896,7 @@ def _today_realized_pnl(db: Session, user_id: uuid.UUID, segment: str, timezone:
         .filter(db_models.Position.status == "CLOSED")
         .filter(db_models.Position.exit_time >= start_of_day)
         .filter(db_models.Position.horizon != "positional")  # the daily loss cap is about the account that can go live; the positional book is paper only
+        .filter(or_(db_models.Position.source.is_(None), db_models.Position.source.notlike("agent%")))  # the watch job's paper trades are not the person's
         .all()
     )
     return sum(float(p.pnl) for p in rows if p.pnl is not None)
@@ -1687,12 +1698,13 @@ def open_position(
     final_quantity = quantity
     live_user_id = getattr(capital_account, "live_trading_user_id", None)
     broker_order = None
-    if (
+    go_live = (
         live_user_id is not None
         and is_live_enabled(capital_account)
         and order.segment in ("NSE", "MCX")
         and order.instrument_type in ("spot", "future")
-    ):
+    )
+    if go_live:
         order_value = entry_price * final_quantity
         if capital_account.max_order_value is not None and order_value > float(capital_account.max_order_value):
             row = _reject(
@@ -1712,6 +1724,15 @@ def open_position(
                 db.commit()
                 return row
 
+    # A live position being reversed is closed for real first: two legs must never be open at the broker on the strength of
+    # a row that only says closed. If it cannot be closed, the new order is refused and the old position stays.
+    positions_to_close, close_error = _close_live_opposites(db, positions_to_close)
+    if close_error is not None:
+        row = _reject(db, order, signal_id, close_error)
+        db.commit()
+        return row
+
+    if go_live:
         broker_order, live_error = submit_entry_order_scheduled(
             db, live_user_id, order.segment, order.symbol, order.action, final_quantity,
         )
@@ -1840,6 +1861,7 @@ def open_manual_position(
     auto_traded: bool = False,
     entry_interval: Optional[str] = None,
     horizon: str = "intraday",
+    paper_only: bool = False,
 ) -> db_models.Position:
     """Manual tab (spot/future only - option orders go through the sibling
     open_manual_option_group in option_position_manager.py instead, which
@@ -1903,7 +1925,10 @@ def open_manual_position(
     every other call behaves exactly as before this parameter existed. A
     live order is placed as a real MARKET/INTRADAY Dhan order and this
     function waits for its postback to confirm TRADED before creating any
-    Position row at all - see submit_live_order's own docstring."""
+    Position row at all - see submit_live_order's own docstring.
+
+    `paper_only=True` never enters the live branch, whatever the account says. An opposite paper position this order closes is
+    closed on paper; a live one is left open, since closing it would take a real order."""
     signal_id = uuid.uuid4()
     # `horizon='positional'` (spot only, paper only) is a multi-day hold on the user's own positional book: its own balance, never
     # force-squared-off at the end of the day, not subject to the intraday window or the intraday margin, and never sent to the broker.
@@ -1993,8 +2018,10 @@ def open_manual_position(
     # same as everywhere else.
     conflict_check = SimpleNamespace(action=action, duplicate_signal_policy="add_position", counter_signal_policy="close_and_flip")
     # A positional trade and an intraday one on the same symbol are separate books: neither flips or blocks the other.
-    open_positions = db.query(db_models.Position).filter_by(user_id=user_id, symbol=symbol, status="OPEN", horizon=horizon, strategy_id=None).all()
+    open_positions = db.query(db_models.Position).filter_by(user_id=user_id, symbol=symbol, status="OPEN", horizon=horizon, strategy_id=None, source=None).all()
     positions_to_close, reject_reason = _resolve_signal_conflicts(open_positions, conflict_check)
+    if paper_only:  # a paper order never reaches the broker, so it cannot reverse a real position either
+        positions_to_close = [p for p in positions_to_close if not p.is_live_broker_order]
     if reject_reason is not None:
         row = _reject_manual(db, user_id, signal_id, symbol, segment, segment, action, instrument_type, price, reject_reason)
         db.commit()
@@ -2099,7 +2126,8 @@ def open_manual_position(
     # by this function entirely). is_supported() at the top of this
     # function already guarantees instrument_type is spot/future here.
     broker_order = None
-    if not positional and is_live_enabled(account) and segment in ("NSE", "MCX"):
+    go_live = not paper_only and not positional and is_live_enabled(account) and segment in ("NSE", "MCX")
+    if go_live:
         # Live-broker-adapter P2 (see docs/architecture.md) - trips the
         # kill-switch-equivalent for THIS account for the rest of today
         # once its realized loss reaches the configured cap. Only gates
@@ -2123,6 +2151,15 @@ def open_manual_position(
             )
             db.commit()
             return row
+
+    # See open_position: the real position being reversed is closed for real before anything new is placed.
+    positions_to_close, close_error = _close_live_opposites(db, positions_to_close)
+    if close_error is not None:
+        row = _reject_manual(db, user_id, signal_id, symbol, segment, segment, action, instrument_type, price, close_error)
+        db.commit()
+        return row
+
+    if go_live:
         broker_order, live_error = submit_live_order(
             db, user_id, token, position_id=None, purpose="entry",
             exchange=segment, symbol=symbol, action=action, quantity=final_quantity,
@@ -2397,6 +2434,10 @@ def update_stop_loss(
         move, widen_reason = _guard(stop_loss_price)
         if widen_reason is not None:
             return row, widen_reason
+        if getattr(row, "is_live_broker_order", False):
+            broker_error = _sync_resting_stop(db, row, stop_loss_price)
+            if broker_error is not None:
+                return row, broker_error
         _log(stop_loss_price, move, False)
         row.stop_loss_price = stop_loss_price
         row.stop_loss_method = None
@@ -2427,6 +2468,10 @@ def update_stop_loss(
     move, widen_reason = _guard(resolved_price)
     if widen_reason is not None:
         return row, widen_reason
+    if getattr(row, "is_live_broker_order", False):
+        broker_error = _sync_resting_stop(db, row, resolved_price)
+        if broker_error is not None:
+            return row, broker_error
     _log(resolved_price, move, False)
     row.stop_loss_price = resolved_price
     row.stop_loss_method = stop_loss_method
@@ -2452,6 +2497,23 @@ def _fetch_prices(get_ltp_batch: GetLtpBatch, exchange: str, symbols: list[str],
     return prices
 
 
+# (row id, "stop"/"target") -> the level the previous exit check saw.
+_levels_seen: dict[tuple[object, str], float] = {}
+
+
+def touched(quotes: dict, key: tuple[str, str], level: float, upwards: bool, level_id: tuple[object, str]) -> bool:
+    """Whether price reached `level` at any time since the last check, not only right now. Call it on every check for every level:
+    it only counts once the level has stood since the previous one, so ticks from before a trade opened, or before a stop was
+    trailed or dragged, never close it."""
+    held = _levels_seen.get(level_id) == level
+    _levels_seen[level_id] = level
+    rng = getattr(quotes, "ranges", {}).get(key)
+    if not held or rng is None:
+        return False
+    low, high = rng
+    return high >= level if upwards else low <= level
+
+
 def _quotes_by_exchange(positions: list, get_ltp_batch: GetLtpBatch) -> dict[tuple[str, str], float]:
     """One get_ltp_batch call per distinct exchange among `positions`,
     covering every distinct symbol on that exchange - this is what turns
@@ -2470,7 +2532,7 @@ def _quotes_by_exchange(positions: list, get_ltp_batch: GetLtpBatch) -> dict[tup
         owner = getattr(pos, "user_id", None) if per_owner else None
         wanted.setdefault((owner, pos.exchange), set()).add(pos.symbol)
 
-    quotes: dict[tuple[str, str], float] = {}
+    quotes = Quotes()
     for (owner, exchange), symbols in wanted.items():
         try:
             prices = _fetch_prices(get_ltp_batch, exchange, list(symbols), owner)
@@ -2479,6 +2541,8 @@ def _quotes_by_exchange(positions: list, get_ltp_batch: GetLtpBatch) -> dict[tup
             continue
         for symbol, price in prices.items():
             quotes[(exchange, symbol)] = price
+        for symbol, rng in getattr(prices, "ranges", {}).items():
+            quotes.ranges[(exchange, symbol)] = rng
 
     return quotes
 
@@ -2525,44 +2589,52 @@ def compute_strategy_performance(positions: list) -> dict:
     """One entry per distinct strategy_id found in `positions` (a
     Strategy-driven position always has one; a manual/no-strategy
     position has strategy_id=None and is skipped entirely - this is
-    per-Strategy performance, not a platform-wide figure). Every OPEN/
-    CLOSED/REJECTED position counts toward its own bucket - trades_closed/
-    wins/win_rate/total_realized_pnl/max_drawdown are derived from CLOSED
-    positions only, ordered by exit_time so the drawdown curve is built
-    correctly. Same simplification as accounts.py's own _unrealized_pnl:
-    each Position row (spot/future, or one option leg) counts
-    independently, not netted at the OptionPositionGroup/combined-premium
-    level - a reasonable approximation for a strategy-level summary, not
-    the position-level display. Returns {strategy_id: {...}}, win_rate/
-    max_drawdown are None/0.0 respectively when there are no closed
-    trades yet (not an error - a draft/paused strategy with only OPEN or
-    REJECTED positions is a normal, valid state)."""
-    with_strategy = [pos for pos in positions if pos.strategy_id is not None]
-    by_strategy: dict[str, dict] = {}
-    for pos in with_strategy:
-        key = str(pos.strategy_id)
-        entry = by_strategy.setdefault(
-            key,
-            {"trades_open": 0, "trades_closed": 0, "trades_rejected": 0, "wins": 0, "total_realized_pnl": 0.0, "_closed": []},
-        )
-        if pos.status == "OPEN":
-            entry["trades_open"] += 1
-        elif pos.status == "REJECTED":
-            entry["trades_rejected"] += 1
-        elif pos.status == "CLOSED":
-            entry["_closed"].append(pos)
+    per-Strategy performance, not a platform-wide figure).
 
+    A trade is one spot/future Position row, or all the legs sharing one
+    option_group_id, so a spread counts once and wins or loses on its
+    combined P&L. A trade with any leg still OPEN counts as open, not
+    closed; it is rejected only if no leg is OPEN or CLOSED.
+    trades_closed/wins/win_rate cover fully closed trades. total_realized_pnl
+    and max_drawdown also include the closed legs of a still-open trade,
+    since that money is already booked. The drawdown curve is ordered by
+    each trade's last exit_time.
+
+    Returns {strategy_id: {...}}, win_rate/max_drawdown are None/0.0
+    respectively when there is nothing closed yet (not an error - a
+    draft/paused strategy with only OPEN or REJECTED positions is a normal,
+    valid state)."""
+    by_strategy: dict[str, dict] = {}
+    for pos in positions:
+        if pos.strategy_id is None:
+            continue
+        trades = by_strategy.setdefault(str(pos.strategy_id), {})
+        trades.setdefault(pos.option_group_id or pos.id, []).append(pos)
+
+    earliest = datetime.min.replace(tzinfo=dt_timezone.utc)
     result: dict = {}
-    for key, entry in by_strategy.items():
-        closed = sorted(entry["_closed"], key=lambda p: p.exit_time or datetime.min.replace(tzinfo=dt_timezone.utc))
-        pnls = [float(p.pnl) if p.pnl is not None else 0.0 for p in closed]
-        wins = sum(1 for p in pnls if p > 0)
+    for key, trades in by_strategy.items():
+        trades_open = trades_closed = trades_rejected = wins = 0
+        booked = []  # (last exit time, realized P&L) per trade with anything closed
+        for legs in trades.values():
+            closed = [p for p in legs if p.status == "CLOSED"]
+            pnl = sum(float(p.pnl) for p in closed if p.pnl is not None)
+            if closed:
+                booked.append((max(p.exit_time or earliest for p in closed), pnl))
+            if any(p.status == "OPEN" for p in legs):
+                trades_open += 1
+            elif closed:
+                trades_closed += 1
+                wins += pnl > 0
+            elif any(p.status == "REJECTED" for p in legs):
+                trades_rejected += 1
+        pnls = [pnl for _, pnl in sorted(booked, key=lambda b: b[0])]
         result[key] = {
-            "trades_open": entry["trades_open"],
-            "trades_closed": len(closed),
-            "trades_rejected": entry["trades_rejected"],
+            "trades_open": trades_open,
+            "trades_closed": trades_closed,
+            "trades_rejected": trades_rejected,
             "wins": wins,
-            "win_rate": (wins / len(closed) * 100) if closed else None,
+            "win_rate": (wins / trades_closed * 100) if trades_closed else None,
             "total_realized_pnl": sum(pnls),
             "max_drawdown": compute_max_drawdown(pnls),
         }
@@ -2612,7 +2684,16 @@ def square_off_all_open(db: Session, user_id: uuid.UUID, get_ltp_batch: GetLtpBa
     closed = 0
     failed = 0
 
+    live_errors: list[str] = []
     for pos in open_positions:
+        if pos.is_live_broker_order:
+            error = close_live_position(db, pos, "square_off")
+            if error is None:
+                closed += 1
+            else:
+                failed += 1
+                live_errors.append(f"{pos.symbol}: {error}")
+            continue
         cmp_price = quotes.get((pos.exchange, pos.symbol))
         if cmp_price is None:
             failed += 1
@@ -2629,7 +2710,10 @@ def square_off_all_open(db: Session, user_id: uuid.UUID, get_ltp_batch: GetLtpBa
         closed += 1
 
     db.commit()
-    return {"closed": closed, "failed": failed, "total_open": len(open_positions)}
+    result = {"closed": closed, "failed": failed, "total_open": len(open_positions)}
+    if live_errors:
+        result["live_errors"] = live_errors
+    return result
 
 
 def square_off_position(
@@ -2678,25 +2762,27 @@ def square_off_position(
     if close_quantity <= 0 or close_quantity > held_quantity:
         return {"status": "invalid_quantity", "held_quantity": held_quantity}
 
-    quotes = get_ltp_batch(pos.exchange, [pos.symbol])
-    cmp_price = quotes.get(pos.symbol)
-    if cmp_price is None:
-        return {"status": "quote_unavailable"}
-
     if pos.is_live_broker_order:
         if close_quantity != held_quantity:
             return {"status": "live_partial_not_supported"}
         if not token:
             return {"status": "live_token_required"}
-        closing_action = "SELL" if pos.action == "BUY" else "BUY"
-        broker_order, live_error = submit_live_order(
-            db, user_id, token, position_id=pos.id, purpose="exit",
-            exchange=pos.segment, symbol=pos.symbol, action=closing_action, quantity=close_quantity,
-        )
+        live_error = close_live_position(db, pos, "manual")
         if live_error is not None:
             return {"status": "live_order_failed", "reason": live_error}
-        if broker_order.average_fill_price is not None:
-            cmp_price = float(broker_order.average_fill_price)
+        return {
+            "status": "closed",
+            "position_id": str(pos.id),
+            "symbol": pos.symbol,
+            "exit_price": float(pos.exit_price),
+            "pnl": float(pos.pnl),
+            "closed_quantity": close_quantity,
+            "remaining_quantity": 0.0,
+        }
+
+    cmp_price = get_ltp_batch(pos.exchange, [pos.symbol]).get(pos.symbol)
+    if cmp_price is None:
+        return {"status": "quote_unavailable"}
 
     account = load_capital_account(db, user_id, pos.segment, pos.strategy_id, book_of(pos.horizon, pos.user_id))
     usdinr_rate = load_settings(db, user_id).usdinr_rate
@@ -2968,6 +3054,19 @@ def _evaluate_exits(
             (pos.action == "BUY" and cmp_price >= float(pos.target_price))
             or (pos.action == "SELL" and cmp_price <= float(pos.target_price))
         )
+        # Touched and came back: a resting order at that level would have filled there. Both are checked every time (see touched);
+        # what the latest price says comes first, and a stop beats a target when only the ticks saw them.
+        stop_touched = pos.stop_loss_price is not None and touched(
+            quotes, (pos.exchange, pos.symbol), float(pos.stop_loss_price), pos.action != "BUY", (getattr(pos, "id", None), "stop")
+        )
+        target_touched = pos.target_price is not None and touched(
+            quotes, (pos.exchange, pos.symbol), float(pos.target_price), pos.action == "BUY", (getattr(pos, "id", None), "target")
+        )
+        if not sl_hit and not target_hit:
+            if stop_touched:
+                sl_hit, cmp_price = True, float(pos.stop_loss_price)
+            elif target_touched:
+                target_hit, cmp_price = True, float(pos.target_price)
 
         if sl_hit or target_hit:
             if getattr(pos, "is_live_broker_order", False):
@@ -3166,57 +3265,251 @@ def _active_resting_stop_loss(db: Session, position_id: uuid.UUID) -> Optional[d
     return (
         db.query(db_models.BrokerOrder)
         .filter(db_models.BrokerOrder.position_id == position_id, db_models.BrokerOrder.purpose == "stop_loss")
-        .filter(db_models.BrokerOrder.status == "pending")
+        .filter(db_models.BrokerOrder.status.in_(OPEN_STATUSES))
         .order_by(db_models.BrokerOrder.requested_at.desc())
         .first()
     )
 
 
-def _settle_live_exit(db: Session, pos: db_models.Position, reason: str) -> None:
-    """Closes a live position for real - reason is 'stop_loss'/'target'/
-    'exit_condition' (from check_exits' own CMP-based detection) or
-    'square_off' (from square_off_due_positions). If a resting stop-loss order is still
-    resting on the exchange for this position, it's CANCELLED first - a
-    real position must never have two independent real closing orders in
-    flight at once (the resting SL and a fresh reactive market order could
-    otherwise both eventually execute). A cancel failure skips this tick
-    entirely (logged, not raised) rather than risk a duplicate real
-    order - the position may already be filling on the resting order and
-    will settle via its own postback, or this simply retries next tick."""
-    resting = _active_resting_stop_loss(db, pos.id)
-    if resting is not None:
-        cancel_error = cancel_resting_order_scheduled(db, pos.live_trading_user_id, resting)
-        if cancel_error is not None:
-            logger.warning(
-                "position %s: flagged for a real %s exit but could not cancel its resting stop-loss order first (%s) - "
-                "skipping this tick to avoid a duplicate real order",
-                pos.id, reason, cancel_error,
-            )
-            return
-
-    closing_action = "SELL" if pos.action == "BUY" else "BUY"
-    order, error = submit_exit_order_scheduled(
-        db, pos.live_trading_user_id, pos.id, pos.segment, pos.symbol, closing_action, float(pos.quantity)
+def _closing_orders(db: Session, position_id: uuid.UUID) -> list:
+    """Every order ever sent to close this position: resting stops and market exits."""
+    return (
+        db.query(db_models.BrokerOrder)
+        .filter(db_models.BrokerOrder.position_id == position_id, db_models.BrokerOrder.purpose.in_(("exit", "stop_loss")))
+        .order_by(db_models.BrokerOrder.requested_at)
+        .all()
     )
-    if error is not None:
-        logger.warning("live %s exit failed for position %s, will retry next tick: %s", reason, pos.id, error)
+
+
+# One close (or stop edit) at a time per position, so a click and a scheduler tick cannot each send an exit. A single process.
+_position_locks: dict[uuid.UUID, threading.Lock] = {}
+
+
+def _position_lock(position_id: uuid.UUID) -> threading.Lock:
+    return _position_locks.setdefault(position_id, threading.Lock())
+
+
+def _order_age_seconds(order: db_models.BrokerOrder) -> float:
+    requested = order.requested_at
+    if requested is None:
+        return 0.0
+    if requested.tzinfo is None:
+        requested = requested.replace(tzinfo=dt_timezone.utc)
+    return (datetime.now(dt_timezone.utc) - requested).total_seconds()
+
+
+def _filled_units(orders: list) -> int:
+    return sum(filled_quantity(o) for o in orders)
+
+
+def settle_from_fills(db: Session, pos: db_models.Position, reason: str) -> Optional[str]:
+    """Closes a live position's row from what its closing orders actually traded, at their average fill price. Sends no order.
+    Returns None once the row is CLOSED, else why it cannot be yet: it never records a price that was not traded."""
+    db.refresh(pos, with_for_update=True)
+    if pos.status != "OPEN":
+        db.commit()
+        return None
+    fills = [o for o in _closing_orders(db, pos.id) if filled_quantity(o) > 0]
+    units = _filled_units(fills)
+    if units < float(pos.quantity):
+        db.commit()
+        return f"only {units} of {num(float(pos.quantity))} units have filled so far"
+    for order in fills:
+        if not order.average_fill_price:
+            refresh_order(db, order)
+    if any(not o.average_fill_price for o in fills):
+        db.commit()
+        return "the exit has filled but Dhan has not reported its price yet - it is left open until it does"
+    price = sum(float(o.average_fill_price) * filled_quantity(o) for o in fills) / units
+    if all(o.purpose == "stop_loss" for o in fills):
+        reason = "stop_loss"
+    db.refresh(pos, with_for_update=True)
+    settle_live_position_exit(db, pos, price, reason)
+    db.commit()
+    return None
+
+
+def close_live_position(db: Session, pos: db_models.Position, reason: str) -> Optional[str]:
+    """The only way a live position is closed from here: square-off (one or all), an opposite signal and the exit monitor all
+    come through. Returns None when the position is CLOSED, else why it is still open (a later call carries on from there).
+
+    There is never more than one real closing order working for a position: an earlier exit is waited for (then cancelled once
+    it is stale), a resting stop is checked and cancelled first, and only what has not already traded is sent."""
+    with _position_lock(pos.id):
+        db.refresh(pos)
+        if pos.status != "OPEN":
+            return None
+        user_id = pos.live_trading_user_id
+        for order in _closing_orders(db, pos.id):
+            if order.status in OPEN_STATUSES:
+                refresh_order(db, order)
+        cancelled_stop = False
+        for order in _closing_orders(db, pos.id):
+            if order.status not in OPEN_STATUSES:
+                continue
+            if _filled_units(_closing_orders(db, pos.id)) >= float(pos.quantity):
+                break
+            if order.purpose == "exit" and _order_age_seconds(order) < app_settings.broker_exit_retry_seconds:
+                return "an exit order is already with Dhan - waiting for it to fill"
+            error = cancel_resting_order_scheduled(db, user_id, order)
+            answered = refresh_order(db, order)  # it may have traded, in full or part, before the cancel landed
+            if error is not None and order.status in OPEN_STATUSES:
+                return f"could not cancel the earlier {order.purpose.replace('_', '-')} order, so no new exit was sent ({error})"
+            if error is None and not answered:
+                order.status = "pending"  # keep it in view: it is read again before anything else is sent
+                db.commit()
+                return "an earlier order was cancelled but how much of it filled is unknown - no new exit sent yet"
+            cancelled_stop = cancelled_stop or order.purpose == "stop_loss"
+
+        remaining = int(float(pos.quantity)) - _filled_units(_closing_orders(db, pos.id))
+        if remaining > 0:
+            closing_action = "SELL" if pos.action == "BUY" else "BUY"
+            exit_order, error = submit_exit_order_scheduled(db, user_id, pos.id, pos.segment, pos.symbol, closing_action, remaining)
+            if error is not None:
+                if cancelled_stop and pos.stop_loss_price is not None and exit_order.status in ("rejected", "failed"):
+                    _restore_resting_stop(db, pos, closing_action, remaining, exit_order)
+                return error
+        return settle_from_fills(db, pos, reason)
+
+
+def _restore_resting_stop(
+    db: Session, pos: db_models.Position, closing_action: str, quantity: float, exit_order: db_models.BrokerOrder,
+) -> None:
+    """The exit did not happen after the resting stop had been pulled for it: put the stop back, for no more than Dhan says is
+    still held. A stop for more than that could open a new position when it triggers."""
+    user_id = pos.live_trading_user_id
+    held = held_order_quantity(user_id, pos.segment, pos.symbol, closing_action)
+    if held is None:
+        # Nothing is written, so the next reconciliation pass tries again.
+        _alert_dead_exit(db, pos, f"dead-exit-unchecked-{exit_order.id}",
+                         "It has NO stop-loss at the exchange: Dhan's positions could not be read. It will be tried again.")
         return
 
-    if order.average_fill_price is not None:
-        exit_price = float(order.average_fill_price)
-    elif reason == "stop_loss":
-        exit_price = float(pos.stop_loss_price)
-    elif reason == "target":
-        exit_price = float(pos.target_price)
-    else:
-        # square_off / exit_condition - no stop/target price to fall back
-        # to; the exit
-        # order confirmed TRADED (submit_exit_order_scheduled only returns
-        # error=None once it has), so raw_response should carry SOME price
-        # even if average_fill_price's exact field name is still
-        # unconfirmed - see internal.py's own caveat on that.
-        exit_price = float(pos.entry_price)
-    settle_live_position_exit(db, pos, exit_price, reason)
+    multiplier = int(exit_order.quantity_multiplier or 1)
+    B = db_models.BrokerOrder
+    working = (  # other positions' stops and exits on the same symbol already claim part of what Dhan holds
+        db.query(B)
+        .filter(B.user_id == user_id, B.exchange == pos.segment, B.symbol == pos.symbol, B.action == closing_action)
+        .filter(B.purpose.in_(("exit", "stop_loss")), B.status.in_(OPEN_STATUSES))
+        .all()
+    )
+    claimed = sum((int(o.quantity) - filled_quantity(o)) // multiplier for o in working)
+    wanted = int(quantity) // multiplier
+    allowed = min(wanted, max(held - claimed, 0))
+    key = f"dead-exit-{exit_order.id}"
+
+    if allowed <= 0:
+        record_unsent_stop(db, user_id, pos.id, pos.segment, pos.symbol, closing_action, quantity, float(pos.stop_loss_price),
+                           "not placed: Dhan shows nothing left for it to close")
+        _alert_dead_exit(db, pos, key, "Dhan shows nothing left of it to close, so no stop was placed. Check in Dhan: it may already be closed.")
+        return
+
+    _order, error = submit_resting_stop_loss_scheduled(
+        db, user_id, pos.id, pos.segment, pos.symbol, closing_action, allowed * multiplier, float(pos.stop_loss_price),
+    )
+    if error is not None:
+        logger.error("position %s has NO stop-loss at the exchange: could not put it back (%s)", pos.id, error)
+        _alert_dead_exit(db, pos, key, "It has NO stop-loss at the exchange and one could not be put back. Set a new stop or close it in Dhan.")
+        return
+    body = f"The stop-loss was put back at the exchange at {num(float(pos.stop_loss_price))}."
+    if allowed < wanted:
+        body = (f"The stop-loss was put back at {num(float(pos.stop_loss_price))} for only {allowed * multiplier} of "
+                f"{wanted * multiplier} units, which is all Dhan shows. Check this position in Dhan.")
+    _alert_dead_exit(db, pos, key, body)
+
+
+def _alert_dead_exit(db: Session, pos: db_models.Position, key: str, body: str) -> None:
+    title = f"The exit for {pos.symbol} did not go through"
+    logger.error("%s - %s (position %s)", title, body, pos.id)
+    try:
+        inbox.post(db, pos.live_trading_user_id, "live-trading", title, body, severity="alert", dedupe_key=key)
+    except Exception:
+        logger.exception("could not post a live-trading warning to the inbox")
+        db.rollback()
+
+
+def _ist_date(moment: datetime) -> date:
+    if moment.tzinfo is None:
+        moment = moment.replace(tzinfo=dt_timezone.utc)
+    return moment.astimezone(ZoneInfo("Asia/Kolkata")).date()
+
+
+def restore_stop_after_dead_exit(db: Session, pos: db_models.Position) -> None:
+    """An exit can die after close_live_position has stopped waiting for it, leaving the stop it pulled still pulled. Puts that
+    stop back and says so in the inbox. One attempt per dead exit: it writes a newer stop_loss row, unless Dhan's positions
+    could not be read."""
+    with _position_lock(pos.id):
+        db.refresh(pos)
+        if pos.status != "OPEN" or pos.stop_loss_price is None:
+            return
+        orders = _closing_orders(db, pos.id)
+        if not orders or any(o.status in OPEN_STATUSES for o in orders):
+            return
+        last = orders[-1]
+        if last.purpose != "exit" or last.status not in ("rejected", "cancelled", "failed"):
+            return
+        remaining = int(float(pos.quantity)) - _filled_units(orders)
+        if remaining <= 0 or not any(o.purpose == "stop_loss" for o in orders):
+            return
+        # Dhan closes intraday positions itself at the end of the day, so a stop placed later could open a new one.
+        if _ist_date(last.requested_at) != _ist_date(datetime.now(dt_timezone.utc)):
+            _alert_dead_exit(db, pos, f"dead-exit-{last.id}",
+                             "The exit was from an earlier day, so no stop was placed. Check in Dhan whether you still hold this.")
+            return
+        _restore_resting_stop(db, pos, "SELL" if pos.action == "BUY" else "BUY", remaining, last)
+
+
+def _close_live_opposites(db: Session, positions_to_close: list) -> tuple[list, Optional[str]]:
+    """Closes, for real, the live positions a new order reverses. Returns the paper ones still to be closed in the database."""
+    paper = []
+    for pos in positions_to_close:
+        if not pos.is_live_broker_order:
+            paper.append(pos)
+            continue
+        error = close_live_position(db, pos, "counter_signal")
+        if error is not None:
+            return positions_to_close, f"the live {pos.action} position on {pos.symbol} could not be closed first: {error}"
+    return paper, None
+
+
+def _sync_resting_stop(db: Session, pos: db_models.Position, new_price: Optional[float]) -> Optional[str]:
+    """Makes the stop at the exchange match an edit before the edit is saved. Returns why it could not be, in which case the
+    position keeps the stop it had."""
+    with _position_lock(pos.id):
+        stop = None
+        for order in _closing_orders(db, pos.id):
+            if order.status in OPEN_STATUSES:
+                refresh_order(db, order)
+            if filled_quantity(order) >= float(pos.quantity):
+                return "this position has already been sold at the exchange, so its stop cannot be changed"
+            if order.status in OPEN_STATUSES:
+                if order.purpose == "exit":
+                    return "an exit order is already with Dhan for this position"
+                stop = order
+        if new_price is None:
+            if stop is None:
+                return None
+            error = cancel_resting_order_scheduled(db, pos.live_trading_user_id, stop)
+        elif stop is None:
+            closing_action = "SELL" if pos.action == "BUY" else "BUY"
+            remaining = float(pos.quantity) - _filled_units(_closing_orders(db, pos.id))
+            _order, error = submit_resting_stop_loss_scheduled(
+                db, pos.live_trading_user_id, pos.id, pos.segment, pos.symbol, closing_action, remaining, new_price,
+            )
+        elif stop.trigger_price is not None and float(stop.trigger_price) == float(new_price):
+            return None
+        else:
+            error = modify_resting_order_scheduled(db, pos.live_trading_user_id, stop, new_price)
+        if error is not None:
+            return f"Dhan did not accept the change, so the stop is unchanged: {error}"
+        return None
+
+
+def _settle_live_exit(db: Session, pos: db_models.Position, reason: str) -> None:
+    """The scheduler jobs' way into close_live_position: whatever stops it is logged and tried again on the next tick."""
+    error = close_live_position(db, pos, reason)
+    if error is not None:
+        logger.warning("live %s exit for position %s is not done, will retry: %s", reason, pos.id, error)
 
 
 def _reconcile_trailing_stop(db: Session, pos: db_models.Position, new_trigger_price: float) -> None:

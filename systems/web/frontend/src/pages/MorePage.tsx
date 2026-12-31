@@ -146,13 +146,14 @@ export function MorePage() {
       <div className="card">
         <LinkRow to="/scan?tab=reads" title="Saved stock reads" hint="The AI business read of every stock you have analysed, to look up again" />
       </div>
-      <div className="card">
+      <div className="card more-phone-only">
         <LinkRow to="/more/alerts" title="Price alerts" hint="Price alerts and daily Telegram messages: the pre-market bias and strong OI buildups, even with the app closed" />
       </div>
-      <div className="card">
+      <div className="card more-phone-only">
         <LinkRow to="/more/notes" title="Notes" hint="Your thoughts and plans on each instrument, with snapshots" />
       </div>
       <div className="card">
+        <LinkRow to="/more/mover-plans" title="Mover plans" hint="Nifty 500 stocks that jumped 3% or more, with a business score, a price plan and a paper trade" />
         <LinkRow to="/more/swing-shadow" title="Swing shadow" hint="A paper log of what a 1-3 day open-interest swing bot would have done each night, and how it turned out" />
         <LinkRow to="/more/strategies" title="Strategies" hint="Rules, indicators, watchlists and signals for webhook and in-house strategies" />
       </div>

@@ -866,3 +866,20 @@ def test_spread_sizing_basis_none_for_a_negative_naked_with_no_short_leg():
     # produces net_debit < 0, and those always have a short leg) - defensive
     # only, so a caller gets a clean rejection instead of a crash.
     assert _spread_sizing_basis(-5.0, {"strike": 24000.0}, None) is None
+
+
+def test_preview_route_says_the_broker_is_down_rather_than_crashing(monkeypatch):
+    import requests
+    from fastapi import HTTPException
+
+    from types import SimpleNamespace
+
+    from app.api.routes import option_groups
+
+    def down(*args, **kwargs):
+        raise requests.HTTPError("502 Server Error: Bad Gateway")
+
+    monkeypatch.setattr(option_groups, "preview_option_legs", down)
+    with pytest.raises(HTTPException) as caught:
+        option_groups.preview_legs(segment="NSE", symbol="NIFTY", action="BUY", user=SimpleNamespace(token="t"))
+    assert caught.value.status_code == 502

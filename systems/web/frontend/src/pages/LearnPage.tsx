@@ -13,6 +13,7 @@ import { useResource, type Resource } from "../hooks/useResource";
 import { FIXED_AT, HABITS, PARTS } from "./learnCatalog";
 import { focusHabit, habitRows, runLabel, type HabitRow } from "./learnModel";
 import { LEVEL_LABEL, tagLabel } from "./journalModel";
+import { useReviewReminders } from "../hooks/useReviewReminders";
 
 const SEGMENT_LABEL: Record<Segment, string> = { NSE: "Stocks & F&O", MCX: "Commodities", CRYPTO: "Crypto" };
 const TABS = [
@@ -86,10 +87,11 @@ function Habits({ mistakes, segment }: { mistakes: Resource<MistakeSummary>; seg
 
 function HabitList({ summary, segment }: { summary: MistakeSummary; segment: Segment }) {
   const rows = habitRows(summary);
+  const reminders = useReviewReminders();
   const focus = focusHabit(rows);
   return (
     <>
-      {summary.pending > 0 && (
+      {reminders && summary.pending > 0 && (
         <div className="card" data-testid="review-first">
           <strong>{summary.pending} closed trade{summary.pending === 1 ? " is" : "s are"} not reviewed yet.</strong>{" "}
           <span className="dim">This list is only as accurate as your reviews.</span>{" "}

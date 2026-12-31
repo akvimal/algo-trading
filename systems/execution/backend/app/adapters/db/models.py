@@ -29,6 +29,7 @@ class Settings(Base):
     timezone = Column(Text, nullable=False)
     # CRYPTO only, nullable - see ExecutionSettings.usdinr_rate in app/domain/models.py.
     usdinr_rate = Column(Numeric, nullable=True)
+    review_reminders = Column(Boolean, nullable=False, default=True)  # migration 078
     updated_at = Column(TIMESTAMP(timezone=True), server_default=func.now())
 
 
@@ -355,6 +356,10 @@ class OptionPositionGroup(Base):
     entry_setup_tag = Column(Text)
     entry_confidence = Column(SmallInteger)
     auto_traded = Column(Boolean, nullable=False, default=False)
+    # 'agent' / 'agent-ema' = opened by the watch jobs (api/routes/agent_orders.py); NULL = everything else. client_ref makes a repeat
+    # request return the first order (migration 073).
+    source = Column(Text)
+    client_ref = Column(Text)
     # The chart interval this trade was actually placed on (e.g. "5min") -
     # a pure journal label, same "just a caller-resolved value" pattern
     # order_type already uses. NULL for Strategy-driven rows and every
@@ -499,6 +504,10 @@ class Position(Base):
     entry_setup_tag = Column(Text)
     entry_confidence = Column(SmallInteger)
     auto_traded = Column(Boolean, nullable=False, default=False)
+    # 'agent' / 'agent-ema' = opened by the watch jobs (api/routes/agent_orders.py); NULL = everything else. client_ref makes a repeat
+    # request return the first order (migration 073).
+    source = Column(Text)
+    client_ref = Column(Text)
     # See the OptionPositionGroup mirror above.
     entry_interval = Column(Text)
     created_at = Column(TIMESTAMP(timezone=True), server_default=func.now())
@@ -722,7 +731,9 @@ class BrokerOrder(Base):
     symbol = Column(Text, nullable=False)
     segment = Column(Text, nullable=False)  # 'NSE' | 'MCX'
     action = Column(Text, nullable=False)  # 'BUY' | 'SELL'
-    quantity = Column(Integer, nullable=False)
+    quantity = Column(Integer, nullable=False)  # in the app's units, as are filled_quantity and positions.quantity
+    # Units per unit Dhan counts in: the lot size on MCX (Dhan's quantity is lots there), 1 on NSE.
+    quantity_multiplier = Column(Integer, nullable=False, default=1)
     order_type = Column(Text, nullable=False)  # 'MARKET'|'LIMIT'|'STOP_LOSS'|'STOP_LOSS_MARKET'
     product_type = Column(Text, nullable=False)  # 'CNC'|'INTRADAY'|'MARGIN'|'MTF'
     price = Column(Numeric, nullable=True)

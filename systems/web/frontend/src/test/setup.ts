@@ -22,3 +22,7 @@ afterEach(() => {
   cleanup();
   localStorage.clear();
 });
+
+// The shell's status bar fetches prices and account figures on every page. Left in, it would use up the calls a page test stages and
+// repeat the figures the page is asserting on. Its own test (layout/StatusBar.test.tsx) puts it back.
+vi.mock("../layout/StatusBar", () => ({ StatusBar: () => null }));

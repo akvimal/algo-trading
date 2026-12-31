@@ -387,7 +387,7 @@ describe("the page", () => {
     let t = await ticket();
     await waitFor(() => expect(within(t.getByRole("group", { name: "What to trade" })).getByRole("button", { name: "Option", pressed: true })).toBeInTheDocument());
     await user.type(t.getByLabelText("Stop-loss"), "900");
-    await user.click(t.getByRole("button", { name: /Buy NIFTY, paper order/ }));
+    await user.click(t.getByRole("button", { name: /Buy NIFTY call, paper order/ }));
     await waitFor(() => expect(posts("/option-groups/manual")).toHaveLength(1));
     t = within(await screen.findByTestId("ticket"));
     expect(within(t.getByRole("group", { name: "What to trade" })).getByRole("button", { name: "Option", pressed: true })).toBeInTheDocument();
@@ -1214,7 +1214,7 @@ describe("options", () => {
     await user.selectOptions(t.getByLabelText("Strike"), "OTM1");
     await user.type(t.getByLabelText("Stop-loss"), "990");
     await user.type(t.getByLabelText("Target"), "1030");
-    await user.click(t.getByRole("button", { name: /Buy NIFTY/ }));
+    await user.click(t.getByRole("button", { name: /Open NIFTY bull call spread/ }));
     return { user, t };
   };
 
@@ -2164,6 +2164,23 @@ describe("picking a price on the chart", () => {
     expect(c.overlaysNamed("planLine").map((o) => o.extendData.label)).toEqual(["Stop"]);
   });
 
+  it("sets a price alert from the chart's bell, at a level picked on the chart", async () => {
+    const user = userEvent.setup();
+    renderAt("/trade?symbol=NIFTY");
+    const t = await ticket();
+    const c = await loaded();
+    await user.click(screen.getByRole("button", { name: "Price alert on NIFTY" }));
+    const bar = within(screen.getByRole("form", { name: "Price alert on NIFTY" }));
+    await waitFor(() => expect(bar.getByLabelText("Alert price")).not.toHaveValue(""));
+    await user.click(bar.getByRole("button", { name: "Pick on chart" }));
+    act(() => c.emit("onCrosshairChange", { paneId: "candle_pane", y: 40 }));
+    await user.click(screen.getAllByTestId("chart-pane")[0].querySelector(".chart-canvas")!);
+    await waitFor(() => expect(bar.getByLabelText("Alert price")).toHaveValue("960"));
+    expect(t.getByLabelText("Stop-loss")).toHaveValue(""); // the click was for the alert, not the ticket
+    await user.click(bar.getByRole("button", { name: "Add alert" }));
+    await waitFor(() => expect(calls.find((x) => x.method === "POST" && x.url.endsWith("/price-alerts"))?.body).toEqual({ exchange: "NSE", symbol: "NIFTY", target_price: 960, direction: "below", repeat: false }));
+  });
+
   it("ignores a click when the pointer is not over the price pane", async () => {
     const user = userEvent.setup();
     renderAt("/trade?symbol=NIFTY");
@@ -2216,6 +2233,19 @@ describe("layout and the ticket panel", () => {
     expect(JSON.parse(localStorage.getItem("web.workstation")!).ticketOpen).toBe(false);
     await user.click(box);
     expect(screen.getByTestId("ticket")).toBeInTheDocument();
+  });
+
+  it("takes the whole panel away with the auto-trader on too, not just the ticket inside it", async () => {
+    localStorage.setItem("web.autotrader.visible", "true");
+    const user = userEvent.setup();
+    renderAt("/trade?symbol=NIFTY");
+    await loaded();
+    expect(screen.getByRole("complementary", { name: "Trade panel" })).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Show ticket" }));
+    expect(screen.queryByRole("complementary", { name: "Trade panel" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("separator", { name: "Resize the order ticket" })).not.toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Show ticket" }));
+    expect(screen.getByRole("complementary", { name: "Trade panel" })).toBeInTheDocument();
   });
 
   it("goes full screen and back", async () => {
@@ -2794,10 +2824,29 @@ describe("dragging the plan lines", () => {
     await user.click(t.getByRole("button", { name: "Add stop line" }));
     expect(t.getByLabelText("Stop-loss")).toHaveValue("988.29"); // one typical bar-move (11.71 on these candles) against the trade
     await user.click(t.getByRole("button", { name: "Add target line" }));
-    expect(t.getByLabelText("Target")).toHaveValue("1023.43"); // two in its favour
+    expect(t.getByLabelText("Target")).toHaveValue("1023.42"); // twice the stop distance shown on the form
     await waitFor(() => expect(c.overlaysNamed("planLine").map((o) => o.extendData.label).sort()).toEqual(["Stop", "Target"]));
     // the button goes away once the field has a value: there is a line to drag
     expect(t.queryByRole("button", { name: "Add stop line" })).not.toBeInTheDocument();
+  });
+
+  it("takes the suggested stop and target from the zones on the chart, and says which", async () => {
+    localStorage.setItem("web.chart.structure", JSON.stringify({ tfs: ["15min"] }));
+    const zone = (kind: string, proximal: number, distal: number) => ({ kind, role: "orderblock", proximal, distal, origin_timestamp: "2026-09-01T09:15:00+05:30", mitigated: false, counter_trend: false });
+    structure = { ...structure, order_blocks: [zone("demand", 984, 980), zone("supply", 1060, 1070)] };
+    const user = userEvent.setup();
+    renderAt("/trade?symbol=RELIANCE");
+    const t = await ticket();
+    const c = await loaded();
+    await waitFor(() => expect(c.overlaysNamed("htfOrderBlock")).toHaveLength(2));
+    await user.click(t.getByRole("button", { name: "Add stop line" }));
+    expect(t.getByLabelText("Stop-loss")).toHaveValue("977.07"); // a quarter of a bar-move past the zone's far edge
+    expect(t.getByTestId("suggest-why-stop")).toHaveTextContent("below the 15m demand zone");
+    await user.click(t.getByRole("button", { name: "Add target line" }));
+    expect(t.getByLabelText("Target")).toHaveValue("1057.07");
+    expect(t.getByTestId("suggest-why-target")).toHaveTextContent("short of the 15m supply zone");
+    await user.clear(t.getByLabelText("Stop-loss"));
+    expect(t.queryByTestId("suggest-why-stop")).not.toBeInTheDocument(); // the reason belongs to the suggested price only
   });
 
   it("puts the starting line the other side of the price for a sell, and for a waiting entry", async () => {
@@ -3311,13 +3360,13 @@ describe("the OI strip under the chart", () => {
     expect(strip().getByText(/CE OI/)).toBeInTheDocument(); // everything else stays
   });
 
-  it("shows a buildup badge for each side that has one", async () => {
+  it("no longer shows the CE/PE buildup badges", async () => {
     oiBuildups = { call: "long_buildup", put: "short_covering" };
     renderAt("/trade?symbol=NIFTY");
     await loaded();
     const s = strip();
-    expect(s.getByText(/CE LB/)).toBeInTheDocument();
-    expect(s.getByText(/PE SC/)).toBeInTheDocument();
+    expect(s.queryByText(/CE LB/)).not.toBeInTheDocument();
+    expect(s.queryByText(/PE SC/)).not.toBeInTheDocument();
   });
 
   it("shows the OI-trend sparklines once there is sentiment history, and not before", async () => {
@@ -3382,6 +3431,9 @@ describe("alerts on drawings", () => {
   }
   const bar = () => screen.getByRole("group", { name: "Alerts on drawings" });
   const flash = () => screen.queryByTestId("alert-flash");
+  // For the tests that jump 16 minutes to the next candle: 10:31 IST on a Monday. From the real clock they failed late in a quarter
+  // hour (the jumps land two candles ahead, which reads as stale data) and outside market hours.
+  const MID_SESSION = new Date("2026-12-28T05:01:00Z");
 
   it("offers an alert on a selected line, reading out its level, and says what only works while the page is open", async () => {
     const { select } = await open([level(1015)]);
@@ -3458,7 +3510,7 @@ describe("alerts on drawings", () => {
   });
 
   it("on a candle close waits for the candle to finish across the line, and a wick through it does not count", async () => {
-    vi.useFakeTimers({ shouldAdvanceTime: true });
+    vi.useFakeTimers({ shouldAdvanceTime: true, now: MID_SESSION });
     try {
       const user = userEvent.setup();
       const { select, tick } = await open([level(1015)]);
@@ -3482,7 +3534,7 @@ describe("alerts on drawings", () => {
   });
 
   it("a restored on-a-close alert already knows which side the price was on, so the first close across the line counts", async () => {
-    vi.useFakeTimers({ shouldAdvanceTime: true });
+    vi.useFakeTimers({ shouldAdvanceTime: true, now: MID_SESSION });
     try {
       const { tick } = await open([level(1015, { alert: { trigger: "close" } })]); // the price is 1,000: below
       tick(1020);

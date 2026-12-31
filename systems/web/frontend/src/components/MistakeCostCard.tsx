@@ -2,6 +2,7 @@ import type { MistakeSummary, RootCause } from "../api/types";
 import { formatPnl } from "../format";
 import { LEVEL_LABEL, tagLabel } from "../pages/journalModel";
 import { Signed } from "./bits";
+import { useReviewReminders } from "../hooks/useReviewReminders";
 
 const LEVELS: Exclude<RootCause, "clean">[] = ["study", "plan", "execution"];
 const FIX: Record<Exclude<RootCause, "clean">, string> = {
@@ -12,11 +13,12 @@ const FIX: Record<Exclude<RootCause, "clean">, string> = {
 
 /** What the reviewed trades cost, by the step that failed, then by specific mistake. Money is what changes behaviour, so it leads. */
 export function MistakeCostCard({ summary }: { summary: MistakeSummary }) {
+  const reminders = useReviewReminders();
   if (summary.reviewed === 0) {
     return (
       <div className="card dim" data-testid="mistake-costs">
         Review a closed trade (“What went wrong?”) and what each kind of mistake costs shows up here.
-        {summary.pending > 0 ? ` ${summary.pending} closed trade${summary.pending === 1 ? " is" : "s are"} waiting.` : ""}
+        {reminders && summary.pending > 0 ? ` ${summary.pending} closed trade${summary.pending === 1 ? " is" : "s are"} waiting.` : ""}
       </div>
     );
   }
@@ -77,7 +79,7 @@ export function MistakeCostCard({ summary }: { summary: MistakeSummary }) {
           ))}
         </>
       )}
-      {summary.pending > 0 && <p className="faint" style={{ margin: "10px 0 0", fontSize: 12 }}>{summary.pending} closed trade{summary.pending === 1 ? " is" : "s are"} not reviewed yet and not counted.</p>}
+      {reminders && summary.pending > 0 && <p className="faint" style={{ margin: "10px 0 0", fontSize: 12 }}>{summary.pending} closed trade{summary.pending === 1 ? " is" : "s are"} not reviewed yet and not counted.</p>}
     </div>
   );
 }

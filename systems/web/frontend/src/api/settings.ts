@@ -3,6 +3,8 @@ import type { Account, Book, Credentials, Ltp, Segment } from "./types";
 import type { KeyField } from "../pages/settingsModel";
 
 /** The USD/INR rate crypto trades are sized and credited at: set by hand, null until it is. */
+export const getReviewReminders = () => api<{ review_reminders?: boolean }>("execution", "/settings").then((s) => s.review_reminders !== false);
+export const saveReviewReminders = (review_reminders: boolean) => api<unknown>("execution", "/settings", { method: "PUT", json: { review_reminders } });
 export const getUsdInr = () => api<{ usdinr_rate: number | null }>("execution", "/settings").then((s) => s.usdinr_rate);
 export const saveUsdInr = (usdinr_rate: number) => api<{ usdinr_rate: number | null }>("execution", "/settings", { method: "PUT", json: { usdinr_rate } });
 

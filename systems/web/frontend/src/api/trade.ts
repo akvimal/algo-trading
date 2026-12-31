@@ -104,13 +104,22 @@ export const getOiSummary = (exchange: string, symbol: string, expiry: string) =
 export const getLotSizeForSecurity = (securityId: string, exchange: string) =>
   api<{ lot_size: number }>("marketData", `/dhan/lot-size?security_id=${encodeURIComponent(securityId)}&exchange=${exchange}`).then((r) => r.lot_size);
 
+export type OrderCharges = { brokerage: number; tax: number; exchange: number; sebi: number; stamp: number; gst: number; dp: number; total: number };
+/** What an order not yet placed would cost to get into and out of (NSE and MCX stocks and futures). */
+export const getOrderCharges = (q: { segment: string; instrument_type: "spot" | "future" | "option"; horizon: "intraday" | "positional"; side: "BUY" | "SELL"; price: number; quantity: number }) =>
+  api<OrderCharges>("execution", `/order-charges?${new URLSearchParams(Object.entries(q).map(([k, v]) => [k, String(v)]))}`);
+
+/** Dhan's margin for one NSE stock or futures order (read-only). */
+export const getOrderMargin = (q: { symbol: string; action: "BUY" | "SELL"; quantity: number; price: number; carry: boolean }) =>
+  api<{ raw: { totalMargin?: number } }>("marketData", `/dhan/margin/order?${new URLSearchParams(Object.entries(q).map(([k, v]) => [k, String(v)]))}`);
+
 export type ComboMarginLeg = { security_id: string; action: "BUY" | "SELL"; price: number; quantity: number };
 /** Real Dhan margin for a set of legs (read-only "what if" - nothing is placed). NSE_FNO/
  * INTRADAY are hardcoded: the Scan page's OI-buildup panel is NSE stocks only, and every option
  * order it places is intraday (squared off same day, see execution's OptionPositionGroup.horizon)
  * - "MARGIN" (Dhan's held-to-expiry product) would return a different, larger figure, the wrong
  * one for what these paper positions actually are. */
-export const getComboMargin = (exchange: string, legs: ComboMarginLeg[]) =>
+export const getComboMargin = (exchange: string, legs: ComboMarginLeg[], carry = false) =>
   api<{ raw: Record<string, unknown> }>("marketData", `/dhan/margin/combo?exchange=${exchange}`, {
     method: "POST",
     json: {
@@ -119,7 +128,7 @@ export const getComboMargin = (exchange: string, legs: ComboMarginLeg[]) =>
         exchange_segment: "NSE_FNO",
         transaction_type: l.action,
         quantity: l.quantity,
-        product_type: "INTRADAY",
+        product_type: carry ? "MARGIN" : "INTRADAY",
         price: l.price,
       })),
     },
@@ -131,11 +140,15 @@ export const getComboMargin = (exchange: string, legs: ComboMarginLeg[]) =>
  * order carries, see execution's option_position_manager.preview_option_legs. `spreadWidth`
  * overrides the short/protection leg's own distance (in strikes) from the primary leg - omit for
  * the backend's own default. */
-export const getOptionLegPreview = (exchange: string, symbol: string, action: "BUY" | "SELL", style: "naked" | "spread" | "credit_spread", moneyness: string, spreadWidth?: number) =>
+export const getOptionLegPreview = (exchange: string, symbol: string, action: "BUY" | "SELL", style: "naked" | "spread" | "credit_spread", moneyness: string, spreadWidth?: number,
+  picked: { expiry?: string | null; primaryStrike?: number | null; secondStrike?: number | null } = {}) =>
   api<OptionLegPreview>(
     "execution",
     `/option-groups/preview-legs?segment=${exchange}&symbol=${encodeURIComponent(symbol)}&action=${action}&option_position_style=${style}&option_strike_moneyness=${moneyness}` +
-      (spreadWidth != null ? `&spread_width=${spreadWidth}` : ""),
+      (spreadWidth != null ? `&spread_width=${spreadWidth}` : "") +
+      (picked.expiry ? `&expiry=${encodeURIComponent(picked.expiry)}` : "") +
+      (picked.primaryStrike != null ? `&primary_strike=${picked.primaryStrike}` : "") +
+      (picked.secondStrike != null ? `&second_strike=${picked.secondStrike}` : ""),
   );
 
 /** Today's 5-minute OI-sentiment readings for `symbol` (the bare underlying, not its resolved contract —

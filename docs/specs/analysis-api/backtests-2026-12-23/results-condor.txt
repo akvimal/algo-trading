@@ -1,0 +1,76 @@
+
+=== short strikes 1.0 deviation, hold to 15:15 | priced 244 days, missing 1
+  priced days: average VIX 14.8, 1 sigma reached 20%
+  not priced days: average VIX 27.9, 1 sigma reached 0%
+  condor credit: average 30.4 points (Rs1976), median 34.3; average max loss Rs4524
+  gross condor points before charges: Rs+2551; naked: Rs+32690
+ slippage 0.0 point per leg per side
+  condor, all days                   days 244 win  29% total   -60889 per_day  -250 worst_day   -4472 worst_fall   -61132 without_best10   -67460
+  condor, expiry days                days  53 win  49% total    -6204 per_day  -117 worst_day   -4472 worst_fall   -10801 without_best10   -12366
+  condor, other days                 days 191 win  23% total   -54685 per_day  -286 worst_day   -2250 worst_fall   -54863 without_best10   -58278
+  condor, skip wide openings         days 163 win  29% total   -35145 per_day  -216 worst_day   -4472 worst_fall   -35272 without_best10   -38802
+  naked strangle, all days           days 244 win  70% total     +970 per_day    +4 worst_day   -9554 worst_fall   -24350 without_best10   -28651
+ slippage 0.5 point per leg per side
+  condor, all days                   days 244 win   9% total  -124329 per_day  -510 worst_day   -4732 worst_fall  -124329 without_best10  -128300
+  condor, expiry days                days  53 win  23% total   -19984 per_day  -377 worst_day   -4732 worst_fall   -19984 without_best10   -23546
+  condor, other days                 days 191 win   5% total  -104345 per_day  -546 worst_day   -2510 worst_fall  -104345 without_best10  -105338
+  condor, skip wide openings         days 163 win   6% total   -77525 per_day  -476 worst_day   -4732 worst_fall   -77525 without_best10   -78582
+  naked strangle, all days           days 244 win  67% total   -30750 per_day  -126 worst_day   -9684 worst_fall   -39988 without_best10   -59071
+
+=== short strikes 1.0 deviation, exit a side when NIFTY reaches its short strike | priced 244 days, missing 1
+  priced days: average VIX 14.8, 1 sigma reached 20%
+  not priced days: average VIX 27.9, 1 sigma reached 0%
+  condor credit: average 30.4 points (Rs1976), median 34.3; average max loss Rs4524
+  gross condor points before charges: Rs+1108; naked: Rs+21165
+ slippage 0.0 point per leg per side
+  condor, all days                   days 244 win  28% total   -62332 per_day  -255 worst_day   -2938 worst_fall   -62575 without_best10   -68321
+  condor, expiry days                days  53 win  47% total    -7709 per_day  -145 worst_day   -2938 worst_fall   -10375 without_best10   -13191
+  condor, other days                 days 191 win  23% total   -54623 per_day  -286 worst_day   -1840 worst_fall   -54802 without_best10   -58216
+  condor, skip wide openings         days 163 win  29% total   -35389 per_day  -217 worst_day   -2938 worst_fall   -35516 without_best10   -39045
+  naked strangle, all days           days 244 win  69% total   -10555 per_day   -43 worst_day   -6830 worst_fall   -26571 without_best10   -39603
+ slippage 0.5 point per leg per side
+  condor, all days                   days 244 win   8% total  -125772 per_day  -515 worst_day   -3198 worst_fall  -125772 without_best10  -129161
+  condor, expiry days                days  53 win  21% total   -21489 per_day  -405 worst_day   -3198 worst_fall   -21489 without_best10   -24371
+  condor, other days                 days 191 win   5% total  -104283 per_day  -546 worst_day   -2100 worst_fall  -104283 without_best10  -105276
+  condor, skip wide openings         days 163 win   6% total   -77769 per_day  -477 worst_day   -3198 worst_fall   -77769 without_best10   -78825
+  naked strangle, all days           days 244 win  66% total   -42275 per_day  -173 worst_day   -6960 worst_fall   -48833 without_best10   -70023
+requests 0
+
+=== short strikes 1.5 deviation, hold to 15:15 | priced 184 days, missing 61
+  priced days: average VIX 13.2, 1 sigma reached 21%
+  not priced days: average VIX 19.9, 1 sigma reached 16%
+  condor credit: average 17.3 points (Rs1124), median 18.5; average max loss Rs5376
+  gross condor points before charges: Rs+3385; naked: Rs+24572
+ slippage 0.0 point per leg per side
+  condor, all days                   days 184 win  19% total   -44455 per_day  -242 worst_day   -1943 worst_fall   -44455 without_best10   -47309
+  condor, expiry days                days  39 win  10% total    -6744 per_day  -173 worst_day   -1529 worst_fall    -6744 without_best10    -7253
+  condor, other days                 days 145 win  21% total   -37711 per_day  -260 worst_day   -1943 worst_fall   -37851 without_best10   -40037
+  condor, skip wide openings         days 119 win  18% total   -25243 per_day  -212 worst_day   -1943 worst_fall   -25243 without_best10   -27178
+  naked strangle, all days           days 184 win  68% total     +652 per_day    +4 worst_day   -9021 worst_fall   -13057 without_best10   -20481
+ slippage 0.5 point per leg per side
+  condor, all days                   days 184 win   2% total   -92295 per_day  -502 worst_day   -2203 worst_fall   -92295 without_best10   -92549
+  condor, expiry days                days  39 win   5% total   -16884 per_day  -433 worst_day   -1789 worst_fall   -16884 without_best10   -14793
+  condor, other days                 days 145 win   1% total   -75411 per_day  -520 worst_day   -2203 worst_fall   -75411 without_best10   -75137
+  condor, skip wide openings         days 119 win   0% total   -56183 per_day  -472 worst_day   -2203 worst_fall   -56183 without_best10   -55518
+  naked strangle, all days           days 184 win  55% total   -23268 per_day  -126 worst_day   -9151 worst_fall   -28773 without_best10   -43101
+
+=== short strikes 1.5 deviation, exit a side when NIFTY reaches its short strike | priced 184 days, missing 61
+  priced days: average VIX 13.2, 1 sigma reached 21%
+  not priced days: average VIX 19.9, 1 sigma reached 16%
+  condor credit: average 17.3 points (Rs1124), median 18.5; average max loss Rs5376
+  gross condor points before charges: Rs+2569; naked: Rs+19623
+ slippage 0.0 point per leg per side
+  condor, all days                   days 184 win  19% total   -45271 per_day  -246 worst_day   -1722 worst_fall   -45271 without_best10   -48125
+  condor, expiry days                days  39 win  10% total    -6744 per_day  -173 worst_day   -1529 worst_fall    -6744 without_best10    -7253
+  condor, other days                 days 145 win  21% total   -38527 per_day  -266 worst_day   -1722 worst_fall   -38667 without_best10   -40852
+  condor, skip wide openings         days 119 win  18% total   -26254 per_day  -221 worst_day   -1722 worst_fall   -26254 without_best10   -28189
+  naked strangle, all days           days 184 win  68% total    -4297 per_day   -23 worst_day   -8992 worst_fall   -16668 without_best10   -25430
+ slippage 0.5 point per leg per side
+  condor, all days                   days 184 win   2% total   -93111 per_day  -506 worst_day   -1982 worst_fall   -93111 without_best10   -93365
+  condor, expiry days                days  39 win   5% total   -16884 per_day  -433 worst_day   -1789 worst_fall   -16884 without_best10   -14793
+  condor, other days                 days 145 win   1% total   -76227 per_day  -526 worst_day   -1982 worst_fall   -76227 without_best10   -75952
+  condor, skip wide openings         days 119 win   0% total   -57194 per_day  -481 worst_day   -1982 worst_fall   -57194 without_best10   -56529
+  naked strangle, all days           days 184 win  55% total   -28217 per_day  -153 worst_day   -9122 worst_fall   -33722 without_best10   -48050
+requests 0
+decay estimate one strike out, against 17341 real prices: median error -0.04 pts, 90% within -0.41 to +0.47
+ALL DONE

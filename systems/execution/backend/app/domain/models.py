@@ -153,12 +153,15 @@ class ExecutionSettings(BaseModel):
     # via PUT /settings - CRYPTO positions reject cleanly rather than
     # sizing against an unconverted number until then.
     usdinr_rate: Optional[float] = None
+    # Reminders to review closed manual trades: badges, banner and the inbox to-do. Reviewing itself is always possible.
+    review_reminders: bool = True
 
 
 class ExecutionSettingsUpdate(BaseModel):
     """PUT /settings - all fields optional, only what's provided changes."""
 
     usdinr_rate: Optional[float] = Field(default=None, gt=0)
+    review_reminders: Optional[bool] = None
 
 
 # The same interval vocabulary the Live Chart's own interval switcher
@@ -1138,14 +1141,15 @@ class OptionLegPreviewLeg(BaseModel):
     # Live per-leg premium, best-effort (see preview_option_legs's own docstring) - None when
     # the caller didn't ask for quotes, or the quote lookup itself failed.
     premium: Optional[float] = None
+    # Dhan's id for the contract: the order ticket asks for its lot size and margin.
+    security_id: Optional[str] = None
 
 
 class OptionLegPreview(BaseModel):
     """GET /option-groups/preview-legs - the legs a real POST /option-groups/manual with the
     same params would use, without placing anything. Backs the Scan page's bias-driven
-    option-strategy panel (see option_position_manager.preview_option_legs's own docstring).
-    security_id (present on the underlying leg dicts) is deliberately not carried through -
-    this is a display-only preview, not something a caller re-submits verbatim."""
+    option-strategy panel and the order ticket's cost line (see
+    option_position_manager.preview_option_legs's own docstring)."""
 
     strategy_type: str
     expiry: str

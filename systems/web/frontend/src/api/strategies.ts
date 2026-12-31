@@ -99,6 +99,11 @@ export type StrategyFields = {
 };
 
 export const listStrategies = () => api<Strategy[]>("signalEngine", "/strategies");
+
+/** Execution's own figures, from closed trades only. An option spread counts as one trade, and
+ * total_realized_pnl is in the trade's own currency: dollars for CRYPTO, rupees otherwise. */
+export type StrategyPerformance = { strategy_id: string; trades_open: number; trades_closed: number; win_rate: number | null; total_realized_pnl: number };
+export const listStrategyPerformance = () => api<StrategyPerformance[]>("execution", "/strategies/performance");
 export const createStrategy = (body: StrategyFields) => api<Strategy>("signalEngine", "/strategies", { method: "POST", json: body });
 export const updateStrategy = (id: string, body: Partial<StrategyFields> & { status?: StrategyStatus; reset_engine_run?: boolean }) =>
   api<Strategy>("signalEngine", `/strategies/${id}`, { method: "PATCH", json: body });

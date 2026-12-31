@@ -158,7 +158,7 @@ describe("oiStripItems", () => {
   it("reads the strip in its own order, with dashes for a missing change", () => {
     const items = oiStripItems(base, [], [], false, String)!;
     expect(texts(items)).toEqual(expect.arrayContaining(["PCR", "0.98", "Vol PCR", "1.08", "▲1.0%", "–"]));
-    expect(items.find((i) => i.t === "pill")).toMatchObject({ text: "▼ CE SB" });
+    expect(items.find((i) => i.t === "pill")).toBeUndefined();
     expect(items.find((i) => i.t === "skew")).toMatchObject({ leader: "CE" });
   });
   it("shows resistance and support unless the chart already draws them", () => {

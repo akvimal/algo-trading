@@ -13,5 +13,14 @@ class Settings(BaseSettings):
     telegram_bot_token: str = ""
     telegram_chat_id: str = ""
 
+    # NSE watch job (app/nse_job.py). Off unless ANALYSIS_KEY is set: the read-only key it reads market-data's snapshot with.
+    analysis_key: str = ""
+    # Its SHA-256, to check the same key on the read-only /journal routes.
+    analysis_key_sha256: str = ""
+    execution_base_url: str = "http://localhost:8002"
+    # The job's switches (on/off, paper orders, trigger interval) are in watcher.settings, set from the web app.
+    watch_order_secret: str = ""
+    # The paper-only account the orders belong to; also tags the journal rows.
+    watch_user_id: str = ""
 
 settings = Settings()

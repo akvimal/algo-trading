@@ -10,11 +10,14 @@ decodes the token's claims. A lightweight local User shape (just the id
 this service actually needs for row-scoping) stands in for a real
 DB-backed model."""
 
+import hashlib
+import hmac
 from dataclasses import dataclass
+from typing import Optional
 from uuid import UUID
 
 import jwt
-from fastapi import Depends, HTTPException, status
+from fastapi import Depends, Header, HTTPException, Request, status
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 
 from app.config import settings
@@ -40,7 +43,35 @@ class User:
     is_admin: bool = False
 
 
-def get_current_user(credentials: HTTPAuthorizationCredentials = Depends(_bearer)) -> User:
+# The only routes the read-only analysis key opens, matched on the route's own path template and GET.
+ANALYSIS_KEY_ROUTES = frozenset({"/positions", "/positions/{position_id}/events", "/option-groups", "/study-notes"})
+
+
+def _analysis_user(request: Optional[Request], key: Optional[str]) -> Optional[User]:
+    """The read-only user for a valid analysis key on one of ANALYSIS_KEY_ROUTES, else None. It has no token and is never admin."""
+    if request is None or not isinstance(key, str) or not key or request.method != "GET":
+        return None
+    if getattr(request.scope.get("route"), "path", None) not in ANALYSIS_KEY_ROUTES:
+        return None
+    expected = settings.analysis_key_sha256.strip().lower()
+    try:
+        user_id = UUID(settings.analysis_key_user_id.strip())
+    except ValueError:
+        return None
+    if not expected or not hmac.compare_digest(hashlib.sha256(key.encode()).hexdigest().encode(), expected.encode()):
+        return None
+    return User(id=user_id, token="")
+
+
+def get_current_user(
+    credentials: HTTPAuthorizationCredentials = Depends(_bearer),
+    request: Request = None,
+    x_analysis_key: Optional[str] = Header(default=None),
+) -> User:
+    if credentials is None:
+        reader = _analysis_user(request, x_analysis_key)
+        if reader is not None:
+            return reader
     if credentials is None:
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="not authenticated")
     try:

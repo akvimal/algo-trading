@@ -106,12 +106,22 @@ export function withUrlLayout(s: WorkstationState, layout: string | null, interv
 /** Whether a URL asks for the layout above (so the page can avoid saving it over the person's own setup just for opening a link). */
 export const urlAsksForLayout = (layout: string | null, intervals: string | null): boolean => withUrlLayout(DEFAULT_STATE, layout, intervals) !== DEFAULT_STATE;
 
+const HIGHER_INTERVAL: Record<string, string> = { "1min": "5min", "3min": "15min", "5min": "15min", "15min": "60min", "30min": "daily", "60min": "daily", daily: "weekly" };
+
 export const paneCount = (s: WorkstationState) => (s.layout === "single" ? 1 : 2);
 
 export const setSplit = (s: WorkstationState, split: number): WorkstationState => ({ ...s, split: clampSplit(split) });
 
 export function setLayout(s: WorkstationState, layout: Layout): WorkstationState {
-  return { ...s, layout, active: layout === "single" ? 0 : s.active };
+  const next: WorkstationState = { ...s, layout, active: layout === "single" ? 0 : s.active };
+  const [a, b] = s.panes;
+  const higher = HIGHER_INTERVAL[a.interval];
+  // Opening a second chart that would only repeat the first: give it a higher timeframe of the same instrument instead.
+  if (s.layout === "single" && layout !== "single" && higher && a.symbol === b.symbol && a.segment === b.segment && a.interval === b.interval) {
+    next.panes = [a, { ...b, interval: higher }];
+    next.links = { ...s.links, interval: false };
+  }
+  return next;
 }
 
 /** Change one chart's interval. With the interval link on, the other follows: comparing two charts

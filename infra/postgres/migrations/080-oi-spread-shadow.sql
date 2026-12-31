@@ -1,0 +1,26 @@
+-- Paper record of bear call spreads after a two-day short build-up (market-data app/domain/oi_spread_shadow.py). Places no orders.
+CREATE TABLE IF NOT EXISTS market_data.oi_spread_shadow (
+    id bigserial PRIMARY KEY,
+    snapshot_date date NOT NULL,
+    symbol text NOT NULL,
+    ref_close double precision NOT NULL,
+    price_change_pct double precision NOT NULL,
+    oi_change_pct double precision NOT NULL,
+    created_at timestamptz NOT NULL DEFAULT now(),
+    entry_spot double precision,
+    expiry date,
+    short_strike double precision,
+    long_strike double precision,
+    short_bid double precision,
+    long_ask double precision,
+    credit double precision,
+    lot_size integer,
+    note text,
+    resolved_at timestamptz,
+    exit_close double precision,
+    move_pct double precision,
+    below_short boolean,
+    close_cost double precision,
+    pnl_per_share double precision,
+    UNIQUE (symbol, snapshot_date)
+);

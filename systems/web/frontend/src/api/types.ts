@@ -58,6 +58,10 @@ export type Position = {
   /** True only if the entry cleared through a real broker order; otherwise it was a paper trade. */
   is_live_broker_order?: boolean;
   stop_loss_price: number | null;
+  /** The stop as set at open; `stop_loss_price` moves when trailed. */
+  initial_stop_loss_price?: number | null;
+  /** Who opened it, when not a person: 'agent...' for the watch job. */
+  source?: string | null;
   target_price: number | null;
   option_group_id: string | null;
   /** A stop that follows the price (or a method such as previous candle) rather than a fixed level. */
@@ -446,7 +450,7 @@ export type OiSummary = {
   strikes: { strike: number; call: OiLeg | null; put: OiLeg | null }[];
 };
 
-export type OptionLegPreviewLeg = { action: "BUY" | "SELL"; option_type: "CE" | "PE"; strike: number; expiry: string; premium: number | null };
+export type OptionLegPreviewLeg = { action: "BUY" | "SELL"; option_type: "CE" | "PE"; strike: number; expiry: string; premium: number | null; security_id?: string | null };
 export type OptionLegPreview = { strategy_type: string; expiry: string; legs: OptionLegPreviewLeg[] };
 
 /** One CE or PE leg's live quote at one strike (market-data's GET /options/chain) - the same
